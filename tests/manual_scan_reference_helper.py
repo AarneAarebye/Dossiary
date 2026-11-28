@@ -1,7 +1,7 @@
 """Manual check: Dossiary's scan dialog against the real reference helper.
 
 Not part of the suite (named manual_* so suite runners skip it): it needs
-~/Projects/Paperless/dossiary-scan-helper next to this repo. Starts the
+dossiary-scan-helper next to this repo (both in the Paperless checkout). Starts the
 reference helper on port 8766 (fake scanners, pairing code 000000), opens
 Dossiary with the test stub's fake library, pairs through the dialog, scans
 with "Fake Splitter" and split on blank pages, and expects two documents.
@@ -9,7 +9,7 @@ with "Fake Splitter" and split on blank pages, and expects two documents.
 import os, subprocess, sys, time, asyncio
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 APP_PATH = os.path.abspath(os.path.join('..', 'dossiary.html'))
-HELPER_REPO = os.path.expanduser('~/Projects/Paperless/dossiary-scan-helper/reference')
+HELPER_REPO = os.path.abspath(os.path.join('..', '..', 'dossiary-scan-helper', 'reference'))
 from playwright.async_api import async_playwright
 
 
