@@ -1148,13 +1148,16 @@ verfälschen, statt tatsächlich getrennte Werte zu trennen.
 - **Erfordert Chrome oder Edge.** Safari und Firefox unterstützen zum
   Zeitpunkt der Erstellung die Schreibseite der File System Access API
   nicht.
-- **Benötigt bei der ersten Nutzung eine Netzwerkverbindung** (um die
-  WebAssembly-/JS-Pakete von sql.js, Tesseract.js, jsPDF, pdf.js und pdf-lib von
-  deren CDNs zu laden), auch wenn Ihre Dokumente niemals Ihren Rechner
-  verlassen. sql.js wird im Browser aufbewahrt, sobald eine Bibliothek einmal
-  geöffnet wurde, sodass sich Bibliotheken danach auch offline öffnen lassen.
-  Tesseract.js, jsPDF, pdf.js und pdf-lib brauchen weiterhin das Netzwerk
-  (oder den Cache des Browsers), wenn die jeweilige Funktion genutzt wird.
+- **Benötigt bei der ersten Nutzung eine Netzwerkverbindung**, um die
+  WebAssembly-/JS-Pakete von sql.js, Tesseract.js, jsPDF, pdf.js, pdf-lib und
+  rtf.js von deren CDNs zu laden. Ihre Dokumente verlassen dabei niemals Ihren
+  Rechner. Mit Ausnahme von Tesseract.js speichert der Browser diese
+  Codebibliotheken nach der ersten Nutzung lokal, sodass Dossiary-Bibliotheken,
+  Vorschauen neuer PDF- und RTF-Dateien sowie die Seitenwerkzeuge danach auch
+  offline funktionieren, sofern die gespeicherten Dateien erhalten bleiben. Die
+  Texterkennung (Tesseract.js) und damit auch das Erstellen durchsuchbarer PDFs
+  benötigt dagegen bei jeder Nutzung eine Netzwerkverbindung oder die
+  erforderlichen Ressourcen im Browsercache.
 
 ## Lizenz
 

@@ -235,6 +235,7 @@ was never checked into this suite and shouldn't be — see the `.gitignore`
 entries for `tests/*.sqlite`/`tests/*.documentwalletsql` if a real fixture
 ever gets added locally for similar ad-hoc checks.
 `test_rtf_preview.py` is the one script that needs a live network (rtf.js from jsDelivr); it prints `SKIP` and exits 0 when the CDN is unreachable.
+`test_lib_copies.py` also needs a live network (`SKIP` without it): with the stub's `jspdf`, `PDFLib` and `pdfjsLib` deleted and the real `indexedDB` put back, it uses the real jsPDF, pdf-lib, pdf.js (through its worker) and rtf.js from the CDNs, checks all four kept in IndexedDB, then uses them again offline from the copies with no CDN request, and nothing requested when the page loads.
 `test_sqljs_copy.py` is the one script that runs the real sql.js (after loading `stub_studio2.js` it deletes the stub's `initSqlJs` and puts back the real `indexedDB`, kept before the stub ran, since the stub's in-memory one empties on a reload and in Chromium `indexedDB` is an own property of `window`, so deleting the stub's leaves none): cdnjs is answered from the checksummed copy in the sibling `dossiary-pi-backup/mac/vendor/sql.js-1.2.1` (`SKIP` when that checkout is missing), and it checks the first start downloading and storing both files in IndexedDB, an offline start using the copy, a changed copy and a mismatching download both refused, and nothing requested when the page loads.
 
 Real `sql.js` and `Tesseract.js` can't be fetched in a fully offline/sandboxed

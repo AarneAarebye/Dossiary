@@ -1121,7 +1121,7 @@
 
 <script>
 (function(){
-  const APP_VERSION = '1.74.0'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.75.0'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on
@@ -3788,8 +3788,6 @@
 
   let SQL = null;
   let TesseractLoaded = false;
-  let JsPdfLoaded = false;
-  let PdfJsLoaded = false;
   let db = null;
   let rootDirHandle = null;
   let filesDirHandle = null;
@@ -4422,23 +4420,57 @@
     ].join('');
   }
 
-  // ---- sql.js: from cdnjs, with a copy kept in this browser ----
-  // sql.js is loaded from cdnjs the first time, and both of its files are then
-  // kept in this browser's IndexedDB (LIB_COPY_DB), so a library also opens
-  // offline once one has been opened online. A copy is used only when every
-  // file matches the checksums in SQLJS; a page release that pins another
-  // version (other checksums, another id) downloads that one once and drops
-  // the older copy. Nothing is written to the library folder. The script runs
-  // from its text (no blob: URL, which a file:// page gives a null origin),
-  // and the wasm goes to sql.js as wasmBinary, so sql.js fetches nothing.
-  // The tests put their own initSqlJs in place before the page loads: it is
-  // used as it is, without any files.
+  // ---- Libraries: from the CDN, with a copy kept in this browser ----
+  // sql.js (1.74.0), jsPDF, pdf-lib, pdf.js and rtf.js (1.75.0) are loaded from
+  // their CDN the first time they are needed, and their files are then kept in
+  // this browser's IndexedDB (LIB_COPY_DB), so they also work offline once
+  // they have been used online. A copy is used only when every file matches
+  // the checksums below; a page release that pins another version (other
+  // checksums, another id) downloads that one once and drops the older copy.
+  // Nothing is written to the library folder. Scripts run from their text
+  // (runScriptText(), no blob: URL, which a file:// page gives a null origin);
+  // sql.js gets its wasm as wasmBinary and pdf.js its worker as a blob: URL,
+  // so neither fetches anything itself. Tesseract.js still comes straight
+  // from the CDN (it fetches its own worker, engine and language data).
+  // A global that is already there is used as it is: the tests put their own
+  // initSqlJs, jspdf, PDFLib and pdfjsLib in place before the page loads.
   const SQLJS = {
     id: 'sql.js@1.2.1',
     base: 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.2.1/dist/',
     files: {
       'sql-wasm.js': 'd660dbf58a868b334e1743a5c22709a8eee2dacc0b3b364014100039e204f973',
       'sql-wasm.wasm': '55f909f459eb0ee0df9b7ce1d6425eb219c64bfce1739d58d276d47a361ba539',
+    },
+  };
+  const JSPDF = {
+    id: 'jspdf@2.5.1', global: 'jspdf', failure: 'Failed to load PDF engine from CDN',
+    base: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/',
+    files: { 'jspdf.umd.min.js': '98ccf17aa10c20bb1301762618fcc9b6ab3a4e7f26b6071d64d0b41154df3875' },
+  };
+  const PDFLIB = {
+    id: 'pdf-lib@1.17.1', global: 'PDFLib', failure: 'Failed to load PDF editing engine from CDN',
+    base: 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/',
+    files: { 'pdf-lib.min.js': '0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f' },
+  };
+  // The worker must be the exact same version or pdf.js throws.
+  const PDFJS = {
+    id: 'pdf.js@2.6.347', global: 'pdfjsLib', failure: 'Failed to load PDF rendering engine from CDN',
+    base: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/',
+    files: {
+      'pdf.min.js': '2dc37bf5499f79c549f161230209dd8d9dbd6fe7769dfe2df8525dea92ab946d',
+      'pdf.worker.min.js': '498771d2c9b103619f9e8ed6c4277cb368ee01bad1cb2845d4eae3676a6b7076',
+    },
+    notRun: ['pdf.worker.min.js'],
+  };
+  // The three bundles must come from the same release, and run in this order:
+  // RTFJS draws embedded pictures with the WMFJS and EMFJS globals.
+  const RTFJS = {
+    id: 'rtf.js@3.0.9', global: 'RTFJS', failure: 'Failed to load RTF reader from CDN',
+    base: 'https://cdn.jsdelivr.net/npm/rtf.js@3.0.9/dist/',
+    files: {
+      'WMFJS.bundle.min.js': '663bd60fc04e8983fd7681b8600fe365eeb835e6a26b9f1dc50cf5bee3df9c8e',
+      'EMFJS.bundle.min.js': '61c06634290802d6f44976603a068161b2d129a34398d9e187358693df8f12bb',
+      'RTFJS.bundle.min.js': '5f6212411e5d76ddd117c735865972c55e362caf6d880393f1bf8bfb1de75cd4',
     },
   };
   const LIB_COPY_DB = 'dossiary-library-copies';
@@ -4508,6 +4540,25 @@
     s.textContent = new TextDecoder().decode(buffer);
     document.head.appendChild(s);   // a classic inline script runs right here
   }
+  // A library that sets a global: the global when it is there, else the
+  // library's scripts run from libFiles() (all but lib.notRun, in the order
+  // of lib.files), then after(files). Calls during a load share it.
+  const libLoading = {};
+  async function ensureLib(lib, after = null){
+    if(window[lib.global]) return window[lib.global];
+    if(!libLoading[lib.id]){
+      libLoading[lib.id] = (async () => {
+        let files;
+        try{ files = await libFiles(lib); }
+        catch(e){ throw new Error(`${lib.failure}: ${e.message}`); }
+        for(const name of Object.keys(lib.files)) if(!(lib.notRun || []).includes(name)) runScriptText(files[name]);
+        if(!window[lib.global]) throw new Error(`${lib.failure}: it did not start`);
+        if(after) after(files);
+      })().finally(() => { delete libLoading[lib.id]; });
+    }
+    await libLoading[lib.id];
+    return window[lib.global];
+  }
 
   async function ensureSqlJs(){
     if(SQL) return SQL;
@@ -4542,72 +4593,57 @@
     return window.Tesseract;
   }
 
-  async function ensureJsPdf(){
-    if(JsPdfLoaded && window.jspdf) return window.jspdf;
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Failed to load PDF engine from CDN'));
-      document.head.appendChild(s);
-    });
-    JsPdfLoaded = true;
-    return window.jspdf;
-  }
+  function ensureJsPdf(){ return ensureLib(JSPDF); }
 
-  const PDFJS_VERSION = '2.6.347'; // worker must be the exact same version or pdf.js throws
-  async function ensurePdfJs(){
-    if(PdfJsLoaded && window.pdfjsLib) return window.pdfjsLib;
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Failed to load PDF rendering engine from CDN'));
-      document.head.appendChild(s);
+  // The worker runs from a blob: URL of the stored text (kept for the page's
+  // life: pdf.js starts a new worker for every document).
+  function ensurePdfJs(){
+    return ensureLib(PDFJS, (files) => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        URL.createObjectURL(new Blob([files['pdf.worker.min.js']], { type: 'text/javascript' }));
     });
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
-    PdfJsLoaded = true;
-    return window.pdfjsLib;
   }
 
   // --- RTF previews ---------------------------------------------------------
   // Browsers can't draw RTF, so rtf.js turns it into HTML, which is snapshotted
-  // through an SVG foreignObject onto a canvas. Lazy and pinned, like pdf.js.
-  const RTFJS_VERSION = '3.0.9'; // the three bundles must come from the same release
+  // through an SVG foreignObject onto a canvas. Lazy and pinned, like pdf.js (RTFJS).
   const RTF_MAX_BYTES = 2 * 1024 * 1024;
   const RTF_RENDER_TIMEOUT_MS = 10000;
   const RTF_PAGE_W = 794, RTF_PAGE_H = 1123, RTF_MARGIN = 76; // A4 at 96 dpi, 20 mm margins
-  let RtfJsLoaded = false;
-  let RtfJsLoading = null; // in-flight load, so repeated calls share it
 
   function isRtfFile(file){
     return file.type === 'text/rtf' || file.type === 'application/rtf' || /\.rtf$/i.test(file.name || '');
   }
 
   function ensureRtfJs(){
-    if(RtfJsLoaded && window.RTFJS) return Promise.resolve(window.RTFJS);
-    if(RtfJsLoading) return RtfJsLoading;
-    RtfJsLoading = (async () => {
-      // Order matters: RTFJS draws embedded pictures with the WMFJS and EMFJS globals.
-      for(const [name, global] of [['WMFJS.bundle.min.js', 'WMFJS'], ['EMFJS.bundle.min.js', 'EMFJS'], ['RTFJS.bundle.min.js', 'RTFJS']]){
-        if(window[global]) continue; // already loaded by an earlier, partly failed attempt
-        await new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = `https://cdn.jsdelivr.net/npm/rtf.js@${RTFJS_VERSION}/dist/${name}`;
-          s.onload = resolve;
-          s.onerror = () => { s.remove(); reject(new Error('Failed to load RTF reader from CDN')); };
-          document.head.appendChild(s);
-        });
-      }
+    return ensureLib(RTFJS, () => {
       window.RTFJS.loggingEnabled(false);
       window.WMFJS.loggingEnabled(false);
       window.EMFJS.loggingEnabled(false);
-      RtfJsLoaded = true;
-      return window.RTFJS;
-    })();
-    RtfJsLoading.catch(() => { RtfJsLoading = null; });
-    return RtfJsLoading;
+    });
   }
+  // test-only hook (tests/test_lib_copies.py): uses each library once for real
+  // (pdf.js through its worker) and says what each gave back.
+  window.__DEBUG_libsWork = async () => {
+    const out = {};
+    try{
+      const PDFLib = await ensurePdfLib();
+      const made = await PDFLib.PDFDocument.create();
+      made.addPage(); made.addPage();
+      const bytes = await made.save();
+      out.pdfLib = bytes.length > 0;
+      const pdfjs = await ensurePdfJs();
+      const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+      out.pdfJsPages = pdf.numPages;
+      await pdf.destroy();
+      const jspdf = await ensureJsPdf();
+      out.jsPdf = new jspdf.jsPDF().output('arraybuffer').byteLength > 0;
+      const RTF = await ensureRtfJs();
+      const elements = await new RTF.Document(new TextEncoder().encode('{\\rtf1\\ansi Hello RTF\\par}').buffer).render();
+      out.rtf = elements.map(e => e.textContent).join('').includes('Hello RTF');
+    }catch(e){ out.error = e.message; }
+    return out;
+  };
 
   // A snapshot can't load outside references. rtf.js emits data: URLs (blob: in older
   // releases): keep data:, turn blob: into data:, drop anything else unfetched.
@@ -15587,17 +15623,7 @@
   const COMBINE_PATH_RE = /\.(pdf|jpe?g|png)$/i;
   let pageToolsRunning = false;
 
-  async function ensurePdfLib(){
-    if(window.PDFLib) return window.PDFLib;
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Failed to load PDF editing engine from CDN'));
-      document.head.appendChild(s);
-    });
-    return window.PDFLib;
-  }
+  function ensurePdfLib(){ return ensureLib(PDFLIB); }
 
   function canEditPages(d){ return !!d && !d.deleted && !isOcrPendingDoc(d.id) && !!d.file_path && PAGE_TOOLS_PATH_RE.test(d.file_path); }
   function canCombine(d){ return !!d && !d.deleted && !isOcrPendingDoc(d.id) && !!d.file_path && COMBINE_PATH_RE.test(d.file_path); }

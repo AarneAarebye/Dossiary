@@ -10,19 +10,25 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   an embedded frame. Don't "fix" a report of this failing by changing app
   code; it's a browser security restriction, not a bug, and the fix is
   "open the file outside the iframe."
-- **sql.js loads from cdnjs once, then from a copy in the browser (1.74.0).**
-  `ensureSqlJs()` → `loadSqlJs()` → `libFiles(SQLJS)`: `sql-wasm.js` and
-  `sql-wasm.wasm` come from IndexedDB (`dossiary-library-copies`, store
-  `libraries`, id `sql.js@1.2.1`) when both match the SHA-256 sums in
-  `SQLJS.files`, else from cdnjs, checked against the same sums and stored
-  (other `sql.js@…` copies are dropped, and `navigator.storage.persist()`
-  is asked for). There is no `<script src>` tag: the script runs from its
-  text (`runScriptText()`, not a `blob:` URL, which a `file://` page gives
-  a null origin) and the wasm goes in as `wasmBinary`, so sql.js itself
-  fetches nothing. Changing the version means a new `id`, `base` and both
-  sums. Nothing goes into the library folder (only writes the person
-  triggers go there). The tests' `initSqlJs` stub, put in place before the
-  page loads, is used as it is (`sqlJsScriptRun` tells the two apart).
+- **Libraries load from their CDN once, then from a copy in the browser**
+  (sql.js 1.74.0; jsPDF, pdf-lib, pdf.js and rtf.js 1.75.0). `libFiles(lib)`
+  takes a library's files from IndexedDB (`dossiary-library-copies`, store
+  `libraries`, key `lib.id` such as `sql.js@1.2.1`) when every one matches
+  the SHA-256 sums in `lib.files`, else from `lib.base` on the CDN, checked
+  against the same sums and stored (other copies with the same name before
+  `@` are dropped, and `navigator.storage.persist()` is asked for). Scripts
+  run from their text (`runScriptText()`, not a `blob:` URL, which a
+  `file://` page gives a null origin). `ensureLib(lib, after)` does this for
+  the libraries that set a global (`JSPDF`, `PDFLIB`, `PDFJS`, `RTFJS`): an
+  existing global is used as it is (the tests' stubs), `lib.notRun` files are
+  not run, `after(files)` finishes the setup, concurrent calls share one load.
+  sql.js has its own `loadSqlJs()`: its wasm goes in as `wasmBinary`, and the
+  tests' `initSqlJs` stub is told apart by `sqlJsScriptRun`. pdf.js's worker
+  runs from a `blob:` URL of the stored text (`GlobalWorkerOptions.workerSrc`).
+  Tesseract.js is not stored: it fetches its own worker, engine and language
+  data (`tesseract.js@5` is also not pinned to an exact version). Changing a
+  version means a new `id`, `base` and sums. Nothing goes into the library
+  folder (only writes the person triggers go there).
 - **sql.js** is used with two calling conventions, kept consistent
   throughout: `db.exec(sql)` for parameter-free `SELECT ... FROM <table>`
   reads (no `WHERE` clauses are used anywhere — the whole table is read
