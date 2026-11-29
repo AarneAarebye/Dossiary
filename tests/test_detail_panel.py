@@ -354,6 +354,10 @@ async def main():
             await page.dblclick('tr[data-id="4"]')
         popup = await popup_info.value
         print("double-click opens the file in a new tab:", popup is not None)
+        # The tab opens first and gets the file's blob only after the file has been read and titled,
+        # so wait for the blob: read at once, a slow run (a full suite) found none yet.
+        try: await page.wait_for_function("() => window.__lastBlob", timeout=3000)
+        except Exception: pass
         opened = await page.evaluate("async () => window.__lastBlob ? await window.__lastBlob.text() : ''")
         opened_props = json.loads(opened.split('\n', 1)[1]).get('props') if opened.startswith('%PDF-FAKELIB') else None
         print("the opened PDF is titled with the document's name:", (opened_props or {}).get('title') == 'Doc With File')

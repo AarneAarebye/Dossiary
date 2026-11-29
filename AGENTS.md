@@ -60,7 +60,11 @@ tests/                   Playwright regression suite (117 scripts) + shared
 There's intentionally no `package.json`, bundler, or build step for the app
 itself. Keep `dossiary.html` that way — the whole point is "download
 one file, open it, it works." External libraries (sql.js, Tesseract.js) are
-loaded from CDN at runtime via `<script src>`, not vendored or bundled.
+loaded from CDN at runtime, not vendored or bundled. sql.js is the one
+library whose downloaded files are also kept in the browser's IndexedDB
+(checked against checksums in the page), so a library opens offline after
+the first online open -- see the sql.js note in
+`docs/architecture/02-data-and-fields.md`. The CDN stays its only source.
 `scan_watch.py` is the one deliberate exception to "single file" in this
 repo: it's a separate, optional, stdlib-only companion script that never
 gets loaded by the app and has no effect if you never run it — see its own

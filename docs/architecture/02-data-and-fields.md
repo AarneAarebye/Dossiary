@@ -10,6 +10,19 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   an embedded frame. Don't "fix" a report of this failing by changing app
   code; it's a browser security restriction, not a bug, and the fix is
   "open the file outside the iframe."
+- **sql.js loads from cdnjs once, then from a copy in the browser (1.74.0).**
+  `ensureSqlJs()` → `loadSqlJs()` → `libFiles(SQLJS)`: `sql-wasm.js` and
+  `sql-wasm.wasm` come from IndexedDB (`dossiary-library-copies`, store
+  `libraries`, id `sql.js@1.2.1`) when both match the SHA-256 sums in
+  `SQLJS.files`, else from cdnjs, checked against the same sums and stored
+  (other `sql.js@…` copies are dropped, and `navigator.storage.persist()`
+  is asked for). There is no `<script src>` tag: the script runs from its
+  text (`runScriptText()`, not a `blob:` URL, which a `file://` page gives
+  a null origin) and the wasm goes in as `wasmBinary`, so sql.js itself
+  fetches nothing. Changing the version means a new `id`, `base` and both
+  sums. Nothing goes into the library folder (only writes the person
+  triggers go there). The tests' `initSqlJs` stub, put in place before the
+  page loads, is used as it is (`sqlJsScriptRun` tells the two apart).
 - **sql.js** is used with two calling conventions, kept consistent
   throughout: `db.exec(sql)` for parameter-free `SELECT ... FROM <table>`
   reads (no `WHERE` clauses are used anywhere — the whole table is read

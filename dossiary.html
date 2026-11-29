@@ -1119,10 +1119,9 @@
 <datalist id="tag-list"></datalist>
 <div id="dynamic-datalists"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.2.1/dist/sql-wasm.js"></script>
 <script>
 (function(){
-  const APP_VERSION = '1.73.0'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.74.0'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on
@@ -4423,11 +4422,112 @@
     ].join('');
   }
 
+  // ---- sql.js: from cdnjs, with a copy kept in this browser ----
+  // sql.js is loaded from cdnjs the first time, and both of its files are then
+  // kept in this browser's IndexedDB (LIB_COPY_DB), so a library also opens
+  // offline once one has been opened online. A copy is used only when every
+  // file matches the checksums in SQLJS; a page release that pins another
+  // version (other checksums, another id) downloads that one once and drops
+  // the older copy. Nothing is written to the library folder. The script runs
+  // from its text (no blob: URL, which a file:// page gives a null origin),
+  // and the wasm goes to sql.js as wasmBinary, so sql.js fetches nothing.
+  // The tests put their own initSqlJs in place before the page loads: it is
+  // used as it is, without any files.
+  const SQLJS = {
+    id: 'sql.js@1.2.1',
+    base: 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.2.1/dist/',
+    files: {
+      'sql-wasm.js': 'd660dbf58a868b334e1743a5c22709a8eee2dacc0b3b364014100039e204f973',
+      'sql-wasm.wasm': '55f909f459eb0ee0df9b7ce1d6425eb219c64bfce1739d58d276d47a361ba539',
+    },
+  };
+  const LIB_COPY_DB = 'dossiary-library-copies';
+  const LIB_COPY_STORE = 'libraries';
+  let sqlJsScriptRun = false;   // initSqlJs is the one this page ran (not a test's)
+  let sqlJsLoading = null;
+
+  function openLibCopyDb(){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(LIB_COPY_DB, 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore(LIB_COPY_STORE, { keyPath: 'id' }); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  // → { id, files: { name: ArrayBuffer }, savedAt }, or null (none, or IndexedDB refused).
+  async function loadLibCopy(id){
+    try{
+      const idb = await openLibCopyDb();
+      return await new Promise((resolve, reject) => {
+        const req = idb.transaction(LIB_COPY_STORE, 'readonly').objectStore(LIB_COPY_STORE).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }catch(e){ return null; }
+  }
+  // Stores the copy and drops other versions of the same library ("sql.js@…").
+  async function storeLibCopy(id, files){
+    const idb = await openLibCopyDb();
+    const name = id.slice(0, id.indexOf('@') + 1);
+    await new Promise((resolve, reject) => {
+      const tx = idb.transaction(LIB_COPY_STORE, 'readwrite');
+      const store = tx.objectStore(LIB_COPY_STORE);
+      store.put({ id, files, savedAt: nowIso() });
+      const keys = store.getAllKeys();
+      keys.onsuccess = () => { for(const key of keys.result) if(key !== id && String(key).startsWith(name)) store.delete(key); };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    // Asks the browser not to clear the copy when the disk runs low; a refusal changes nothing.
+    try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+  }
+  async function libFilesMatch(files, lib){
+    if(!files) return false;
+    for(const [name, sum] of Object.entries(lib.files)){
+      if(!(files[name] instanceof ArrayBuffer) || await hashArrayBuffer(files[name]) !== sum) return false;
+    }
+    return true;
+  }
+  // The stored copy when it matches, else a download from the CDN (stored for next time).
+  // Throws when neither works (offline with no copy, or a download that doesn't match).
+  async function libFiles(lib){
+    const stored = await loadLibCopy(lib.id);
+    if(stored && await libFilesMatch(stored.files, lib)) return stored.files;
+    const files = {};
+    for(const name of Object.keys(lib.files)){
+      const res = await fetch(lib.base + name);
+      if(!res.ok) throw new Error(`${lib.id}: ${name} answered ${res.status}`);
+      files[name] = await res.arrayBuffer();
+    }
+    if(!await libFilesMatch(files, lib)) throw new Error(`${lib.id} from the CDN does not match its checksums`);
+    try{ await storeLibCopy(lib.id, files); }catch(e){ /* not kept: downloaded again next time */ }
+    return files;
+  }
+  function runScriptText(buffer){
+    const s = document.createElement('script');
+    s.textContent = new TextDecoder().decode(buffer);
+    document.head.appendChild(s);   // a classic inline script runs right here
+  }
+
   async function ensureSqlJs(){
     if(SQL) return SQL;
-    SQL = await initSqlJs({ locateFile: (f) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.2.1/dist/${f}` });
+    if(!sqlJsLoading) sqlJsLoading = loadSqlJs().finally(() => { sqlJsLoading = null; });
+    return sqlJsLoading;
+  }
+  async function loadSqlJs(){
+    if(typeof initSqlJs === 'function' && !sqlJsScriptRun){ SQL = await initSqlJs({}); return SQL; }
+    const files = await libFiles(SQLJS);
+    if(!sqlJsScriptRun){ runScriptText(files['sql-wasm.js']); sqlJsScriptRun = true; }
+    if(typeof initSqlJs !== 'function') throw new Error('sql.js did not start');
+    SQL = await initSqlJs({ wasmBinary: new Uint8Array(files['sql-wasm.wasm']) });
     return SQL;
   }
+  // test-only hook (tests/test_sqljs_copy.py): starts sql.js and runs one query.
+  window.__DEBUG_sqlJsAnswer = async () => {
+    await ensureSqlJs();
+    const d = new SQL.Database();
+    try{ return d.exec('SELECT 6 * 7')[0].values[0][0]; } finally{ d.close(); }
+  };
 
   async function ensureTesseract(){
     if(TesseractLoaded && window.Tesseract) return window.Tesseract;

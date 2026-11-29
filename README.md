@@ -995,10 +995,13 @@ separate genuinely distinct values.
   applied to a read-only check instead of a write.
 - **Requires Chrome or Edge.** Safari and Firefox don't support the write
   side of the File System Access API as of writing.
-- **Needs network on first load** (to fetch the sql.js, Tesseract.js,
+- **Needs network on first use** (to fetch the sql.js, Tesseract.js,
   jsPDF, pdf.js and pdf-lib WebAssembly/JS bundles from their CDNs) even though
   your documents never
-  leave your machine.
+  leave your machine. sql.js is kept in the browser once a library has been
+  opened, so libraries open offline after that. Tesseract.js, jsPDF, pdf.js
+  and pdf-lib still need the network (or the browser's cache) each time their
+  feature is used.
 
 ## License
 
