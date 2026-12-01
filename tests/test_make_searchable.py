@@ -179,9 +179,10 @@ async def main():
         # === Scenario 3: a legacy PDF with no original -- it becomes the original ===
         status = await run(2)
         d2 = await db_doc(2)
-        print("Legacy PDF: current file becomes the original:", d2['original_file_path'] == 'files/2_old.pdf', d2['original_file_path'])
+        scan_original = f"files/{hashlib.sha256(SCAN_PDF).hexdigest()}"
+        print("Legacy PDF: current file becomes the original, in its hash folder:", d2['original_file_path'] == f'{scan_original}/2_old.pdf', d2['original_file_path'])
         print("...searchable PDF written next to it:", d2['file_path'] == 'files/2_old_searchable.pdf' and await exists('files/2_old_searchable.pdf'))
-        print("...old file still on disk:", await exists('files/2_old.pdf'))
+        print("...the original's bytes kept, the old path gone:", (await read_text(f'{scan_original}/2_old.pdf')).startswith('%PDF-1.4 scanned') and not await exists('files/2_old.pdf'))
         print("...hand-corrected OCR text kept, language unchanged:", d2['ocr_text'] == 'Hand-corrected text' and d2['ocr_language'] == 'deu')
         await close()
 
@@ -206,8 +207,8 @@ async def main():
         # === Scenario 6: a missing original is never relied on ===
         await run(7)
         d7 = await db_doc(7)
-        print("Missing original: current file becomes the original:", d7['original_file_path'] == 'files/7_lost.pdf')
-        print("...not overwritten in place:", d7['file_path'] == 'files/7_lost_searchable.pdf' and (await read_text('files/7_lost.pdf')).startswith('%PDF-1.4 scanned'))
+        print("Missing original: current file becomes the original:", d7['original_file_path'] == f'{scan_original}/7_lost.pdf')
+        print("...not overwritten in place:", d7['file_path'] == 'files/7_lost_searchable.pdf' and (await read_text(f'{scan_original}/7_lost.pdf')).startswith('%PDF-1.4 scanned'))
         await close()
 
         # === Scenario 7: the dialog can't be closed while OCR is running ===

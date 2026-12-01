@@ -1121,7 +1121,7 @@
 
 <script>
 (function(){
-  const APP_VERSION = '1.75.0'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.76.0'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on
@@ -14516,7 +14516,12 @@
     if(isStale && isStale()) return { status: 'stale' };
     const dir = oldPath.slice(0, oldPath.lastIndexOf('/') + 1);
     const stem = oldPath.slice(dir.length).replace(/\.[^.]+$/, '');
-    const newOriginal = hasSeparateOriginal ? d.original_file_path : oldPath;
+    // Without a separate original the current file becomes the original: a copy
+    // goes into its hash folder first, the old path is removed once the row
+    // names the copy (originals never change, Dossiary Sync 0.35.0).
+    const newOriginal = hasSeparateOriginal ? d.original_file_path
+      : await withFileOp('write', oldPath, async () => writeOriginalToHashFolder(await file.arrayBuffer(), oldPath.split('/').pop()));
+    if(isStale && isStale()) return { status: 'stale' };
     const newPath = hasSeparateOriginal
       ? (isPdf ? oldPath : `${dir}${stem}.pdf`)
       : `${dir}${stem}${isPdf ? '_searchable' : ''}.pdf`;
@@ -14546,6 +14551,7 @@
     db.run('UPDATE documents SET file_path = ?, original_file_path = ?, searchable_pdf_built = 1, ocr_text = ?, ocr_language = ? WHERE id = ?',
       [newPath, newOriginal, ocrText, ocrLanguage, id]);
     Object.assign(d, { file_path: newPath, original_file_path: newOriginal, searchable_pdf_built: true, ocr_text: ocrText, ocr_language: ocrLanguage });
+    if(!hasSeparateOriginal) await removeLibraryFile(oldPath); // its bytes are the original now, in the hash folder
 
     // The sidecar follows the active file's name. Best-effort: a sidecar is
     // derived output, so a failure here must not undo the rebuilt PDF.
@@ -14783,15 +14789,58 @@
   // regardless of file type or whether it's ever OCR'd -- see the "Preserve
   // original file on ingestion" design note in CLAUDE.md for why this is
   // unconditional now, not just for the searchable-PDF path.
+  //
+  // Originals never change (Dossiary Sync 0.35.0): the original lives in the
+  // folder named by its own SHA-256, files/<sha256>/<name> -- the same rule as
+  // OriginalFiles.path in dossiary-sync. The folder name says what the file must
+  // contain, so every copy can be checked without the database, and the hub
+  // refuses any change to it. `id` and `baseName` are no longer part of the path.
   async function writeOriginalToSubfolder(id, baseName, file){
-    const subfolderName = `${id}_${baseName}`;
-    const subfolderHandle = await filesDirHandle.getDirectoryHandle(subfolderName, { create: true });
-    const originalName = safeFilename(file.name, 'original');
-    const originalHandle = await subfolderHandle.getFileHandle(originalName, { create: true });
-    const writable = await originalHandle.createWritable();
-    await writable.write(await file.arrayBuffer());
-    await writable.close();
-    return `files/${subfolderName}/${originalName}`;
+    return writeOriginalToHashFolder(await file.arrayBuffer(), safeFilename(file.name, 'original'));
+  }
+
+  // Writes `bytes` as an original into files/<sha256>/ and returns its path. A
+  // name another document's original already has gets " (2)", " (3)"... (two
+  // documents with the same bytes keep a file each, as hub migrate-originals
+  // does); a file already there with exactly these bytes that no document names
+  // (left by an interrupted save) is used as it is. Never writes over a file.
+  async function writeOriginalToHashFolder(bytes, name, hash){
+    hash = hash || await hashArrayBuffer(bytes);
+    const folder = await filesDirHandle.getDirectoryHandle(hash, { create: true });
+    const named = new Set(allDocs.map(d => d.original_file_path).filter(Boolean));
+    for(let n = 1; n < 1000; n++){
+      const candidate = n === 1 ? name : numberedOriginalName(name, n);
+      const path = `files/${hash}/${candidate}`;
+      if(named.has(path)) continue;
+      let existing = null;
+      try{ existing = await (await folder.getFileHandle(candidate)).getFile(); }catch(e){ existing = null; }
+      if(existing){
+        if(await computeFileHash(existing) === hash) return path;
+        continue;
+      }
+      const handle = await folder.getFileHandle(candidate, { create: true });
+      const writable = await handle.createWritable();
+      await writable.write(bytes);
+      await writable.close();
+      return path;
+    }
+    throw new Error('no free name for the original');
+  }
+
+  // Removes a library file by its relative path; best effort (a file left on
+  // disk that no row names is harmless).
+  async function removeLibraryFile(path){
+    try{
+      let parent = rootDirHandle;
+      for(const part of path.split('/').slice(0, -1)) parent = await parent.getDirectoryHandle(part);
+      await parent.removeEntry(path.split('/').pop());
+    }catch(e){ /* left in place */ }
+  }
+
+  // "scan.png" -> "scan (2).png"; "README" -> "README (2)".
+  function numberedOriginalName(name, n){
+    const dot = name.lastIndexOf('.');
+    return dot > 0 && dot < name.length - 1 ? `${name.slice(0, dot)} (${n})${name.slice(dot)}` : `${name} (${n})`;
   }
 
   async function saveNewDocument(){
@@ -15684,7 +15733,11 @@
     const oldIsPdf = PAGE_TOOLS_PATH_RE.test(oldPath);
     const dir = oldPath.slice(0, oldPath.lastIndexOf('/') + 1);
     const stem = oldPath.slice(dir.length).replace(/\.[^.]+$/, '');
-    const newOriginal = hasSeparateOriginal ? d.original_file_path : oldPath;
+    // Without a separate original the current file becomes the original, copied
+    // into its hash folder (see makeDocumentSearchable); the old path goes below.
+    const newOriginal = hasSeparateOriginal ? d.original_file_path
+      : await writeOriginalToHashFolder(await (await (await resolveFileHandle(oldPath, false)).getFile()).arrayBuffer(), oldPath.split('/').pop());
+    stale();
     const newPath = hasSeparateOriginal ? (oldIsPdf ? oldPath : `${dir}${stem}.pdf`) : `${dir}${stem}${suffix}.pdf`;
     let oldBytesHash = null;
     if(hasSeparateOriginal && newPath !== oldPath && d.file_hash){
@@ -15708,6 +15761,7 @@
     db.run('UPDATE documents SET file_path = ?, original_file_path = ? WHERE id = ?', [newPath, newOriginal, d.id]);
     const oldBase = sidecarBaseNameFromFilePath(oldPath);
     Object.assign(d, { file_path: newPath, original_file_path: newOriginal });
+    if(!hasSeparateOriginal) await removeLibraryFile(oldPath); // its bytes are the original now, in the hash folder
     stale();
     if(sidecarBaseNameFromFilePath(newPath) !== oldBase) await filesDirHandle.removeEntry(`${oldBase}.txt`).catch(() => {});
   }

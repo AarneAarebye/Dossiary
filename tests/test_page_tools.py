@@ -160,7 +160,8 @@ async def main():
         await page.wait_for_timeout(600)
         d2 = docs_by_id(await state())[2]
         print("No original: the file becomes the original, the edit goes next to it:",
-              d2['original_file_path'] == 'files/2_legacy.pdf' and d2['file_path'] == 'files/2_legacy_edited.pdf' and await read('files/2_legacy.pdf') == LEGACY)
+              d2['original_file_path'] == f'files/{sha(LEGACY)}/2_legacy.pdf' and d2['file_path'] == 'files/2_legacy_edited.pdf'
+              and await read(f'files/{sha(LEGACY)}/2_legacy.pdf') == LEGACY and await read('files/2_legacy.pdf') is None)
         print("...rotated left:", (await pages_of('files/2_legacy_edited.pdf'))[0] == ('legacy', 1, 270))
         print("...text layer recorded, existing OCR text kept:", d2['has_text_layer'] == 1 and d2['ocr_text'] == 'legacy text')
         print("Status for a single document:", 'Pages saved.' in await page.inner_text('#status'))

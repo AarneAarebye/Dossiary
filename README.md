@@ -67,9 +67,9 @@ working" problem that motivated this project in the first place.
   layer of their own, this also builds a **searchable PDF** — the
   image with an invisible, selectable text layer positioned over each
   recognized word (the same "sandwich" technique tools like `ocrmypdf`
-  use) — while the original image is preserved untouched in a subfolder
-  next to it, mirroring how Mariner Paperless itself laid out processed
-  vs. original files. Documents already in the library get the same
+  use) — while the original image is preserved untouched in a folder
+  named by its own SHA-256 (`files/<sha256>/<name>`), so it can never be
+  changed without that showing. Documents already in the library get the same
   treatment later via the detail panel's **Make searchable** button: it
   OCRs a saved scan and rebuilds it as a searchable PDF, keeping the
   untouched original (PDFs that already contain text are left alone).
@@ -794,7 +794,11 @@ documents
     ocr_language        TEXT     -- 'deu' / 'eng' / 'eng+deu' / NULL
     file_path           TEXT     -- relative to library root, e.g. "files/3_invoice.pdf"
     original_file_path  TEXT     -- relative to library root; now set for every new
-                                  -- document (Inbox or capture), not just searchable PDFs
+                                  -- document (Inbox or capture), not just searchable PDFs.
+                                  -- Since 1.76.0 "files/<sha256>/<name>": the folder is named
+                                  -- by the original's own SHA-256 (= file_hash), so originals
+                                  -- never change (Dossiary Sync 0.35.0 refuses any change;
+                                  -- `hub migrate-originals` moves older "files/<id>_<name>/")
     searchable_pdf_built INTEGER -- 0/1, default 0; whether Dossiary's own OCR+jsPDF
                                   -- pipeline built the file currently at file_path --
                                   -- original_file_path's presence alone no longer means this
