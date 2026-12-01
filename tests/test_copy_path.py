@@ -4,7 +4,7 @@ _os.chdir(_os.path.dirname(_os.path.abspath(__file__)))  # so relative paths (do
 import os as _os2
 APP_PATH = _os2.path.abspath(_os2.path.join('..', 'dossiary.html'))  # tests/ sits alongside dossiary.html at the repo root
 
-import asyncio, base64
+import asyncio, base64, hashlib
 from playwright.async_api import async_playwright
 
 # Covers the detail view's "Copy" buttons next to the File/Original path lines
@@ -78,7 +78,7 @@ async def main():
         await page.wait_for_timeout(100)
         clip1 = await page.evaluate("navigator.clipboard.readText()")
         print("Original button copies the preserved original's own path (distinct from file_path):", clip1)
-        assert clip1 == 'EmptyLibrary/files/1_Plain PDF Doc/copytest1.pdf', f"unexpected clipboard content: {clip1!r}"
+        assert clip1 == f'EmptyLibrary/files/{hashlib.sha256(b"%PDF-1.4 copytest1").hexdigest()}/copytest1.pdf', f"unexpected clipboard content: {clip1!r}"
 
         # === Doc WITH a searchable-PDF original -- both copy buttons show, and each
         # copies its own distinct path (not a stale/shared value) ===
@@ -107,7 +107,7 @@ async def main():
         await page.wait_for_timeout(100)
         clip2 = await page.evaluate("navigator.clipboard.readText()")
         print("Original button copies the original's own path, not the processed file's:", clip2)
-        assert clip2 == 'EmptyLibrary/files/2_Scanned Doc/copytest2.png', f"unexpected clipboard content: {clip2!r}"
+        assert clip2 == f'EmptyLibrary/files/{hashlib.sha256(png_bytes).hexdigest()}/copytest2.png', f"unexpected clipboard content: {clip2!r}"
 
         print("JS ERRORS:", errors)
         for fn in ('copytest1.pdf', 'copytest2.png'):

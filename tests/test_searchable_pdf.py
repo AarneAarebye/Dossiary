@@ -4,7 +4,7 @@ _os.chdir(_os.path.dirname(_os.path.abspath(__file__)))  # so relative paths (do
 import os as _os2
 APP_PATH = _os2.path.abspath(_os2.path.join('..', 'dossiary.html'))  # tests/ sits alongside dossiary.html at the repo root
 
-import asyncio, base64
+import asyncio, base64, hashlib
 from playwright.async_api import async_playwright
 
 async def main():
@@ -102,7 +102,7 @@ async def main():
         await page.wait_for_timeout(200)
         modal_meta_text = await page.locator('.modal-meta').inner_text()
         print("modal shows File path:", 'File' in modal_meta_text and 'EmptyLibrary/files/1_Scanned Letter.pdf' in modal_meta_text)
-        print("modal shows Original path:", 'Original' in modal_meta_text and 'EmptyLibrary/files/1_Scanned Letter/scan.png' in modal_meta_text)
+        print("modal shows Original path:", 'Original' in modal_meta_text and f'EmptyLibrary/files/{hashlib.sha256(png_bytes).hexdigest()}/scan.png' in modal_meta_text)
 
         # === Scenario: a PDF that already has real, selectable text -- OCR is
         # skipped entirely, and the file saves completely untouched ===
