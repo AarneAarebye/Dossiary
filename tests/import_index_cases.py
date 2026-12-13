@@ -30,7 +30,7 @@ def cut_const(name):
     return m.group(0)
 
 SOURCE = ''.join([
-    cut_function('parseCsv'), cut_const('IMPORT_CSV_COLUMNS'), cut_function('readImportIndex'),
+    cut_function('parseCsv'), cut_const('IMPORT_CSV_COLUMNS'), cut_const('IMPORT_CSV_OLD_HEADERS'), cut_function('readImportIndex'),
     cut_const('isoDay'), cut_const('splitList'), cut_function('importCollectionDefaultName'),
     cut_function('importExportCollectionNames'), cut_function('settleExtraIndexFiles'),
     cut_const('EXTRA_INDEX_FILE_RES'), cut_const('isExtraIndexFileName'), cut_function('cleanLibraryText'),
@@ -121,6 +121,10 @@ OTHER_CASES = [
 ]
 for n, t in OTHER_CASES:
     add(n, t)
+# Exports before 1.77.0 headed import_date "Imported" in each language (now "Date Added"): still read.
+for lang, word in [('en', 'Imported'), ('es', 'Importado'), ('fr', 'Importé'), ('de', 'Importiert'), ('zh-Hans', '导入日期'),
+                   ('zh-Hant', '導入日期'), ('hy', 'Ներմուծված')]:
+    add('old-imported-header-' + lang, 'File,%s\nA.pdf,2024-05-06\n' % word)
 
 # --- other inputs ----------------------------------------------------------------------------------------------------
 
@@ -242,13 +246,15 @@ async def main():
         assert not errors, errors
 
         # A few checks that the page still behaves as the Mac app expects (a failure means: look before regenerating).
-        assert out['headerWords']['en'] == ['File', 'Title', 'Date', 'Imported', 'Category', 'Subcategory', 'Type', 'Tags', 'People', 'Notes']
+        assert out['headerWords']['en'] == ['File', 'Title', 'Date', 'Date Added', 'Category', 'Subcategory', 'Type', 'Tags', 'People', 'Notes']
         by = {c['name']: c['expected'] for c in out['index']}
         for lang in LANGS:
             e = by['export-' + lang]
             assert e and e['keys'] == ['2022-09-21 invoice.pdf', 'scan 2.jpg'], (lang, e)
             assert e['rows'][0]['category'] == 'Home' and e['rows'][0]['tags'] == ['tax', 'private'], (lang, e['rows'][0])
             assert e['rows'][0]['fields'][0] == ['Amount', '12.50'], (lang, e['rows'][0]['fields'])
+        for lang in LANGS:
+            assert by['old-imported-header-' + lang]['rows'][0]['import_date'] == '2024-05-06', (lang, by['old-imported-header-' + lang])
         assert by['no-file-column'] is None and by['empty'] is None
         assert by['bom-only-first']['keys'] == ['a.pdf'] or by['bom-only-first']['keys'], by['bom-only-first']
         assert by['duplicate-title-columns-first-wins']['rows'][0]['title'] == 'One'

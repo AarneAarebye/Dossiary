@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 # library, showing the listed documents as chips on their own date in a
 # month grid (starting on the locale's first weekday), undated ones below.
 # It opens on the newest dated document's month, moves by month, follows the
-# search, and its chips select, open the context menu, drag and take J/K
+# search, can place documents by Date Added instead (remembered too), and its chips select, open the context menu, drag and take J/K
 # like rows. Month and weekday names follow the UI language.
 def doc(i, title, date, category='Home'):
     return {"id": i, "title": title, "category": category, "document_type": "Letter", "date": date,
@@ -108,6 +108,30 @@ async def main():
         await page.fill('#search', '')
         await page.wait_for_timeout(300)
 
+        # === Document Date | Date Added ===
+        print("The switch offers Document Date (pressed) and Date Added:", await page.inner_text('#cal-date-document-btn') == 'Document Date'
+              and await page.get_attribute('#cal-date-document-btn', 'aria-pressed') == 'true'
+              and await page.inner_text('#cal-date-added-btn') == 'Date Added'
+              and await page.get_attribute('#cal-date-added-btn', 'aria-pressed') == 'false')
+        await page.click('#cal-date-added-btn')
+        await page.wait_for_timeout(300)
+        print("Date Added places documents on the day they were added:", await page.inner_text('#cal-title') == 'April 2026'
+              and await chips_on('2026-04-01').all_inner_texts() == ['Gas bill'] and await chips_on('2026-04-05').all_inner_texts() == ['Undated note']
+              and await page.inner_text('#cal-month-count') == '5 documents this month'
+              and await page.get_attribute('#cal-date-added-btn', 'aria-pressed') == 'true')
+        print("...with no No date strip (every document has one):", await page.locator('.cal-undated').count() == 0)
+        await page.click('#reload-btn')
+        await page.wait_for_timeout(200)
+        await page.click('#open-btn')
+        await page.wait_for_timeout(500)
+        print("Date Added is remembered:", await page.get_attribute('#cal-date-added-btn', 'aria-pressed') == 'true'
+              and await page.inner_text('#cal-title') == 'April 2026')
+        await page.click('#cal-date-document-btn')
+        await page.wait_for_timeout(300)
+        print("Document Date goes back to the document's own date:", await page.inner_text('#cal-title') == 'March 2026'
+              and sorted(await chips_on('2026-03-03').all_inner_texts()) == ['Gas bill', 'Water bill']
+              and await page.locator('.cal-undated .cal-chip').all_inner_texts() == ['Undated note'])
+
         # === Remembered per library ===
         await page.click('#reload-btn')
         await page.wait_for_timeout(200)
@@ -122,7 +146,8 @@ async def main():
         weekdays = await page.locator('.cal-weekday').all_inner_texts()
         print("German: month name, Monday first, labels:", await page.inner_text('#cal-title') == 'März 2026'
               and weekdays[0] in ('MO.', 'MO') and await page.inner_text('#cal-today-btn') == 'Heute'
-              and await page.inner_text('#view-calendar-btn') == '▤ Kalender')
+              and await page.inner_text('#view-calendar-btn') == '▤ Kalender'
+              and await page.inner_text('#cal-date-document-btn') == 'Dokumentdatum' and await page.inner_text('#cal-date-added-btn') == 'Hinzugefügt am')
         print("...and March 1st (a Sunday) is now the last cell of the first week:", await page.locator('.cal-day').nth(6).get_attribute('data-date') == '2026-03-01')
 
         # === Back to List ===

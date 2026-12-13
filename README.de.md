@@ -259,10 +259,13 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   Detailbereich und in der Spotlight-Begleitdatei, und das Umbenennen oder
   Zusammenführen einer Kategorie ändert sie mit.
 - **Kalenderansicht** — die dritte Option am selben Schalter
-  (**▤ Kalender**): ein Monatsraster mit jedem Dokument an seinem Datum
-  (dem Datum des Dokuments, nicht dem Importdatum), beginnend mit dem
-  ersten Wochentag Ihrer Sprache, mit ‹ › zum Blättern und **Heute** zum
-  Zurückkehren. Dokumente ohne Datum stehen unter dem Monat. Gezeigt wird,
+  (**▤ Kalender**): ein Monatsraster mit jedem Dokument an seinem Datum,
+  beginnend mit dem ersten Wochentag Ihrer Sprache, mit ‹ › zum Blättern
+  und **Heute** zum Zurückkehren. **Dokumentdatum | Hinzugefügt am**
+  wählt, nach welchem Datum ein Dokument einsortiert wird: das Datum des
+  Dokuments (Dokumente ohne Datum stehen unter dem Monat) oder den Tag, an
+  dem es der Bibliothek hinzugefügt wurde. Die Wahl wird pro Bibliothek
+  gemerkt, wie die Ansicht. Gezeigt wird,
   was Suche und Filter auflisten, und die Einträge verhalten sich wie
   Zeilen (Klick, Doppelklick, Rechtsklick, auf eine Collection ziehen,
   J/K).
@@ -321,7 +324,9 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   wird abgelegt; jede andere Datei — oder jede Datei, wenn es keine
   `index.csv` gibt — kommt zur Prüfung in den Posteingang. Der Ordner wird
   nicht verändert, und Dateien, die schon in der Bibliothek sind, werden
-  übersprungen. Hat der Ordner eine `index.csv`, können Sie die importierten
+  übersprungen. Die Spalte „Hinzugefügt am“ wird auch unter ihrem früheren
+  Namen „Importiert“ gelesen (Exporte vor 1.77.0). Hat der Ordner eine
+  `index.csv`, können Sie die importierten
   Dokumente außerdem zu einer neuen oder bestehenden Sammlung hinzufügen;
   es werden nur die in der `index.csv` aufgeführten Dateien hinzugefügt (ein
   übersprungenes Duplikat mit Zeile ebenfalls). Intelligente Sammlungen
@@ -512,7 +517,7 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   bleiben immer.
 - **Konfigurierbare Spalten & Filter** — über den Schalter „⚙ Columns“ in
   der Symbolleiste lassen sich Tabellenspalten ein-/ausblenden (Kategorie,
-  Typ, Zahlungsmethode, Personen, Datum, Importiert, Betrag, Tags und
+  Typ, Zahlungsmethode, Personen, Datum, Hinzugefügt am, Betrag, Tags und
   Dateityp — die Dateiendung wie PDF oder JPG, ausgeblendet, bis man sie
   einschaltet); jede
   Spalte, die Filterung unterstützt, blendet dabei gleichzeitig ihr

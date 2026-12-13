@@ -222,10 +222,12 @@ working" problem that motivated this project in the first place.
   panel and the Spotlight sidecar, and renaming or merging a category
   updates them.
 - **Calendar view** — the third option on the same switch
-  (**▤ Calendar**): a month grid with each document on its own date (the
-  document's date, not when it was imported), starting on your language's
-  first weekday, with ‹ › to change month and **Today** to come back.
-  Documents without a date are listed below the month. It shows whatever
+  (**▤ Calendar**): a month grid with each document on its own date,
+  starting on your language's first weekday, with ‹ › to change month and
+  **Today** to come back. **Document Date | Date Added** chooses which date
+  places a document: the document's own date (documents without one are
+  listed below the month), or the day it was added to the library. The
+  choice is remembered per library, like the view. It shows whatever
   the search and filters list, and its entries work like rows (click,
   double-click, right-click, drag onto a collection, J/K).
 - **Page tools** — **Edit pages…** in the detail panel shows a PDF's pages:
@@ -275,7 +277,8 @@ working" problem that motivated this project in the first place.
   Export writes it), each file listed there gets its title, date, category,
   tags, amount and other details back and is filed; any other file — or
   every file, when there's no `index.csv` — goes to the Inbox for review.
-  The folder isn't changed, and files already in the library are skipped. If the folder has an
+  The folder isn't changed, and files already in the library are skipped. The Date Added column
+  is read under its earlier name "Imported" too (exports before 1.77.0). If the folder has an
   `index.csv`, you can also add the imported documents to a new or an
   existing collection; only the files listed in `index.csv` are added (a
   skipped duplicate that has a row is added too). Smart collections are not
@@ -440,7 +443,7 @@ working" problem that motivated this project in the first place.
   Add document and Tools always stay.
 - **Configurable columns & filters** — the "⚙ Columns" button in the
   toolbar lets you show/hide table columns (Category, Type, Payment method,
-  People, Date, Imported, Amount, Tags, and File type — the file's
+  People, Date, Date Added, Amount, Tags, and File type — the file's
   extension such as PDF or JPG, hidden until you switch it on); each one
   that supports filtering
   shows or hides its matching filter dropdown at the same time. The choice

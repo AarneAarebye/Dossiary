@@ -480,6 +480,9 @@
   .cal-head button{ background:var(--ink-2); border:1px solid var(--line); color:var(--text); font-family:var(--font-mono); font-size:12px; padding:4px 10px; border-radius:var(--radius); cursor:pointer; }
   .cal-head button:hover{ color:var(--phosphor); border-color:var(--phosphor-dim); }
   .cal-title{ font-family:var(--font-display); font-size:17px; font-weight:600; min-width:150px; text-align:center; }
+  .cal-date-switch{ display:inline-flex; }
+  .cal-date-switch button + button{ border-left:none; }
+  .cal-date-switch button[aria-pressed="true"]{ color:var(--phosphor); border-color:var(--phosphor-dim); background:rgba(79,224,166,0.08); }
   .cal-month-count{ font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-left:6px; }
   .cal-grid{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); border-left:1px solid var(--line); border-top:1px solid var(--line); }
   .cal-weekday{ font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim); padding:6px 8px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
@@ -1074,7 +1077,7 @@
                 <th data-key="document_type" data-field="document_type" data-i18n="tableColType">Type</th>
                 <th data-field="people" data-i18n="tableColPeople">People</th>
                 <th data-key="date" data-field="date" data-i18n="tableColDate">Date</th>
-                <th data-key="import_date" data-field="import_date" data-i18n="tableColImported">Imported</th>
+                <th data-key="import_date" data-field="import_date" data-i18n="tableColImported">Date Added</th>
                 <th data-key="amount" data-field="amount" data-i18n="tableColAmount">Amount</th>
                 <th data-field="tags" data-i18n="tableColTags">Tags</th>
                 <th data-key="file_type" data-field="file_type" data-i18n="tableColFileType">File type</th>
@@ -1121,7 +1124,7 @@
 
 <script>
 (function(){
-  const APP_VERSION = '1.76.0'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.77.0'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on
@@ -1189,7 +1192,7 @@
       syncCloseDialogFirst: "{device} changed this library — close this dialog and start again.", syncLibraryUpdating: "The library is updating — try again in a moment.",
       syncCloseDialogFirstUnknown: "This library was changed on another device — close this dialog and start again.",
       splitsLabel: 'Split by category', splitsStart: '+ Split across categories', splitsAddLine: '+ Add a line', splitsCategoryPlaceholder: 'Category', splitsAmountPlaceholder: 'Amount', splitsNotePlaceholder: 'Note (optional)', splitsRemoveLine: 'Remove this line', splitsSummary: 'Split {split} of {amount}; {rest} stays with “{category}”.', splitsSummaryNoAmount: 'Enter the Amount above to split it.', splitsErrorTooMuch: 'The lines add up to more than the Amount.', splitsErrorLine: 'Every line needs a category and an amount.', splitsErrorNoAmount: 'Enter the Amount before splitting it.', detailSplits: 'Split',
-      viewCalendar: '▤ Calendar', calPrevMonth: 'Previous month', calNextMonth: 'Next month', calThisMonth: 'Today', calMonthCountSingular: '1 document this month', calMonthCountPlural: '{count} documents this month', calUndated: 'No date ({count})',
+      viewCalendar: '▤ Calendar', calPrevMonth: 'Previous month', calNextMonth: 'Next month', calThisMonth: 'Today', calMonthCountSingular: '1 document this month', calMonthCountPlural: '{count} documents this month', calUndated: 'No date ({count})', calDateDocument: 'Document Date', calDateAdded: 'Date Added',
       collectionsFoldersHeading: 'Folders', collectionsNewFolderPlaceholder: 'New folder name', collectionsNewFolderButton: '+ New folder', collectionsNoFolder: 'No folder', collectionsFolderSelectLabel: 'Folder for “{name}”', collectionsFolderDeleteConfirm: "Delete the folder “{name}”? Its collections will remain, but they will no longer be in a folder.",
       dragToCollectionAddedSingular: 'Added 1 document to “{name}”.', dragToCollectionAddedPlural: 'Added {count} documents to “{name}”.', dragToCollectionAlready: 'Already in “{name}”.',
       newLibraryNameLabel: 'Name of the new library', createLibraryBtn: 'Create library in this folder', newLibraryDefaultName: 'My Documents', newLibraryHint: 'Creates the folder “{name}” inside “{parent}”.', newLibraryNameInvalid: "Enter a name that contains none of these characters: / \\ : * ? \" < > |, and does not start with a dot.", newLibraryExists: 'There’s already a folder called “{name}” here. Choose another name.', copySetupLabel: 'Copy the setup of', copySetupNone: 'Nothing, start empty', copySetupPick: 'Another library folder…', copySetupHint: 'Copies fields, document types, field descriptions, smart collections and settings. No documents, tags or people.', copySetupDenied: 'No permission to read “{name}”.', copySetupNoLibrary: '“{name}” isn’t a Dossiary library (no library.sqlite in it).', statusSetupCopiedFrom: 'Setup copied from “{name}”.',
@@ -1252,7 +1255,7 @@
       statusLoadingSqliteEngine: 'Loading SQLite engine…', statusReadingLibrary: 'Reading library.sqlite…',
       statusOpenedLibrary: 'Opened {count} documents from {name}.',
       tableColDocument: 'Document', tableColCategory: 'Category', tableColType: 'Type', tableColPeople: 'People',
-      tableColDate: 'Date', tableColImported: 'Imported', tableColAmount: 'Amount', tableColTags: 'Tags', tableColFileType: 'File type',
+      tableColDate: 'Date', tableColImported: 'Date Added', tableColAmount: 'Amount', tableColTags: 'Tags', tableColFileType: 'File type',
       tableSelectAllTitle: 'Select all visible', tableRowEditTitle: 'Edit',
       tablePillNew: 'new', tablePillFromInbox: 'from inbox', tablePillArchived: 'archived',
       tableShowingCount: 'Showing {shown} of {total} documents', tableNoValue: '—',
@@ -1265,7 +1268,7 @@
       detailNoPreviewYet: 'No preview yet', detailPreviewMissing: 'Preview file missing',
       detailCloseAriaLabel: 'Close', detailLabelCategory: 'Category', detailLabelType: 'Type', detailLabelDate: 'Date',
       detailLabelAmount: 'Amount', detailLabelPayment: 'Payment', detailLabelPages: 'Pages',
-      detailLabelImported: 'Imported', detailLabelId: 'ID', detailLabelSource: 'Source',
+      detailLabelImported: 'Date Added', detailLabelId: 'ID', detailLabelSource: 'Source',
       detailLabelFile: 'File', detailLabelOriginal: 'Original', detailCopyButton: 'Copy', detailFileMissing: 'missing', detailCopiedButton: 'Copied!',
       detailNoFileRecorded: 'No file recorded for this document', detailSectionFields: 'Fields', detailPanelTitle: 'Details',
       detailPanelEmpty: 'Select a document to see its details.',
@@ -1425,7 +1428,7 @@
       syncCloseDialogFirst: "{device} ha modificado esta biblioteca: cierre este diálogo y vuelva a empezar.", syncLibraryUpdating: "La biblioteca se está actualizando; inténtelo de nuevo en un momento.",
       syncCloseDialogFirstUnknown: "Esta biblioteca se ha modificado en otro dispositivo: cierre este diálogo y vuelva a empezar.",
       splitsLabel: 'Dividir por categoría', splitsStart: '+ Dividir entre categorías', splitsAddLine: '+ Añadir una línea', splitsCategoryPlaceholder: 'Categoría', splitsAmountPlaceholder: 'Importe', splitsNotePlaceholder: 'Nota (opcional)', splitsRemoveLine: 'Quitar esta línea', splitsSummary: 'Dividido {split} de {amount}; {rest} queda en «{category}».', splitsSummaryNoAmount: 'Introduce el importe arriba para dividirlo.', splitsErrorTooMuch: 'Las líneas suman más que el importe.', splitsErrorLine: 'Cada línea necesita una categoría y un importe.', splitsErrorNoAmount: 'Introduce el importe antes de dividirlo.', detailSplits: 'División',
-      viewCalendar: '▤ Calendario', calPrevMonth: 'Mes anterior', calNextMonth: 'Mes siguiente', calThisMonth: 'Hoy', calMonthCountSingular: '1 documento este mes', calMonthCountPlural: '{count} documentos este mes', calUndated: 'Sin fecha ({count})',
+      viewCalendar: '▤ Calendario', calPrevMonth: 'Mes anterior', calNextMonth: 'Mes siguiente', calThisMonth: 'Hoy', calMonthCountSingular: '1 documento este mes', calMonthCountPlural: '{count} documentos este mes', calUndated: 'Sin fecha ({count})', calDateDocument: 'Fecha del documento', calDateAdded: 'Fecha de añadido',
       collectionsFoldersHeading: 'Carpetas', collectionsNewFolderPlaceholder: 'Nombre de la nueva carpeta', collectionsNewFolderButton: '+ Nueva carpeta', collectionsNoFolder: 'Sin carpeta', collectionsFolderSelectLabel: 'Carpeta de «{name}»', collectionsFolderDeleteConfirm: '¿Eliminar la carpeta «{name}»? Sus colecciones se conservan, sin carpeta.',
       dragToCollectionAddedSingular: 'Se añadió 1 documento a «{name}».', dragToCollectionAddedPlural: 'Se añadieron {count} documentos a «{name}».', dragToCollectionAlready: 'Ya está en «{name}».',
       newLibraryNameLabel: 'Nombre de la nueva biblioteca', createLibraryBtn: 'Crear la biblioteca en esta carpeta', newLibraryDefaultName: 'Mis documentos', newLibraryHint: 'Crea la carpeta «{name}» dentro de «{parent}».', newLibraryNameInvalid: 'Escribe un nombre sin / \\ : * ? " < > | y que no empiece por punto.', newLibraryExists: 'Ya hay una carpeta llamada «{name}» aquí. Elige otro nombre.', copySetupLabel: 'Copiar la configuración de', copySetupNone: 'Nada, empezar vacía', copySetupPick: 'Otra carpeta de biblioteca…', copySetupHint: 'Copia campos, tipos de documento, descripciones de campos, colecciones inteligentes y ajustes. Ni documentos, ni etiquetas, ni personas.', copySetupDenied: 'Sin permiso para leer «{name}».', copySetupNoLibrary: '«{name}» no es una biblioteca de Dossiary (no contiene library.sqlite).', statusSetupCopiedFrom: 'Configuración copiada de «{name}».',
@@ -1488,7 +1491,7 @@
       statusLoadingSqliteEngine: 'Cargando el motor SQLite…', statusReadingLibrary: 'Leyendo library.sqlite…',
       statusOpenedLibrary: 'Se abrieron {count} documentos de {name}.',
       tableColDocument: 'Documento', tableColCategory: 'Categoría', tableColType: 'Tipo', tableColPeople: 'Personas',
-      tableColDate: 'Fecha', tableColImported: 'Importado', tableColAmount: 'Importe', tableColTags: 'Etiquetas', tableColFileType: 'Tipo de archivo',
+      tableColDate: 'Fecha', tableColImported: 'Fecha de añadido', tableColAmount: 'Importe', tableColTags: 'Etiquetas', tableColFileType: 'Tipo de archivo',
       tableSelectAllTitle: 'Seleccionar todos los visibles', tableRowEditTitle: 'Editar',
       tablePillNew: 'nuevo', tablePillFromInbox: 'de bandeja de entrada', tablePillArchived: 'archivado',
       tableShowingCount: 'Mostrando {shown} de {total} documentos', tableNoValue: '—',
@@ -1501,7 +1504,7 @@
       detailNoPreviewYet: 'Aún no hay vista previa', detailPreviewMissing: 'Falta el archivo de vista previa',
       detailCloseAriaLabel: 'Cerrar', detailLabelCategory: 'Categoría', detailLabelType: 'Tipo', detailLabelDate: 'Fecha',
       detailLabelAmount: 'Importe', detailLabelPayment: 'Pago', detailLabelPages: 'Páginas',
-      detailLabelImported: 'Importado', detailLabelId: 'ID', detailLabelSource: 'Origen',
+      detailLabelImported: 'Fecha de añadido', detailLabelId: 'ID', detailLabelSource: 'Origen',
       detailLabelFile: 'Archivo', detailLabelOriginal: 'Original', detailCopyButton: 'Copiar', detailFileMissing: 'no encontrado', detailCopiedButton: '¡Copiado!',
       detailNoFileRecorded: 'No hay ningún archivo registrado para este documento', detailSectionFields: 'Campos', detailPanelTitle: 'Detalles',
       detailPanelEmpty: 'Selecciona un documento para ver sus detalles.',
@@ -1661,7 +1664,7 @@
       syncCloseDialogFirst: "{device} a modifié cette bibliothèque — fermez cette fenêtre et recommencez.", syncLibraryUpdating: "La bibliothèque est en cours de mise à jour — réessayez dans un instant.",
       syncCloseDialogFirstUnknown: "Cette bibliothèque a été modifiée sur un autre appareil — fermez cette fenêtre et recommencez.",
       splitsLabel: 'Répartir par catégorie', splitsStart: '+ Répartir entre catégories', splitsAddLine: '+ Ajouter une ligne', splitsCategoryPlaceholder: 'Catégorie', splitsAmountPlaceholder: 'Montant', splitsNotePlaceholder: 'Note (facultatif)', splitsRemoveLine: 'Supprimer cette ligne', splitsSummary: 'Réparti {split} sur {amount} ; {rest} reste dans « {category} ».', splitsSummaryNoAmount: 'Saisissez le montant ci-dessus pour le répartir.', splitsErrorTooMuch: 'Les lignes dépassent le montant.', splitsErrorLine: 'Chaque ligne a besoin d’une catégorie et d’un montant.', splitsErrorNoAmount: 'Saisissez le montant avant de le répartir.', detailSplits: 'Répartition',
-      viewCalendar: '▤ Calendrier', calPrevMonth: 'Mois précédent', calNextMonth: 'Mois suivant', calThisMonth: 'Aujourd’hui', calMonthCountSingular: '1 document ce mois-ci', calMonthCountPlural: '{count} documents ce mois-ci', calUndated: 'Sans date ({count})',
+      viewCalendar: '▤ Calendrier', calPrevMonth: 'Mois précédent', calNextMonth: 'Mois suivant', calThisMonth: 'Aujourd’hui', calMonthCountSingular: '1 document ce mois-ci', calMonthCountPlural: '{count} documents ce mois-ci', calUndated: 'Sans date ({count})', calDateDocument: 'Date du document', calDateAdded: 'Date d’ajout',
       collectionsFoldersHeading: 'Dossiers', collectionsNewFolderPlaceholder: 'Nom du nouveau dossier', collectionsNewFolderButton: '+ Nouveau dossier', collectionsNoFolder: 'Aucun dossier', collectionsFolderSelectLabel: 'Dossier de « {name} »', collectionsFolderDeleteConfirm: 'Supprimer le dossier « {name} » ? Ses collections sont conservées, sans dossier.',
       dragToCollectionAddedSingular: '1 document ajouté à « {name} ».', dragToCollectionAddedPlural: '{count} documents ajoutés à « {name} ».', dragToCollectionAlready: 'Déjà dans « {name} ».',
       newLibraryNameLabel: 'Nom de la nouvelle bibliothèque', createLibraryBtn: 'Créer la bibliothèque dans ce dossier', newLibraryDefaultName: 'Mes documents', newLibraryHint: 'Crée le dossier « {name} » dans « {parent} ».', newLibraryNameInvalid: 'Saisissez un nom sans / \\ : * ? " < > | et qui ne commence pas par un point.', newLibraryExists: 'Il existe déjà un dossier « {name} » ici. Choisissez un autre nom.', copySetupLabel: 'Copier la configuration de', copySetupNone: 'Rien, commencer vide', copySetupPick: 'Un autre dossier de bibliothèque…', copySetupHint: 'Copie les champs, types de document, descriptions de champs, collections intelligentes et réglages. Ni documents, ni étiquettes, ni personnes.', copySetupDenied: 'Pas d’autorisation de lire « {name} ».', copySetupNoLibrary: '« {name} » n’est pas une bibliothèque Dossiary (pas de library.sqlite).', statusSetupCopiedFrom: 'Configuration copiée depuis « {name} ».',
@@ -1724,7 +1727,7 @@
       statusLoadingSqliteEngine: 'Chargement du moteur SQLite…', statusReadingLibrary: 'Lecture de library.sqlite…',
       statusOpenedLibrary: '{count} documents ouverts depuis {name}.',
       tableColDocument: 'Document', tableColCategory: 'Catégorie', tableColType: 'Type', tableColPeople: 'Personnes',
-      tableColDate: 'Date', tableColImported: 'Importé', tableColAmount: 'Montant', tableColTags: 'Étiquettes', tableColFileType: 'Type de fichier',
+      tableColDate: 'Date', tableColImported: 'Date d’ajout', tableColAmount: 'Montant', tableColTags: 'Étiquettes', tableColFileType: 'Type de fichier',
       tableSelectAllTitle: 'Sélectionner tous les éléments visibles', tableRowEditTitle: 'Modifier',
       tablePillNew: 'nouveau', tablePillFromInbox: 'depuis la boîte de réception', tablePillArchived: 'archivé',
       tableShowingCount: 'Affichage de {shown} sur {total} documents', tableNoValue: '—',
@@ -1737,7 +1740,7 @@
       detailNoPreviewYet: "Pas encore d'aperçu", detailPreviewMissing: "Fichier d'aperçu manquant",
       detailCloseAriaLabel: 'Fermer', detailLabelCategory: 'Catégorie', detailLabelType: 'Type', detailLabelDate: 'Date',
       detailLabelAmount: 'Montant', detailLabelPayment: 'Paiement', detailLabelPages: 'Pages',
-      detailLabelImported: 'Importé', detailLabelId: 'ID', detailLabelSource: 'Source',
+      detailLabelImported: 'Date d’ajout', detailLabelId: 'ID', detailLabelSource: 'Source',
       detailLabelFile: 'Fichier', detailLabelOriginal: 'Original', detailCopyButton: 'Copier', detailFileMissing: 'introuvable', detailCopiedButton: 'Copié !',
       detailNoFileRecorded: 'Aucun fichier enregistré pour ce document', detailSectionFields: 'Champs', detailPanelTitle: 'Détails',
       detailPanelEmpty: 'Sélectionnez un document pour voir ses détails.',
@@ -1897,7 +1900,7 @@
       syncCloseDialogFirst: "{device} hat diese Bibliothek geändert – schließe diesen Dialog und fang noch einmal an.", syncLibraryUpdating: "Die Bibliothek wird gerade aktualisiert – versuch es gleich noch einmal.",
       syncCloseDialogFirstUnknown: "Diese Bibliothek wurde auf einem anderen Gerät geändert – schließe diesen Dialog und fang noch einmal an.",
       splitsLabel: 'Auf Kategorien aufteilen', splitsStart: '+ Auf Kategorien aufteilen', splitsAddLine: '+ Zeile hinzufügen', splitsCategoryPlaceholder: 'Kategorie', splitsAmountPlaceholder: 'Betrag', splitsNotePlaceholder: 'Notiz (optional)', splitsRemoveLine: 'Diese Zeile entfernen', splitsSummary: '{split} von {amount} aufgeteilt; {rest} bleibt bei „{category}“.', splitsSummaryNoAmount: 'Gib oben den Betrag ein, um ihn aufzuteilen.', splitsErrorTooMuch: 'Die Zeilen ergeben mehr als den Betrag.', splitsErrorLine: 'Jede Zeile braucht eine Kategorie und einen Betrag.', splitsErrorNoAmount: 'Gib den Betrag ein, bevor du ihn aufteilst.', detailSplits: 'Aufteilung',
-      viewCalendar: '▤ Kalender', calPrevMonth: 'Vorheriger Monat', calNextMonth: 'Nächster Monat', calThisMonth: 'Heute', calMonthCountSingular: '1 Dokument in diesem Monat', calMonthCountPlural: '{count} Dokumente in diesem Monat', calUndated: 'Ohne Datum ({count})',
+      viewCalendar: '▤ Kalender', calPrevMonth: 'Vorheriger Monat', calNextMonth: 'Nächster Monat', calThisMonth: 'Heute', calMonthCountSingular: '1 Dokument in diesem Monat', calMonthCountPlural: '{count} Dokumente in diesem Monat', calUndated: 'Ohne Datum ({count})', calDateDocument: 'Dokumentdatum', calDateAdded: 'Hinzugefügt am',
       collectionsFoldersHeading: 'Ordner', collectionsNewFolderPlaceholder: 'Name des neuen Ordners', collectionsNewFolderButton: '+ Neuer Ordner', collectionsNoFolder: 'Kein Ordner', collectionsFolderSelectLabel: 'Ordner für „{name}“', collectionsFolderDeleteConfirm: 'Ordner „{name}“ löschen? Seine Sammlungen bleiben erhalten, ohne Ordner.',
       dragToCollectionAddedSingular: '1 Dokument zu „{name}“ hinzugefügt.', dragToCollectionAddedPlural: '{count} Dokumente zu „{name}“ hinzugefügt.', dragToCollectionAlready: 'Schon in „{name}“.',
       newLibraryNameLabel: 'Name der neuen Bibliothek', createLibraryBtn: 'Bibliothek in diesem Ordner anlegen', newLibraryDefaultName: 'Meine Dokumente', newLibraryHint: 'Legt den Ordner „{name}“ in „{parent}“ an.', newLibraryNameInvalid: 'Gib einen Namen ohne / \\ : * ? " < > | ein, der nicht mit einem Punkt beginnt.', newLibraryExists: 'Hier gibt es bereits einen Ordner „{name}“. Wähle einen anderen Namen.', copySetupLabel: 'Einrichtung übernehmen von', copySetupNone: 'Nichts, leer beginnen', copySetupPick: 'Anderer Bibliotheksordner…', copySetupHint: 'Übernimmt Felder, Dokumenttypen, Feldbeschreibungen, intelligente Sammlungen und Einstellungen. Keine Dokumente, Tags oder Personen.', copySetupDenied: 'Keine Berechtigung, „{name}“ zu lesen.', copySetupNoLibrary: '„{name}“ ist keine Dossiary-Bibliothek (keine library.sqlite darin).', statusSetupCopiedFrom: 'Einrichtung von „{name}“ übernommen.',
@@ -1960,7 +1963,7 @@
       statusLoadingSqliteEngine: 'SQLite-Engine wird geladen…', statusReadingLibrary: 'library.sqlite wird gelesen…',
       statusOpenedLibrary: '{count} Dokumente aus {name} geöffnet.',
       tableColDocument: 'Dokument', tableColCategory: 'Kategorie', tableColType: 'Typ', tableColPeople: 'Personen',
-      tableColDate: 'Datum', tableColImported: 'Importiert', tableColAmount: 'Betrag', tableColTags: 'Tags', tableColFileType: 'Dateityp',
+      tableColDate: 'Datum', tableColImported: 'Hinzugefügt am', tableColAmount: 'Betrag', tableColTags: 'Tags', tableColFileType: 'Dateityp',
       tableSelectAllTitle: 'Alle sichtbaren auswählen', tableRowEditTitle: 'Bearbeiten',
       tablePillNew: 'neu', tablePillFromInbox: 'aus Posteingang', tablePillArchived: 'archiviert',
       tableShowingCount: '{shown} von {total} Dokumenten angezeigt', tableNoValue: '—',
@@ -1973,7 +1976,7 @@
       detailNoPreviewYet: 'Noch keine Vorschau', detailPreviewMissing: 'Vorschaudatei fehlt',
       detailCloseAriaLabel: 'Schließen', detailLabelCategory: 'Kategorie', detailLabelType: 'Typ', detailLabelDate: 'Datum',
       detailLabelAmount: 'Betrag', detailLabelPayment: 'Zahlung', detailLabelPages: 'Seiten',
-      detailLabelImported: 'Importiert', detailLabelId: 'ID', detailLabelSource: 'Quelle',
+      detailLabelImported: 'Hinzugefügt am', detailLabelId: 'ID', detailLabelSource: 'Quelle',
       detailLabelFile: 'Datei', detailLabelOriginal: 'Original', detailCopyButton: 'Kopieren', detailFileMissing: 'fehlt', detailCopiedButton: 'Kopiert!',
       detailNoFileRecorded: 'Für dieses Dokument ist keine Datei hinterlegt', detailSectionFields: 'Felder', detailPanelTitle: 'Details',
       detailPanelEmpty: 'Wähle ein Dokument aus, um seine Details zu sehen.',
@@ -2133,7 +2136,7 @@
       syncCloseDialogFirst: "{device} 更改了此资料库——请关闭此对话框后重新开始。", syncLibraryUpdating: "资料库正在更新——请稍后再试。",
       syncCloseDialogFirstUnknown: "此资料库已在另一台设备上更改——请关闭此对话框后重新开始。",
       splitsLabel: '按分类拆分', splitsStart: '+ 拆分到多个分类', splitsAddLine: '+ 添加一行', splitsCategoryPlaceholder: '分类', splitsAmountPlaceholder: '金额', splitsNotePlaceholder: '备注（可选）', splitsRemoveLine: '删除此行', splitsSummary: '已拆分 {split}（共 {amount}）；{rest} 仍归入“{category}”。', splitsSummaryNoAmount: '请先在上方输入金额再拆分。', splitsErrorTooMuch: '各行合计超过了金额。', splitsErrorLine: '每一行都需要分类和金额。', splitsErrorNoAmount: '拆分前请先输入金额。', detailSplits: '拆分',
-      viewCalendar: '▤ 日历', calPrevMonth: '上个月', calNextMonth: '下个月', calThisMonth: '今天', calMonthCountSingular: '本月 1 份文档', calMonthCountPlural: '本月 {count} 份文档', calUndated: '无日期（{count}）',
+      viewCalendar: '▤ 日历', calPrevMonth: '上个月', calNextMonth: '下个月', calThisMonth: '今天', calMonthCountSingular: '本月 1 份文档', calMonthCountPlural: '本月 {count} 份文档', calUndated: '无日期（{count}）', calDateDocument: '文档日期', calDateAdded: '添加日期',
       collectionsFoldersHeading: '文件夹', collectionsNewFolderPlaceholder: '新文件夹名称', collectionsNewFolderButton: '+ 新建文件夹', collectionsNoFolder: '无文件夹', collectionsFolderSelectLabel: '“{name}”所在的文件夹', collectionsFolderDeleteConfirm: '删除文件夹“{name}”？其中的收藏集会保留，但不再属于任何文件夹。',
       dragToCollectionAddedSingular: '已将 1 份文档添加到“{name}”。', dragToCollectionAddedPlural: '已将 {count} 份文档添加到“{name}”。', dragToCollectionAlready: '已在“{name}”中。',
       newLibraryNameLabel: '新资料库的名称', createLibraryBtn: '在此文件夹中创建资料库', newLibraryDefaultName: '我的文档', newLibraryHint: '将在“{parent}”中创建文件夹“{name}”。', newLibraryNameInvalid: '请输入不含 / \\ : * ? " < > | 且不以点开头的名称。', newLibraryExists: '此处已有名为“{name}”的文件夹，请换一个名称。', copySetupLabel: '复制以下资料库的设置', copySetupNone: '不复制，从空白开始', copySetupPick: '其他资料库文件夹…', copySetupHint: '复制字段、文档类型、字段说明、智能收藏集和设置。不复制文档、标签或人员。', copySetupDenied: '没有读取“{name}”的权限。', copySetupNoLibrary: '“{name}”不是 Dossiary 资料库（其中没有 library.sqlite）。', statusSetupCopiedFrom: '已从“{name}”复制设置。',
@@ -2196,7 +2199,7 @@
       statusLoadingSqliteEngine: '正在加载 SQLite 引擎…', statusReadingLibrary: '正在读取 library.sqlite…',
       statusOpenedLibrary: '已从 {name} 打开 {count} 个文档。',
       tableColDocument: '文档', tableColCategory: '分类', tableColType: '类型', tableColPeople: '人员',
-      tableColDate: '日期', tableColImported: '导入日期', tableColAmount: '金额', tableColTags: '标签', tableColFileType: '文件类型',
+      tableColDate: '日期', tableColImported: '添加日期', tableColAmount: '金额', tableColTags: '标签', tableColFileType: '文件类型',
       tableSelectAllTitle: '全选可见项', tableRowEditTitle: '编辑',
       tablePillNew: '新', tablePillFromInbox: '来自收件箱', tablePillArchived: '已归档',
       tableShowingCount: '显示 {total} 个文档中的 {shown} 个', tableNoValue: '—',
@@ -2209,7 +2212,7 @@
       detailNoPreviewYet: '尚无预览', detailPreviewMissing: '预览文件缺失',
       detailCloseAriaLabel: '关闭', detailLabelCategory: '分类', detailLabelType: '类型', detailLabelDate: '日期',
       detailLabelAmount: '金额', detailLabelPayment: '付款方式', detailLabelPages: '页数',
-      detailLabelImported: '导入日期', detailLabelId: 'ID', detailLabelSource: '来源',
+      detailLabelImported: '添加日期', detailLabelId: 'ID', detailLabelSource: '来源',
       detailLabelFile: '文件', detailLabelOriginal: '原始文件', detailCopyButton: '复制', detailFileMissing: '缺失', detailCopiedButton: '已复制！',
       detailNoFileRecorded: '此文档没有记录的文件', detailSectionFields: '字段', detailPanelTitle: '详情',
       detailPanelEmpty: '选择一个文档以查看其详情。',
@@ -2369,7 +2372,7 @@
       syncCloseDialogFirst: "{device} 更改了此資料庫——請關閉此對話框後重新開始。", syncLibraryUpdating: "資料庫正在更新——請稍後再試。",
       syncCloseDialogFirstUnknown: "此資料庫已在另一臺裝置上更改——請關閉此對話框後重新開始。",
       splitsLabel: '按分類拆分', splitsStart: '+ 拆分到多個分類', splitsAddLine: '+ 添加一行', splitsCategoryPlaceholder: '分類', splitsAmountPlaceholder: '金額', splitsNotePlaceholder: '備註（可選）', splitsRemoveLine: '刪除此行', splitsSummary: '已拆分 {split}（共 {amount}）；{rest} 仍歸入「{category}」。', splitsSummaryNoAmount: '請先在上方輸入金額再拆分。', splitsErrorTooMuch: '各行合計超過了金額。', splitsErrorLine: '每一行都需要分類和金額。', splitsErrorNoAmount: '拆分前請先輸入金額。', detailSplits: '拆分',
-      viewCalendar: '▤ 日曆', calPrevMonth: '上個月', calNextMonth: '下個月', calThisMonth: '今天', calMonthCountSingular: '本月 1 份文檔', calMonthCountPlural: '本月 {count} 份文檔', calUndated: '無日期（{count}）',
+      viewCalendar: '▤ 日曆', calPrevMonth: '上個月', calNextMonth: '下個月', calThisMonth: '今天', calMonthCountSingular: '本月 1 份文檔', calMonthCountPlural: '本月 {count} 份文檔', calUndated: '無日期（{count}）', calDateDocument: '文檔日期', calDateAdded: '加入日期',
       collectionsFoldersHeading: '文件夾', collectionsNewFolderPlaceholder: '新文件夾名稱', collectionsNewFolderButton: '+ 新建文件夾', collectionsNoFolder: '無文件夾', collectionsFolderSelectLabel: '「{name}」所在的文件夾', collectionsFolderDeleteConfirm: '刪除文件夾「{name}」？其中的收藏集會保留，但不再屬於任何文件夾。',
       dragToCollectionAddedSingular: '已將 1 份文檔添加到「{name}」。', dragToCollectionAddedPlural: '已將 {count} 份文檔添加到「{name}」。', dragToCollectionAlready: '已在「{name}」中。',
       newLibraryNameLabel: '新資料庫的名稱', createLibraryBtn: '在此文件夾中創建資料庫', newLibraryDefaultName: '我的文檔', newLibraryHint: '將在「{parent}」中創建文件夾「{name}」。', newLibraryNameInvalid: '請輸入不含 / \\ : * ? " < > | 且不以點開頭的名稱。', newLibraryExists: '此處已有名為「{name}」的文件夾，請換一個名稱。', copySetupLabel: '複製以下資料庫的設置', copySetupNone: '不複製，從空白開始', copySetupPick: '其他資料庫文件夾…', copySetupHint: '複製字段、文檔類型、字段說明、智能收藏集和設置。不複製文檔、標籤或人員。', copySetupDenied: '沒有讀取「{name}」的權限。', copySetupNoLibrary: '「{name}」不是 Dossiary 資料庫（其中沒有 library.sqlite）。', statusSetupCopiedFrom: '已從「{name}」複製設置。',
@@ -2478,7 +2481,7 @@
       tableColType: '類型',
       tableColPeople: '人員',
       tableColDate: '日期',
-      tableColImported: '導入日期',
+      tableColImported: '加入日期',
       tableColAmount: '金額',
       tableColTags: '標籤',
       tableColFileType: '檔案類型',
@@ -2509,7 +2512,7 @@
       detailLabelAmount: '金額',
       detailLabelPayment: '付款方式',
       detailLabelPages: '頁數',
-      detailLabelImported: '導入日期',
+      detailLabelImported: '加入日期',
       detailLabelId: 'ID',
       detailLabelSource: '來源',
       detailLabelFile: '文件',
@@ -2887,6 +2890,8 @@
       calMonthCountSingular: "Այս ամիս՝ 1 փաստաթուղթ",
       calMonthCountPlural: "Այս ամիս՝ {count} փաստաթուղթ",
       calUndated: "Առանց ամսաթվի ({count})",
+      calDateDocument: "Փաստաթղթի ամսաթիվ",
+      calDateAdded: "Ավելացման ամսաթիվ",
       collectionsFoldersHeading: "Թղթապանակներ",
       collectionsNewFolderPlaceholder: "Նոր թղթապանակի անուն",
       collectionsNewFolderButton: "+ Նոր թղթապանակ",
@@ -3109,7 +3114,7 @@
       tableColType: "Տեսակ",
       tableColPeople: "Անձինք",
       tableColDate: "Ամսաթիվ",
-      tableColImported: "Ներմուծված",
+      tableColImported: "Ավելացման ամսաթիվ",
       tableColAmount: "Գումար",
       tableColTags: "Պիտակներ",
       tableColFileType: "Ֆայլի տեսակ",
@@ -3224,7 +3229,7 @@
       detailLabelAmount: "Գումար",
       detailLabelPayment: "Վճարում",
       detailLabelPages: "Էջեր",
-      detailLabelImported: "Ներմուծված",
+      detailLabelImported: "Ավելացման ամսաթիվ",
       detailLabelId: "ID",
       detailLabelSource: "Աղբյուր",
       detailLabelFile: "Ֆայլ",
@@ -3847,7 +3852,7 @@
     { id: 'document_type', label: 'Type', labelKey: 'tableColType', hasFilter: true, defaultVisible: true },
     { id: 'people', label: 'People', labelKey: 'tableColPeople', hasFilter: true, defaultVisible: true },
     { id: 'date', label: 'Date', labelKey: 'tableColDate', hasFilter: false, defaultVisible: true },
-    { id: 'import_date', label: 'Imported', labelKey: 'tableColImported', hasFilter: false, defaultVisible: true },
+    { id: 'import_date', label: 'Date Added', labelKey: 'tableColImported', hasFilter: false, defaultVisible: true },
     { id: 'amount', label: 'Amount', labelKey: 'tableColAmount', hasFilter: false, defaultVisible: true },
     { id: 'tags', label: 'Tags', labelKey: 'tableColTags', hasFilter: false, defaultVisible: true },
     // Derived from the active file's name (fileTypeOf()), not stored anywhere.
@@ -4915,7 +4920,7 @@
       `Payment method: ${paymentMethod || ''}`,
       `Amount: ${amount != null && amount !== '' ? amount : ''}${(amount != null && amount !== '' && currency) ? ' ' + currency : ''}`,
       `Date: ${opts.date || ''}`,
-      `Imported: ${opts.importDate || ''}`,
+      `Date Added: ${opts.importDate || ''}`,
     ];
     for(const [name, value] of Object.entries(customFields)){
       if(name === 'Payment method' || name === 'Amount' || name === 'Currency') continue; // already shown above, prominently
@@ -5736,6 +5741,7 @@
     loadScanBridgeUrl();
     loadNavStyle();
     loadViewMode();
+    loadCalendarDate();
     loadHiddenToolbarButtons();
     loadDetailPanelExpanded();
     loadSortState();
@@ -10030,6 +10036,8 @@
     ['category', 'tableColCategory'], ['subcategory', 'editSubcategoryLabel'], ['document_type', 'tableColType'],
     ['tags', 'tableColTags'], ['people', 'tableColPeople'], ['notes', 'detailSectionNotes'],
   ];
+  // Headers that exports before 1.77.0 wrote for import_date ("Imported" in each language, now "Date Added").
+  const IMPORT_CSV_OLD_HEADERS = { import_date: ['Imported', 'Importado', 'Importé', 'Importiert', '导入日期', '導入日期', 'Ներմուծված'] };
   function readImportIndex(text){
     const rows = parseCsv(text);
     if(!rows.length) return null;
@@ -10038,6 +10046,7 @@
     for(const [col, key] of IMPORT_CSV_COLUMNS){
       for(const lang of SUPPORTED_LANGS){ const label = STRINGS[lang] && STRINGS[lang][key]; if(label) aliases[norm(label)] ??= col; }
     }
+    for(const [col, labels] of Object.entries(IMPORT_CSV_OLD_HEADERS)) for(const label of labels) aliases[norm(label)] ??= col;
     const columns = rows[0].map(h => h.trim());
     const assigned = new Set();
     const roles = columns.map(h => {
@@ -15446,12 +15455,29 @@
 
   // --- Calendar view ---
   // A third rendering of the same filtered, sorted documents, by their own
-  // date (not the import date): a month grid, starting on the locale's first
-  // weekday, with each document a chip on its day, and the undated ones in
-  // a strip below. Chips are ordinary document items (click, double-click,
+  // date or, with the Date Added switch, the day it was added (calendar_date
+  // setting, per library like view_mode): a month grid, starting on the
+  // locale's first weekday, with each document a chip on its day, and the
+  // undated ones in a strip below (never any by Date Added). Chips are ordinary document items (click, double-click,
   // right-click, drag -- see render()). calendarMonth ('YYYY-MM') is session
   // state; it starts at the newest dated document listed, or this month.
   let calendarMonth = null;
+  let calendarByAdded = false; // calendar_date setting: 'added' places documents on their import_date
+  function loadCalendarDate(){ calendarByAdded = readSetting('calendar_date') === 'added'; }
+  async function saveCalendarDate(byAdded){
+    if(byAdded === calendarByAdded) return;
+    calendarByAdded = byAdded;
+    calendarMonth = null; // open on the newest document's month by the new date
+    writeSetting('calendar_date', byAdded ? 'added' : 'document');
+    await persistDb({viewOnly: true});
+    render();
+  }
+  // The local day of an import_date timestamp, as the table shows it.
+  function localIsoDay(iso){
+    const d = new Date(iso);
+    if(isNaN(d.getTime())) return null;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
   function calendarWeekStart(){
     try{
       const loc = new Intl.Locale(DATE_LOCALE[currentLang] || 'en-US');
@@ -15468,7 +15494,9 @@
   function renderCalendar(sorted){
     const cal = el('doc-calendar');
     if(viewMode !== 'calendar'){ cal.innerHTML = ''; return; }
-    const dayOf = d => (d.date && /^\d{4}-\d{2}-\d{2}/.test(d.date)) ? d.date.slice(0, 10) : null;
+    const dayOf = calendarByAdded
+      ? d => d.import_date ? localIsoDay(d.import_date) : null
+      : d => (d.date && /^\d{4}-\d{2}-\d{2}/.test(d.date)) ? d.date.slice(0, 10) : null;
     const dated = sorted.filter(dayOf);
     const today = todayIsoDate();
     if(!calendarMonth){
@@ -15503,6 +15531,9 @@
         <div class="cal-title" id="cal-title">${escapeHtml(title)}</div>
         <button type="button" id="cal-next-btn" title="${escapeHtml(t('calNextMonth'))}" aria-label="${escapeHtml(t('calNextMonth'))}">›</button>
         <button type="button" id="cal-today-btn">${escapeHtml(t('calThisMonth'))}</button>
+        <span class="cal-date-switch" role="group">
+          <button type="button" id="cal-date-document-btn" aria-pressed="${calendarByAdded ? 'false' : 'true'}">${escapeHtml(t('calDateDocument'))}</button><button type="button" id="cal-date-added-btn" aria-pressed="${calendarByAdded ? 'true' : 'false'}">${escapeHtml(t('calDateAdded'))}</button>
+        </span>
         <span class="cal-month-count" id="cal-month-count">${inMonth === 1 ? t('calMonthCountSingular') : t('calMonthCountPlural', {count: inMonth})}</span>
       </div>
       <div class="cal-grid">${gridHtml}</div>
@@ -15510,6 +15541,8 @@
     el('cal-prev-btn').addEventListener('click', () => { calendarMonth = shiftMonth(calendarMonth, -1); render(); });
     el('cal-next-btn').addEventListener('click', () => { calendarMonth = shiftMonth(calendarMonth, 1); render(); });
     el('cal-today-btn').addEventListener('click', () => { calendarMonth = today.slice(0, 7); render(); });
+    el('cal-date-document-btn').addEventListener('click', () => saveCalendarDate(false));
+    el('cal-date-added-btn').addEventListener('click', () => saveCalendarDate(true));
   }
 
   function clearThumbCache(path){
@@ -17733,7 +17766,7 @@
   let syncChangeSeq = 0, syncWrittenSeq = 0;
   const syncDirty = () => syncChangeSeq !== syncWrittenSeq;
   const SYNC_VIEW_PREF_KEYS = ['nav_style', 'sort_key', 'sort_dir', 'detail_panel_expanded', 'collections_nav_expanded',
-    'visible_columns', 'view_mode', 'grid_tile_size', 'collapsed_collection_folders', 'scan_last_settings'];
+    'visible_columns', 'view_mode', 'calendar_date', 'grid_tile_size', 'collapsed_collection_folders', 'scan_last_settings'];
   const KEPT_ASIDE_SEEN_KEY = 'dossiary_kept_aside_seen';
   // With an admin token the state poll reports Dossiary Sync's own keep-aside (keptAside), so a newer
   // version after a write is an ordinary reload; without one nothing would.

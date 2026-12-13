@@ -949,8 +949,12 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   rendering of the filtered, sorted list inside `.table-wrap` (hidden
   table, `view-calendar` class), so its height calibration is untouched.
   Documents go on their own `date` (first 10 characters, so a stored time
-  doesn't matter), never `import_date`; undated ones are listed under the
-  month. The grid starts on the locale's first weekday
+  doesn't matter); undated ones are listed under the month. The head's
+  **Document Date | Date Added** switch (1.77.0, `calendarByAdded`, the
+  `calendar_date` setting `'document'`/`'added'`, per library and a view
+  preference like `view_mode`, so in `SYNC_VIEW_PREF_KEYS`) places them by
+  `import_date` instead, on its local day (`localIsoDay()`, the day the
+  table shows); switching resets `calendarMonth`. The grid starts on the locale's first weekday
   (`Intl.Locale#getWeekInfo()`, falling back to Sunday for English and
   Monday otherwise) and leaves days outside the month empty. Each document
   is a `.cal-chip` with a `data-id`, added to `render()`'s `docItems` so it
