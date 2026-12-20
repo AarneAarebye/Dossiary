@@ -346,6 +346,67 @@ async def main():
         print("scan counts the names on disk:", await paths(page) == ["files/copy.pdf"], await paths(page))
         await browser.close()
 
+        # Library check saves fingerprints, and in a stale tab that save drops a row another tab added. Its file is still
+        # never offered: (a) no document has a fingerprint yet, (b) one can't get any, so every check saves again.
+        LEFT = "files/sub/left.pdf"
+        ROW_ON_DISK = "() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.some(d => d.id === 9)"
+        no_file = {**hashed, "documents": hashed["documents"] + [doc(3, "No file")]}
+        for label, seed in (("(a) no fingerprints", SEED), ("(b) a document without a file", no_file)):
+            browser, page, errors = await open_library(p, seed=seed)
+            stale = await page.evaluate("async () => { window.__STALE = (await window.__DEBUG_unreferenced.scan()).files.find(f => f.path === 'files/sub/left.pdf'); return !!window.__STALE; }")
+            await page.evaluate(NAME_ON_DISK)
+            await run_check(page)
+            print(f"{label}: the check's save dropped the row:", stale and not await page.evaluate(ROW_ON_DISK))
+            print(f"{label}: its file isn't listed:", await paths(page) == ["files/copy.pdf"], await paths(page))
+            await page.evaluate("() => document.getElementById('modal-close-btn').click()")
+            await run_check(page)
+            print(f"{label}: nor when the check opens again:", await paths(page) == ["files/copy.pdf"], await paths(page))
+            # a list from before: Add and Remove refuse as well
+            count = await page.evaluate("window.__DEBUG_unreferenced.docs().length")
+            out = await page.evaluate("window.__DEBUG_unreferenced.add(window.__STALE)")
+            print(f"{label}: Add from an older list adds nothing:", out["outcome"] == "left" and await page.evaluate("window.__DEBUG_unreferenced.docs().length") == count, out)
+            out = await page.evaluate("window.__DEBUG_unreferenced.setAside([window.__STALE])")
+            print(f"{label}: Remove from an older list leaves it:", out["removed"] == 0 and await page.evaluate(text, LEFT) == "left over", out)
+            # the same folder opened again in this page still knows it, another library doesn't
+            async def reopen():
+                await page.evaluate("() => { document.getElementById('modal-root').replaceChildren(); document.getElementById('reload-btn').click(); }"); await page.wait_for_timeout(500)
+                await page.evaluate("document.getElementById('open-btn').click()"); await page.wait_for_timeout(600)
+                await run_check(page)
+            await reopen()
+            print(f"{label}: nor after opening the folder again:", await paths(page) == ["files/copy.pdf"], await paths(page))
+            await page.evaluate("""async (seed) => { const r = window.__makeSeededRoot(seed); window.__TEST_ROOT = r;
+                const d = await (await r.getDirectoryHandle('files')).getDirectoryHandle('sub', { create: true });
+                const h = await d.getFileHandle('left.pdf', { create: true }); const w = await h.createWritable();
+                await w.write(new TextEncoder().encode('B')); await w.close(); h.lastModified = Date.now() - 7200000; }""", seed)
+            await reopen()
+            print(f"{label}: another library's own leftover is listed:", await paths(page) == [LEFT], await paths(page))
+            print(f"{label}: no page errors:", errors == [], errors)
+            await browser.close()
+
+        # The save of an Add drops a row added since the check opened: its file isn't offered afterwards either
+        browser, page, errors = await open_library(p, files={**FILES, "files/other.pdf": "other leftover"})
+        await run_check(page)
+        await page.evaluate(NAME_ON_DISK)
+        await page.click('.unref-row[data-path="files/other.pdf"] .unref-add'); await page.wait_for_timeout(900)
+        print("another file's Add dropped the row: its file isn't listed:", not await page.evaluate(ROW_ON_DISK)
+              and await paths(page) == ["files/copy.pdf"], await paths(page))
+        await browser.close()
+
+        # The names can't be read when the check opens, and it saves: it still shows its results, but nothing is added or removed
+        browser, page, errors = await open_library(p)
+        await page.evaluate(NAME_ON_DISK)
+        await page.evaluate("""() => { const h = window.__TEST_ROOT._children.get('library.sqlite'), real = h.getFile.bind(h);
+            h.getFile = async () => { h.getFile = real; throw new Error('busy'); }; }""")
+        await run_check(page)
+        print("names unreadable at the start: the check goes on:", LEFT in await paths(page), await paths(page))
+        row = f'.unref-row[data-path="{LEFT}"]'
+        await page.click(f'{row} .unref-add'); await page.wait_for_timeout(700)
+        print("names unreadable at the start: Add adds nothing:", await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 2, await result_text(page))
+        await page.click(f'{row} .unref-remove'); await page.wait_for_timeout(700)
+        print("names unreadable at the start: Remove leaves it:", await page.evaluate(text, LEFT) == "left over" and await result_text(page) == f"Left in place: {LEFT}")
+        print("names unreadable at the start: no page errors:", errors == [], errors)
+        await browser.close()
+
         # Add with library.sqlite unreadable: nothing is added; the list still shows
         browser, page, errors = await open_library(p)
         await run_check(page)

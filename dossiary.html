@@ -11033,6 +11033,15 @@
     };
     wireClose();
 
+    // The names on disk first: the fingerprints below are saved with the whole database, and in a tab older than
+    // library.sqlite that save drops the rows another tab or device added.
+    {
+      const root = rootDirHandle, dbHandle = dbFileHandle;
+      const kept = await namesSeenIn(root);
+      try{ await readDiskDocumentNames(root, dbHandle); }
+      catch(e){ if(unhashed.length) kept.unknown = true; } // what the save drops can't be known any more
+    }
+
     if(unhashed.length){
       // Close control disabled for the duration -- same "disable, only
       // re-enable on completion" treatment startScanFromDialog() already uses for the
@@ -11286,10 +11295,11 @@
   window.DossiaryUnreferenced = { unreferencedPaths }; // for tests/export_unreferenced_cases.py
   window.__DEBUG_unreferenced = { scan: scanUnreferencedFiles, add: (f, intake) => addUnreferenced(f, intake), setAside: setAsideUnreferenced, docs: () => allDocs }; // test-only hook (tests/test_unreferenced_files.py)
 
-  // A file counts as named when a document in memory or one in library.sqlite as it is on disk now names it (another
-  // tab or device may have added it since this page loaded). Without a readable database the names in memory do:
-  // Add and Remove read it again and then do nothing.
+  // A file counts as named when a document in memory names it, one in library.sqlite as it is on disk now (another
+  // tab or device may have added it since this page loaded), or one seen there earlier (namesSeenIn()). Without a
+  // readable database the other two do: Add and Remove read it again and then do nothing.
   async function scanUnreferencedFiles(){
+    const root = rootDirHandle, dbHandle = dbFileHandle;
     const disk = [];
     const walk = async (dir, prefix) => {
       for await (const [name, handle] of dir.entries()){
@@ -11302,8 +11312,9 @@
     };
     // Never a partial list: one unreadable entry fails the whole section.
     try{ await walk(filesDirHandle, 'files'); }catch(e){ return { failed: true, files: [], tooRecent: 0 }; }
-    let onDisk = [];
-    try{ onDisk = (await readDiskDocumentNames(dbFileHandle)).docs; }catch(e){ /* see above */ }
+    let onDisk;
+    try{ onDisk = (await readDiskDocumentNames(root, dbHandle)).docs; }
+    catch(e){ onDisk = [...(await namesSeenIn(root)).docs.values()]; }
     const { listed, tooRecent } = unreferencedPaths(disk, [...allDocs, ...onDisk], Date.now());
     const byPath = new Map(disk.map(f => [f.path, f]));
     const files = listed.map(p => byPath.get(p));
@@ -11379,16 +11390,42 @@
     return moveUnreferencedAside(files, root);
   }
 
-  // The documents' file names as library.sqlite holds them on disk now (a temporary database, closed again).
-  async function readDiskDocumentNames(dbHandle){
+  // What library.sqlite named on disk in this page's lifetime and memory doesn't, one entry per library folder: a save
+  // from memory (a fingerprint, an added document) drops such a row, but its file is still somebody's document.
+  // → { root, docs: Map, unknown }; `unknown`: a save went ahead although the names could not be read, so nothing may
+  // be added or removed until the page is reloaded.
+  const namesSeen = [];
+  async function namesSeenIn(root){
+    for(const entry of [...namesSeen]){
+      try{ if(entry.root === root || await root.isSameEntry(entry.root)) return entry; }catch(e){ /* not the same */ }
+    }
+    let entry = namesSeen.find(x => x.root === root); // made by another call meanwhile
+    if(!entry){ entry = { root, docs: new Map(), unknown: false }; namesSeen.push(entry); }
+    return entry;
+  }
+
+  // The documents' file names as library.sqlite in `root` holds them on disk now (a temporary database, closed again),
+  // and those seen there before (namesSeenIn()). `stamp`: the file's size and date.
+  async function readDiskDocumentNames(root, dbHandle){
     await ensureSqlJs();
     const file = await dbHandle.getFile();
-    const tmp = new SQL.Database(new Uint8Array(await file.arrayBuffer()));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const seen = await namesSeenIn(root);
+    const tmp = new SQL.Database(bytes);
+    let docs;
     try{
       const res = tmp.exec('SELECT file_path, original_file_path FROM documents');
-      const docs = res && res.length ? res[0].values.map(r => ({ file_path: r[0], original_file_path: r[1] })) : [];
-      return { docs, stamp: `${file.size}:${file.lastModified}` };
+      docs = res && res.length ? res[0].values.map(r => ({ file_path: r[0], original_file_path: r[1] })) : [];
     }finally{ try{ tmp.close(); }catch(e){} }
+    for(const d of docs) seen.docs.set(JSON.stringify([d.file_path, d.original_file_path]), d);
+    if(root === rootDirHandle){
+      // What memory names needs no keeping: no save drops it, and once such a document is gone its file may be listed.
+      const inMemory = new Set(allDocs.flatMap(d => [d.file_path, d.original_file_path]).filter(Boolean).map(unrefKey));
+      for(const [key, d] of seen.docs){
+        if([d.file_path, d.original_file_path].every(p => !p || inMemory.has(unrefKey(p)))) seen.docs.delete(key);
+      }
+    }
+    return { docs: [...docs, ...seen.docs.values()], stamp: `${file.size}:${file.lastModified}`, unknown: seen.unknown };
   }
 
   async function fileHandleIn(root, path){
@@ -11404,8 +11441,8 @@
     const same = () => rootDirHandle === root;
     const dbHandle = dbFileHandle;
     let disk;
-    try{ disk = await readDiskDocumentNames(dbHandle); }catch(e){ return allLeft(); }
-    if(!same()) return allLeft();
+    try{ disk = await readDiskDocumentNames(root, dbHandle); }catch(e){ return allLeft(); }
+    if(!same() || disk.unknown) return allLeft();
     let folder = '';
     try{
       const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -11423,7 +11460,7 @@
         const now = await f.handle.getFile();
         // library.sqlite changed on disk since the last read (a sync, another tab): read it again
         const stat = await dbHandle.getFile();
-        if(`${stat.size}:${stat.lastModified}` !== disk.stamp) disk = await readDiskDocumentNames(dbHandle);
+        if(`${stat.size}:${stat.lastModified}` !== disk.stamp) disk = await readDiskDocumentNames(root, dbHandle);
         if(!same()){ left.push(f.path); continue; }
         const stillUnnamed = unreferencedPaths([{ path: f.path, modified: 0 }], [...allDocs, ...disk.docs], Date.now()).listed.length === 1;
         if(!stillUnnamed || now.size !== f.size || now.lastModified !== f.modified){ left.push(f.path); continue; }
@@ -11462,7 +11499,8 @@
     return withPersonFlowHold(async () => {
       let file, disk;
       try{ file = await f.handle.getFile(); }catch(e){ return { outcome: 'failed' }; }
-      try{ disk = await readDiskDocumentNames(dbHandle); }catch(e){ return { outcome: 'left' }; }
+      try{ disk = await readDiskDocumentNames(root, dbHandle); }catch(e){ return { outcome: 'left' }; }
+      if(disk.unknown) return { outcome: 'left' };
       if(root !== rootDirHandle) return { outcome: 'left' }; // another library was opened meanwhile
       if(!unreferencedPaths([{ path: f.path, modified: 0 }], [...allDocs, ...disk.docs], Date.now()).listed.length) return { outcome: 'left' };
       const before = allDocs.length;
