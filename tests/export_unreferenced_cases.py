@@ -17,6 +17,10 @@ CASES = [
     ("hidden names and swap files", [], [f("files/.DS_Store"), f("files/._1_a.pdf"), f("files/.tmp/x.pdf"), f("files/a.pdf.crswap")], [], 0),
     ("recent files are counted, not listed", [], [f("files/new.pdf", 60), f("files/old.pdf", 3700)], ["files/old.pdf"], 1),
     ("listed in code-unit order", [], [f("files/b.pdf"), f("files/B.pdf.bak"), f("files/a.pdf")], ["files/B.pdf.bak", "files/a.pdf", "files/b.pdf"], 0),
+    ("a document without file_path but with an original", [d(None, "files/abc/o.pdf")], [f("files/abc/o.pdf"), f("files/abc/x.pdf")], ["files/abc/x.pdf"], 0),
+    ("an original differing from the disk name in case and Unicode form only", [d("files/1_a.pdf", "files/abc/\u00c4rger.PDF")], [f("files/1_a.pdf"), f("files/abc/A\u0308rger.pdf")], [], 0),
+    ("several dots: the search file drops only the last extension", [d("files/1_a.b.c.pdf")], [f("files/1_a.b.c.pdf"), f("files/1_a.b.c.txt"), f("files/1_a.b.txt")], ["files/1_a.b.txt"], 0),
+    ("a dot followed by a space counts as the extension for the search file", [d("files/3_Nr. 5 Rechnung")], [f("files/3_Nr. 5 Rechnung"), f("files/3_Nr.txt")], [], 0),
 ]
 
 async def main():
