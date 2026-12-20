@@ -8,7 +8,7 @@ class FakeFileHandle {
     const ext = (this.name.split('.').pop() || '').toLowerCase();
     const mimeMap = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', pdf: 'application/pdf', txt: 'text/plain' };
     const type = mimeMap[ext] || '';
-    return new File([bytes], this.name, { type });
+    return new File([bytes], this.name, { type, lastModified: this.lastModified ?? Date.now() });
   }
   async createWritable() {
     // A test can mark a file read-only (handle.readOnly = true) to get the same

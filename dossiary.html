@@ -1196,6 +1196,7 @@
       collectionsFoldersHeading: 'Folders', collectionsNewFolderPlaceholder: 'New folder name', collectionsNewFolderButton: '+ New folder', collectionsNoFolder: 'No folder', collectionsFolderSelectLabel: 'Folder for “{name}”', collectionsFolderDeleteConfirm: "Delete the folder “{name}”? Its collections will remain, but they will no longer be in a folder.",
       dragToCollectionAddedSingular: 'Added 1 document to “{name}”.', dragToCollectionAddedPlural: 'Added {count} documents to “{name}”.', dragToCollectionAlready: 'Already in “{name}”.',
       newLibraryNameLabel: 'Name of the new library', createLibraryBtn: 'Create library in this folder', newLibraryDefaultName: 'My Documents', newLibraryHint: 'Creates the folder “{name}” inside “{parent}”.', newLibraryNameInvalid: "Enter a name that contains none of these characters: / \\ : * ? \" < > |, and does not start with a dot.", newLibraryExists: 'There’s already a folder called “{name}” here. Choose another name.', copySetupLabel: 'Copy the setup of', copySetupNone: 'Nothing, start empty', copySetupPick: 'Another library folder…', copySetupHint: 'Copies fields, document types, field descriptions, smart collections and settings. No documents, tags or people.', copySetupDenied: 'No permission to read “{name}”.', copySetupNoLibrary: '“{name}” isn’t a Dossiary library (no library.sqlite in it).', statusSetupCopiedFrom: 'Setup copied from “{name}”.',
+      unrefLabel: 'Unreferenced files', unrefHint: 'Files in this library that no document uses: {count} ({size}).', unrefWarnEmptyDb: 'This library has no documents, so check the database before removing anything.', unrefUnreadable: 'The files folder could not be read completely.', unrefTooRecent: 'Recently changed files left out: {count}.', unrefSameAs: 'Same as document #{id}', unrefOpen: 'Open', unrefAdd: 'Add to library', unrefRemove: 'Remove', unrefRemoveAll: 'Remove all', unrefConfirmAll: 'Remove {count} unreferenced files ({size})? No document uses them. They are moved to the .removed folder in the library.', unrefConfirmSynced: 'This library is synced, so they are also removed on the hub and your other devices.', unrefMoved: 'Removed: {count}. Moved to {folder}.', unrefLeft: 'Left in place: {names}', unrefDuplicate: '{name} is already in the library.', unrefAddFailed: '{name} could not be added.',
       libraryCheckUnusedPreviewsLabel: 'Unused preview files', libraryCheckDeleteUnusedPreviewsBtn: 'Delete unused preview files', libraryCheckUnusedPreviewsSummary: "Preview images no longer used by any document: {count} ({size}). Your documents aren’t affected.", libraryCheckConfirmDeleteUnusedPreviews: "Delete {count} unused preview files ({size})? Only previews that are no longer used by any document will be removed; your documents won’t be affected. This can’t be undone.", libraryCheckUnusedPreviewsDeleted: 'Deleted unused preview files: {removed}.', libraryCheckUnusedPreviewsPartly: 'Deleted unused preview files: {removed}. Could not delete: {left}.',
       gridUpgradePreviews: 'Recreate older previews ({count})', gridPreviewsUpgraded: 'Previews recreated: {recreated}. Already sharp: {kept}.', gridPreviewsUpgradedStopped: 'Stopped. Previews recreated: {recreated}. Already sharp: {kept}. Click again to continue.',
       viewList: '☰ List', viewGrid: '▦ Grid', gridSizeTitle: 'Preview size', gridNoPreview: 'No preview', gridPreviewMissing: 'Preview missing', gridCreatePreviews: 'Create missing previews ({count})', gridCreatingPreviews: 'Creating previews… {done} of {total} — click to stop',
@@ -1432,6 +1433,7 @@
       collectionsFoldersHeading: 'Carpetas', collectionsNewFolderPlaceholder: 'Nombre de la nueva carpeta', collectionsNewFolderButton: '+ Nueva carpeta', collectionsNoFolder: 'Sin carpeta', collectionsFolderSelectLabel: 'Carpeta de «{name}»', collectionsFolderDeleteConfirm: '¿Eliminar la carpeta «{name}»? Sus colecciones se conservan, sin carpeta.',
       dragToCollectionAddedSingular: 'Se añadió 1 documento a «{name}».', dragToCollectionAddedPlural: 'Se añadieron {count} documentos a «{name}».', dragToCollectionAlready: 'Ya está en «{name}».',
       newLibraryNameLabel: 'Nombre de la nueva biblioteca', createLibraryBtn: 'Crear la biblioteca en esta carpeta', newLibraryDefaultName: 'Mis documentos', newLibraryHint: 'Crea la carpeta «{name}» dentro de «{parent}».', newLibraryNameInvalid: 'Escribe un nombre sin / \\ : * ? " < > | y que no empiece por punto.', newLibraryExists: 'Ya hay una carpeta llamada «{name}» aquí. Elige otro nombre.', copySetupLabel: 'Copiar la configuración de', copySetupNone: 'Nada, empezar vacía', copySetupPick: 'Otra carpeta de biblioteca…', copySetupHint: 'Copia campos, tipos de documento, descripciones de campos, colecciones inteligentes y ajustes. Ni documentos, ni etiquetas, ni personas.', copySetupDenied: 'Sin permiso para leer «{name}».', copySetupNoLibrary: '«{name}» no es una biblioteca de Dossiary (no contiene library.sqlite).', statusSetupCopiedFrom: 'Configuración copiada de «{name}».',
+      unrefLabel: 'Archivos sin documento', unrefHint: 'Archivos de esta biblioteca que ningún documento usa: {count} ({size}).', unrefWarnEmptyDb: 'Esta biblioteca no tiene documentos; revisa la base de datos antes de quitar nada.', unrefUnreadable: 'La carpeta «files» no se pudo leer por completo.', unrefTooRecent: 'Archivos modificados hace poco que se omiten: {count}.', unrefSameAs: 'Igual que el documento #{id}', unrefOpen: 'Abrir', unrefAdd: 'Añadir a la biblioteca', unrefRemove: 'Quitar', unrefRemoveAll: 'Quitar todos', unrefConfirmAll: '¿Quitar {count} archivos sin documento ({size})? Ningún documento los usa. Se mueven a la carpeta .removed de la biblioteca.', unrefConfirmSynced: 'Esta biblioteca está sincronizada, así que también se quitan en el hub y en tus otros dispositivos.', unrefMoved: 'Quitados: {count}. Movidos a {folder}.', unrefLeft: 'Sin mover: {names}', unrefDuplicate: '{name} ya está en la biblioteca.', unrefAddFailed: 'No se pudo añadir {name}.',
       libraryCheckUnusedPreviewsLabel: 'Archivos de vista previa sin usar', libraryCheckDeleteUnusedPreviewsBtn: 'Eliminar archivos de vista previa sin usar', libraryCheckUnusedPreviewsSummary: 'Imágenes de vista previa que ya no usa ningún documento: {count} ({size}). Tus documentos no se ven afectados.', libraryCheckConfirmDeleteUnusedPreviews: '¿Eliminar {count} archivos de vista previa sin usar ({size})? Solo se quitan vistas previas que no usa ningún documento; tus documentos no se tocan. Esto no se puede deshacer.', libraryCheckUnusedPreviewsDeleted: 'Archivos de vista previa sin usar eliminados: {removed}.', libraryCheckUnusedPreviewsPartly: 'Archivos de vista previa sin usar eliminados: {removed}. No se pudieron eliminar: {left}.',
       gridUpgradePreviews: 'Recrear vistas previas antiguas ({count})', gridPreviewsUpgraded: 'Vistas previas recreadas: {recreated}. Ya nítidas: {kept}.', gridPreviewsUpgradedStopped: 'Detenido. Vistas previas recreadas: {recreated}. Ya nítidas: {kept}. Vuelve a hacer clic para continuar.',
       viewList: '☰ Lista', viewGrid: '▦ Cuadrícula', gridSizeTitle: 'Tamaño de la vista previa', gridNoPreview: 'Sin vista previa', gridPreviewMissing: 'Falta la vista previa', gridCreatePreviews: 'Crear vistas previas que faltan ({count})', gridCreatingPreviews: 'Creando vistas previas… {done} de {total} — haz clic para detener',
@@ -1668,6 +1670,7 @@
       collectionsFoldersHeading: 'Dossiers', collectionsNewFolderPlaceholder: 'Nom du nouveau dossier', collectionsNewFolderButton: '+ Nouveau dossier', collectionsNoFolder: 'Aucun dossier', collectionsFolderSelectLabel: 'Dossier de « {name} »', collectionsFolderDeleteConfirm: 'Supprimer le dossier « {name} » ? Ses collections sont conservées, sans dossier.',
       dragToCollectionAddedSingular: '1 document ajouté à « {name} ».', dragToCollectionAddedPlural: '{count} documents ajoutés à « {name} ».', dragToCollectionAlready: 'Déjà dans « {name} ».',
       newLibraryNameLabel: 'Nom de la nouvelle bibliothèque', createLibraryBtn: 'Créer la bibliothèque dans ce dossier', newLibraryDefaultName: 'Mes documents', newLibraryHint: 'Crée le dossier « {name} » dans « {parent} ».', newLibraryNameInvalid: 'Saisissez un nom sans / \\ : * ? " < > | et qui ne commence pas par un point.', newLibraryExists: 'Il existe déjà un dossier « {name} » ici. Choisissez un autre nom.', copySetupLabel: 'Copier la configuration de', copySetupNone: 'Rien, commencer vide', copySetupPick: 'Un autre dossier de bibliothèque…', copySetupHint: 'Copie les champs, types de document, descriptions de champs, collections intelligentes et réglages. Ni documents, ni étiquettes, ni personnes.', copySetupDenied: 'Pas d’autorisation de lire « {name} ».', copySetupNoLibrary: '« {name} » n’est pas une bibliothèque Dossiary (pas de library.sqlite).', statusSetupCopiedFrom: 'Configuration copiée depuis « {name} ».',
+      unrefLabel: 'Fichiers sans document', unrefHint: 'Fichiers de cette bibliothèque qu’aucun document n’utilise : {count} ({size}).', unrefWarnEmptyDb: 'Cette bibliothèque n’a aucun document. Vérifiez la base de données avant de retirer quoi que ce soit.', unrefUnreadable: 'Le dossier « files » n’a pas pu être lu en entier.', unrefTooRecent: 'Fichiers modifiés récemment, non listés : {count}.', unrefSameAs: 'Identique au document n° {id}', unrefOpen: 'Ouvrir', unrefAdd: 'Ajouter à la bibliothèque', unrefRemove: 'Retirer', unrefRemoveAll: 'Tout retirer', unrefConfirmAll: 'Retirer {count} fichiers sans document ({size}) ? Aucun document ne les utilise. Ils sont déplacés dans le dossier .removed de la bibliothèque.', unrefConfirmSynced: 'Cette bibliothèque est synchronisée : ils seront aussi retirés du hub et de vos autres appareils.', unrefMoved: 'Retirés : {count}. Déplacés dans {folder}.', unrefLeft: 'Non déplacés : {names}', unrefDuplicate: '{name} est déjà dans la bibliothèque.', unrefAddFailed: 'Impossible d’ajouter {name}.',
       libraryCheckUnusedPreviewsLabel: 'Fichiers d’aperçu inutilisés', libraryCheckDeleteUnusedPreviewsBtn: 'Supprimer les fichiers d’aperçu inutilisés', libraryCheckUnusedPreviewsSummary: 'Images d’aperçu qu’aucun document n’utilise plus : {count} ({size}). Vos documents ne sont pas concernés.', libraryCheckConfirmDeleteUnusedPreviews: 'Supprimer {count} fichiers d’aperçu inutilisés ({size}) ? Seuls les aperçus qu’aucun document n’utilise sont retirés ; vos documents ne sont pas touchés. Cette action est irréversible.', libraryCheckUnusedPreviewsDeleted: 'Fichiers d’aperçu inutilisés supprimés : {removed}.', libraryCheckUnusedPreviewsPartly: 'Fichiers d’aperçu inutilisés supprimés : {removed}. Impossible à supprimer : {left}.',
       gridUpgradePreviews: 'Recréer les anciens aperçus ({count})', gridPreviewsUpgraded: 'Aperçus recréés : {recreated}. Déjà nets : {kept}.', gridPreviewsUpgradedStopped: 'Arrêté. Aperçus recréés : {recreated}. Déjà nets : {kept}. Cliquez à nouveau pour continuer.',
       viewList: '☰ Liste', viewGrid: '▦ Grille', gridSizeTitle: 'Taille de l’aperçu', gridNoPreview: 'Pas d’aperçu', gridPreviewMissing: 'Aperçu manquant', gridCreatePreviews: 'Créer les aperçus manquants ({count})', gridCreatingPreviews: 'Création des aperçus… {done} sur {total} — cliquez pour arrêter',
@@ -1904,6 +1907,7 @@
       collectionsFoldersHeading: 'Ordner', collectionsNewFolderPlaceholder: 'Name des neuen Ordners', collectionsNewFolderButton: '+ Neuer Ordner', collectionsNoFolder: 'Kein Ordner', collectionsFolderSelectLabel: 'Ordner für „{name}“', collectionsFolderDeleteConfirm: 'Ordner „{name}“ löschen? Seine Sammlungen bleiben erhalten, ohne Ordner.',
       dragToCollectionAddedSingular: '1 Dokument zu „{name}“ hinzugefügt.', dragToCollectionAddedPlural: '{count} Dokumente zu „{name}“ hinzugefügt.', dragToCollectionAlready: 'Schon in „{name}“.',
       newLibraryNameLabel: 'Name der neuen Bibliothek', createLibraryBtn: 'Bibliothek in diesem Ordner anlegen', newLibraryDefaultName: 'Meine Dokumente', newLibraryHint: 'Legt den Ordner „{name}“ in „{parent}“ an.', newLibraryNameInvalid: 'Gib einen Namen ohne / \\ : * ? " < > | ein, der nicht mit einem Punkt beginnt.', newLibraryExists: 'Hier gibt es bereits einen Ordner „{name}“. Wähle einen anderen Namen.', copySetupLabel: 'Einrichtung übernehmen von', copySetupNone: 'Nichts, leer beginnen', copySetupPick: 'Anderer Bibliotheksordner…', copySetupHint: 'Übernimmt Felder, Dokumenttypen, Feldbeschreibungen, intelligente Sammlungen und Einstellungen. Keine Dokumente, Tags oder Personen.', copySetupDenied: 'Keine Berechtigung, „{name}“ zu lesen.', copySetupNoLibrary: '„{name}“ ist keine Dossiary-Bibliothek (keine library.sqlite darin).', statusSetupCopiedFrom: 'Einrichtung von „{name}“ übernommen.',
+      unrefLabel: 'Dateien ohne Dokument', unrefHint: 'Dateien in dieser Bibliothek, die kein Dokument verwendet: {count} ({size}).', unrefWarnEmptyDb: 'Diese Bibliothek hat keine Dokumente. Prüfe die Datenbank, bevor du etwas entfernst.', unrefUnreadable: 'Der Ordner „files“ konnte nicht vollständig gelesen werden.', unrefTooRecent: 'Kürzlich geänderte Dateien ausgelassen: {count}.', unrefSameAs: 'Identisch mit Dokument #{id}', unrefOpen: 'Öffnen', unrefAdd: 'Zur Bibliothek hinzufügen', unrefRemove: 'Entfernen', unrefRemoveAll: 'Alle entfernen', unrefConfirmAll: '{count} Dateien ohne Dokument ({size}) entfernen? Kein Dokument verwendet sie. Sie werden in den Ordner .removed der Bibliothek verschoben.', unrefConfirmSynced: 'Diese Bibliothek wird synchronisiert, daher werden sie auch auf dem Hub und deinen anderen Geräten entfernt.', unrefMoved: 'Entfernt: {count}. Verschoben nach {folder}.', unrefLeft: 'Nicht verschoben: {names}', unrefDuplicate: '{name} ist bereits in der Bibliothek.', unrefAddFailed: '{name} konnte nicht hinzugefügt werden.',
       libraryCheckUnusedPreviewsLabel: 'Unbenutzte Vorschaudateien', libraryCheckDeleteUnusedPreviewsBtn: 'Unbenutzte Vorschaudateien löschen', libraryCheckUnusedPreviewsSummary: 'Vorschaubilder, die kein Dokument mehr verwendet: {count} ({size}). Deine Dokumente sind nicht betroffen.', libraryCheckConfirmDeleteUnusedPreviews: '{count} unbenutzte Vorschaudateien ({size}) löschen? Es werden nur Vorschauen entfernt, die kein Dokument verwendet; deine Dokumente bleiben unberührt. Dies kann nicht rückgängig gemacht werden.', libraryCheckUnusedPreviewsDeleted: 'Unbenutzte Vorschaudateien gelöscht: {removed}.', libraryCheckUnusedPreviewsPartly: 'Unbenutzte Vorschaudateien gelöscht: {removed}. Nicht löschbar: {left}.',
       gridUpgradePreviews: 'Ältere Vorschauen neu erstellen ({count})', gridPreviewsUpgraded: 'Vorschauen neu erstellt: {recreated}. Bereits scharf: {kept}.', gridPreviewsUpgradedStopped: 'Angehalten. Vorschauen neu erstellt: {recreated}. Bereits scharf: {kept}. Erneut klicken, um fortzufahren.',
       viewList: '☰ Liste', viewGrid: '▦ Raster', gridSizeTitle: 'Vorschaugröße', gridNoPreview: 'Keine Vorschau', gridPreviewMissing: 'Vorschau fehlt', gridCreatePreviews: 'Fehlende Vorschauen erstellen ({count})', gridCreatingPreviews: 'Vorschauen werden erstellt… {done} von {total} — Klick zum Anhalten',
@@ -2140,6 +2144,7 @@
       collectionsFoldersHeading: '文件夹', collectionsNewFolderPlaceholder: '新文件夹名称', collectionsNewFolderButton: '+ 新建文件夹', collectionsNoFolder: '无文件夹', collectionsFolderSelectLabel: '“{name}”所在的文件夹', collectionsFolderDeleteConfirm: '删除文件夹“{name}”？其中的收藏集会保留，但不再属于任何文件夹。',
       dragToCollectionAddedSingular: '已将 1 份文档添加到“{name}”。', dragToCollectionAddedPlural: '已将 {count} 份文档添加到“{name}”。', dragToCollectionAlready: '已在“{name}”中。',
       newLibraryNameLabel: '新资料库的名称', createLibraryBtn: '在此文件夹中创建资料库', newLibraryDefaultName: '我的文档', newLibraryHint: '将在“{parent}”中创建文件夹“{name}”。', newLibraryNameInvalid: '请输入不含 / \\ : * ? " < > | 且不以点开头的名称。', newLibraryExists: '此处已有名为“{name}”的文件夹，请换一个名称。', copySetupLabel: '复制以下资料库的设置', copySetupNone: '不复制，从空白开始', copySetupPick: '其他资料库文件夹…', copySetupHint: '复制字段、文档类型、字段说明、智能收藏集和设置。不复制文档、标签或人员。', copySetupDenied: '没有读取“{name}”的权限。', copySetupNoLibrary: '“{name}”不是 Dossiary 资料库（其中没有 library.sqlite）。', statusSetupCopiedFrom: '已从“{name}”复制设置。',
+      unrefLabel: '无文档引用的文件', unrefHint: '此资料库中没有任何文档使用的文件：{count} 个（{size}）。', unrefWarnEmptyDb: '此资料库没有任何文档，移除前请先检查数据库。', unrefUnreadable: '无法完整读取 files 文件夹。', unrefTooRecent: '最近修改、未列出的文件：{count}。', unrefSameAs: '与文档 #{id} 相同', unrefOpen: '打开', unrefAdd: '添加到资料库', unrefRemove: '移除', unrefRemoveAll: '全部移除', unrefConfirmAll: '移除 {count} 个无文档引用的文件（{size}）？没有文档使用它们。它们会移到资料库的 .removed 文件夹。', unrefConfirmSynced: '此资料库已同步，这些文件也会从中枢和你的其他设备上移除。', unrefMoved: '已移除：{count}。已移到 {folder}。', unrefLeft: '未移动：{names}', unrefDuplicate: '{name} 已在资料库中。', unrefAddFailed: '无法添加 {name}。',
       libraryCheckUnusedPreviewsLabel: '未使用的预览文件', libraryCheckDeleteUnusedPreviewsBtn: '删除未使用的预览文件', libraryCheckUnusedPreviewsSummary: '不再被任何文档使用的预览图：{count} 个（{size}）。你的文档不受影响。', libraryCheckConfirmDeleteUnusedPreviews: '删除 {count} 个未使用的预览文件（{size}）？只会移除没有文档使用的预览图，你的文档不会被改动。此操作无法撤销。', libraryCheckUnusedPreviewsDeleted: '已删除未使用的预览文件：{removed}。', libraryCheckUnusedPreviewsPartly: '已删除未使用的预览文件：{removed}。无法删除：{left}。',
       gridUpgradePreviews: '重新创建旧预览（{count}）', gridPreviewsUpgraded: '已重新创建预览：{recreated}。本已清晰：{kept}。', gridPreviewsUpgradedStopped: '已停止。已重新创建预览：{recreated}。本已清晰：{kept}。再次点击以继续。',
       viewList: '☰ 列表', viewGrid: '▦ 网格', gridSizeTitle: '预览大小', gridNoPreview: '无预览', gridPreviewMissing: '预览缺失', gridCreatePreviews: '创建缺失的预览（{count}）', gridCreatingPreviews: '正在创建预览… {done}/{total} — 点击停止',
@@ -2376,6 +2381,7 @@
       collectionsFoldersHeading: '文件夾', collectionsNewFolderPlaceholder: '新文件夾名稱', collectionsNewFolderButton: '+ 新建文件夾', collectionsNoFolder: '無文件夾', collectionsFolderSelectLabel: '「{name}」所在的文件夾', collectionsFolderDeleteConfirm: '刪除文件夾「{name}」？其中的收藏集會保留，但不再屬於任何文件夾。',
       dragToCollectionAddedSingular: '已將 1 份文檔添加到「{name}」。', dragToCollectionAddedPlural: '已將 {count} 份文檔添加到「{name}」。', dragToCollectionAlready: '已在「{name}」中。',
       newLibraryNameLabel: '新資料庫的名稱', createLibraryBtn: '在此文件夾中創建資料庫', newLibraryDefaultName: '我的文檔', newLibraryHint: '將在「{parent}」中創建文件夾「{name}」。', newLibraryNameInvalid: '請輸入不含 / \\ : * ? " < > | 且不以點開頭的名稱。', newLibraryExists: '此處已有名為「{name}」的文件夾，請換一個名稱。', copySetupLabel: '複製以下資料庫的設置', copySetupNone: '不複製，從空白開始', copySetupPick: '其他資料庫文件夾…', copySetupHint: '複製字段、文檔類型、字段說明、智能收藏集和設置。不複製文檔、標籤或人員。', copySetupDenied: '沒有讀取「{name}」的權限。', copySetupNoLibrary: '「{name}」不是 Dossiary 資料庫（其中沒有 library.sqlite）。', statusSetupCopiedFrom: '已從「{name}」複製設置。',
+      unrefLabel: '無文檔引用的文件', unrefHint: '此資料庫中沒有任何文檔使用的文件：{count} 個（{size}）。', unrefWarnEmptyDb: '此資料庫沒有任何文檔，移除前請先檢查資料庫檔案。', unrefUnreadable: '無法完整讀取 files 檔案夾。', unrefTooRecent: '最近修改、未列出的文件：{count}。', unrefSameAs: '與文檔 #{id} 相同', unrefOpen: '打開', unrefAdd: '加入資料庫', unrefRemove: '移除', unrefRemoveAll: '全部移除', unrefConfirmAll: '移除 {count} 個無文檔引用的文件（{size}）？沒有文檔使用它們。它們會移到資料庫的 .removed 檔案夾。', unrefConfirmSynced: '此資料庫已同步，這些文件也會從中樞和你的其他裝置上移除。', unrefMoved: '已移除：{count}。已移到 {folder}。', unrefLeft: '未移動：{names}', unrefDuplicate: '{name} 已在資料庫中。', unrefAddFailed: '無法加入 {name}。',
       libraryCheckUnusedPreviewsLabel: '未使用的預覽檔案', libraryCheckDeleteUnusedPreviewsBtn: '刪除未使用的預覽檔案', libraryCheckUnusedPreviewsSummary: '不再被任何文檔使用的預覽圖：{count} 個（{size}）。你的文檔不受影響。', libraryCheckConfirmDeleteUnusedPreviews: '刪除 {count} 個未使用的預覽檔案（{size}）？只會移除沒有文檔使用的預覽圖，你的文檔不會被改動。此操作無法撤銷。', libraryCheckUnusedPreviewsDeleted: '已刪除未使用的預覽檔案：{removed}。', libraryCheckUnusedPreviewsPartly: '已刪除未使用的預覽檔案：{removed}。無法刪除：{left}。',
       gridUpgradePreviews: '重新創建舊預覽（{count}）', gridPreviewsUpgraded: '已重新創建預覽：{recreated}。本已清晰：{kept}。', gridPreviewsUpgradedStopped: '已停止。已重新創建預覽：{recreated}。本已清晰：{kept}。再次點擊以繼續。',
       viewList: '☰ 列表', viewGrid: '▦ 網格', gridSizeTitle: '預覽大小', gridNoPreview: '無預覽', gridPreviewMissing: '預覽缺失', gridCreatePreviews: '創建缺失的預覽（{count}）', gridCreatingPreviews: '正在創建預覽… {done}/{total} — 點擊停止',
@@ -2914,6 +2920,22 @@
       copySetupDenied: "«{name}»-ը կարդալու թույլտվություն չկա։",
       copySetupNoLibrary: "«{name}»-ը Dossiary գրադարան չէ (դրանում library.sqlite չկա)։",
       statusSetupCopiedFrom: "Կարգավորումը պատճենվեց «{name}»-ից։",
+      unrefLabel: "Առանց փաստաթղթի ֆայլեր",
+      unrefHint: "Այս գրադարանի ֆայլեր, որոնք ոչ մի փաստաթուղթ չի օգտագործում՝ {count} ({size})։",
+      unrefWarnEmptyDb: "Այս գրադարանում փաստաթուղթ չկա։ Ջնջելուց առաջ ստուգեք տվյալների բազան։",
+      unrefUnreadable: "files թղթապանակը հնարավոր չեղավ ամբողջությամբ կարդալ։",
+      unrefTooRecent: "Վերջերս փոփոխված, բաց թողնված ֆայլեր՝ {count}։",
+      unrefSameAs: "Նույնն է, ինչ փաստաթուղթ #{id}-ը",
+      unrefOpen: "Բացել",
+      unrefAdd: "Ավելացնել գրադարան",
+      unrefRemove: "Հեռացնել",
+      unrefRemoveAll: "Հեռացնել բոլորը",
+      unrefConfirmAll: "Հեռացնե՞լ առանց փաստաթղթի {count} ֆայլ ({size})։ Ոչ մի փաստաթուղթ դրանք չի օգտագործում։ Դրանք կտեղափոխվեն գրադարանի .removed թղթապանակ։",
+      unrefConfirmSynced: "Այս գրադարանը համաժամեցվում է, ուստի դրանք կհեռացվեն նաև հաբից և ձեր մյուս սարքերից։",
+      unrefMoved: "Հեռացված՝ {count}։ Տեղափոխվել է {folder}։",
+      unrefLeft: "Մնացել է տեղում՝ {names}",
+      unrefDuplicate: "{name}-ն արդեն գրադարանում է։",
+      unrefAddFailed: "Չհաջողվեց ավելացնել {name}-ը։",
       libraryCheckUnusedPreviewsLabel: "Չօգտագործվող նախադիտման ֆայլեր",
       libraryCheckDeleteUnusedPreviewsBtn: "Ջնջել չօգտագործվող նախադիտման ֆայլերը",
       libraryCheckUnusedPreviewsSummary: "Նախադիտման պատկերներ, որոնք այլևս ոչ մի փաստաթուղթ չի օգտագործում՝ {count} ({size})։ Ձեր փաստաթղթերի վրա դա չի ազդում։",
@@ -11093,7 +11115,8 @@
     const buckets = notSearchableBuckets();
     const notSearchable = [...buckets.unchecked, ...buckets.needsOcr, ...buckets.textMissing];
     const unusedPreviews = await computeUnusedPreviewFiles();
-    renderLibraryCheckResults(exactGroups, metadataGroups, brokenLinks, orphanedTags, orphanedPeople, unusedFields, notSearchable, unusedPreviews);
+    const unreferenced = await scanUnreferencedFiles();
+    renderLibraryCheckResults(exactGroups, metadataGroups, brokenLinks, orphanedTags, orphanedPeople, unusedFields, notSearchable, unusedPreviews, unreferenced);
     const listForNoteEl = el('duplicates-list');
     if(backfillStoppedNote && listForNoteEl){
       listForNoteEl.insertAdjacentHTML('afterbegin', `<p class="field-hint" id="duplicates-stopped-note">${escapeHtml(backfillStoppedNote)}</p>`);
@@ -11248,6 +11271,99 @@
   }
   window.DossiaryUnreferenced = { unreferencedPaths }; // for tests/export_unreferenced_cases.py
 
+  async function scanUnreferencedFiles(){
+    const disk = [];
+    const walk = async (dir, prefix) => {
+      for await (const [name, handle] of dir.entries()){
+        if(name.startsWith('.')) continue;
+        const path = `${prefix}/${name}`;
+        if(handle.kind === 'directory'){ await walk(handle, path); continue; }
+        const file = await handle.getFile();
+        disk.push({ path, size: file.size, modified: file.lastModified, handle, dir, name });
+      }
+    };
+    // Never a partial list: one unreadable entry fails the whole section.
+    try{ await walk(filesDirHandle, 'files'); }catch(e){ return { failed: true, files: [], tooRecent: 0 }; }
+    const { listed, tooRecent } = unreferencedPaths(disk, allDocs, Date.now());
+    const byPath = new Map(disk.map(f => [f.path, f]));
+    const files = listed.map(p => byPath.get(p));
+    await markSameAsDocument(files);
+    return { failed: false, files, tooRecent };
+  }
+
+  // sameAs = the id of a document whose file or original holds the same bytes.
+  async function markSameAsDocument(files){
+    if(!files.length) return;
+    const sizes = new Set(files.map(f => f.size));
+    const bySize = new Map();
+    for(const d of allDocs){
+      for(const path of [d.file_path, d.original_file_path]){
+        if(!path) continue;
+        try{
+          const file = await (await resolveFileHandle(path, false)).getFile();
+          if(sizes.has(file.size)) bySize.set(file.size, [...(bySize.get(file.size) || []), { id: d.id, file }]);
+        }catch(e){ /* a missing file is Broken file links' job */ }
+      }
+    }
+    for(const f of files){
+      const candidates = bySize.get(f.size);
+      if(!candidates) continue;
+      try{
+        const hash = await computeFileHash(await f.handle.getFile());
+        for(const c of candidates){
+          c.hash = c.hash || await computeFileHash(c.file);
+          if(c.hash === hash){ f.sameAs = c.id; break; }
+        }
+      }catch(e){ /* unreadable: listed without the note */ }
+    }
+  }
+
+  async function openUnreferencedFile(f){
+    const tab = window.open('', '_blank');
+    try{
+      const url = URL.createObjectURL(await f.handle.getFile());
+      if(tab) tab.location.href = url;
+      else window.open(url, '_blank');
+    }catch(e){
+      if(tab) tab.close();
+      alert(t('detailOpenFileError', {error: e.message}));
+    }
+  }
+
+  function renderUnreferencedSection(result, message = '', messageKind = 'ok'){
+    const slot = el('unreferenced-slot');
+    if(!slot) return;
+    const { failed, files, tooRecent } = result;
+    const emptyDb = !allDocs.length;
+    const readOnly = !!syncLibraryGone;
+    const size = formatBytes(files.reduce((sum, f) => sum + f.size, 0));
+    if(!failed && !files.length && !tooRecent && !message){ slot.innerHTML = ''; return; }
+    slot.innerHTML = `
+      <div class="fs-list-item duplicate-group" id="unreferenced-section">
+        <div class="duplicate-group-label-row">
+          <div class="duplicate-group-label">${t('unrefLabel')}</div>
+          ${files.length && !emptyDb && !readOnly ? `<button type="button" class="danger" id="unref-remove-all-btn">${t('unrefRemoveAll')}</button>` : ''}
+        </div>
+        ${failed ? `<p class="status err" id="unref-unreadable">${t('unrefUnreadable')}</p>` : ''}
+        ${files.length ? `<p class="doc-sub">${escapeHtml(t('unrefHint', {count: files.length, size}))}</p>` : ''}
+        ${files.length && emptyDb ? `<p class="status err" id="unref-warning">${t('unrefWarnEmptyDb')}</p>` : ''}
+        ${files.map((f, i) => `
+          <div class="orphaned-row unref-row" data-path="${escapeHtml(f.path)}" data-index="${i}">
+            <span>${escapeHtml(f.path.slice('files/'.length))}
+              <span class="doc-sub">${formatBytes(f.size)} · ${new Date(f.modified).toLocaleDateString()}${f.sameAs ? ' · ' + escapeHtml(t('unrefSameAs', {id: f.sameAs})) : ''}</span></span>
+            <span>
+              <button type="button" class="unref-open">${t('unrefOpen')}</button>
+              ${!readOnly && !f.sameAs ? `<button type="button" class="unref-add">${t('unrefAdd')}</button>` : ''}
+              ${!readOnly ? `<button type="button" class="unref-remove">${t('unrefRemove')}</button>` : ''}
+            </span>
+          </div>`).join('')}
+        ${tooRecent ? `<p class="field-hint" id="unref-too-recent">${escapeHtml(t('unrefTooRecent', {count: tooRecent}))}</p>` : ''}
+        ${message ? `<p class="status ${messageKind}" id="unref-result">${escapeHtml(message)}</p>` : ''}
+      </div>`;
+    slot.querySelectorAll('.unref-open').forEach(btn => btn.addEventListener('click', () =>
+      openUnreferencedFile(files[Number(btn.closest('.unref-row').dataset.index)])));
+  }
+
   // Files under thumbnails/ that no document's thumbnail_path points to --
   // typically Mariner's previews after "Recreate older previews" replaced
   // them with JPEGs. Documents in the Waste bin still count as using their
@@ -11306,7 +11422,7 @@
     });
   }
 
-  function renderLibraryCheckResults(exactGroups, metadataGroups, brokenLinks, orphanedTags, orphanedPeople, unusedFields = [], notSearchable = [], unusedPreviews = []){
+  function renderLibraryCheckResults(exactGroups, metadataGroups, brokenLinks, orphanedTags, orphanedPeople, unusedFields = [], notSearchable = [], unusedPreviews = [], unreferenced = { failed: false, files: [], tooRecent: 0 }){
     // Defensive: the modal could have been replaced by something else (e.g.
     // another modal opened via keyboard Tab-through while this one's close
     // button was disabled during a backfill) by the time this runs -- not a
@@ -11314,7 +11430,7 @@
     // no longer there.
     const listEl = el('duplicates-list');
     if(!listEl) return;
-    if(!exactGroups.length && !metadataGroups.length && !brokenLinks.length && !orphanedTags.length && !orphanedPeople.length && !unusedFields.length && !notSearchable.length && !unusedPreviews.length){
+    if(!exactGroups.length && !metadataGroups.length && !brokenLinks.length && !orphanedTags.length && !orphanedPeople.length && !unusedFields.length && !notSearchable.length && !unusedPreviews.length && !unreferenced.failed && !unreferenced.files.length && !unreferenced.tooRecent){
       listEl.innerHTML = `<p id="duplicates-empty">${t('libraryCheckNoneFound')}</p>`;
       return;
     }
@@ -11433,9 +11549,11 @@
       orphanedPeopleSection,
       unusedFieldsSection,
       unusedPreviews.length ? '<div id="unused-previews-slot"></div>' : '',
+      '<div id="unreferenced-slot"></div>',
       notSearchableSection, // last: not a problem, just what OCR hasn't reached yet
     ].join('');
     renderUnusedPreviewsSection(unusedPreviews);
+    renderUnreferencedSection(unreferenced);
     // A row inside a duplicate group filters the table down to that whole
     // group (reusing the Reports drill-down view, whose archived/needs-review-
     // inclusive, deleted-exclusive membership matches exactly what duplicate
