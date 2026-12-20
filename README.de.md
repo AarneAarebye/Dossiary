@@ -389,6 +389,8 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   Kategorie, Tags, Notizen, OCR-Text, Werte der benutzerdefinierten
   Felder), damit die in macOS eingebaute Dateisuche auch nach Feldern
   finden kann, die sonst nur innerhalb von `library.sqlite` existieren.
+  Ein Dokument, das selbst eine `.txt` ist, bekommt keine: Seine eigene
+  Datei heißt schon so.
   Das ist keine echte Spotlight-*Integration* (aus einem Browser heraus
   nicht möglich — siehe Einschränkungen unten), sondern lediglich eine
   ganz gewöhnliche Textdatei, die wie jede andere mitindiziert wird.
@@ -472,7 +474,14 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   noch für einen Dokumenttyp eingerichtet ist oder nur von Dokumenten im
   Papierkorb verwendet wird (jeweils löschbar nach Bestätigung; beim
   Löschen eines Felds verschwinden auch seine Einrichtung pro Typ, seine
-  Beschreibung und jeder Smart-Collection-Filter darauf). Ein Klick auf ein Dokument in einer Duplikatgruppe zeigt
+  Beschreibung und jeder Smart-Collection-Filter darauf). Außerdem listet
+  er unter „Dateien ohne Dokument“ die Dateien in `files/` auf, die kein
+  Dokument verwendet (ohne die in der letzten Stunde geänderten). Jede
+  lässt sich öffnen, als neues Dokument hinzufügen (außer einer `.txt`,
+  meist die Suchdatei eines Dokuments, das es nicht mehr gibt) oder
+  entfernen, einzeln oder alle zusammen; entfernte Dateien landen im
+  versteckten Ordner `.removed` der Bibliothek.
+  Ein Klick auf ein Dokument in einer Duplikatgruppe zeigt
   nur diese Gruppe in der Tabelle, sodass Sie die Kopien vergleichen und
   die überzähligen archivieren oder löschen können, mit einem Link zurück
   zur Bibliotheksprüfung. Ist eine Gruppe doch kein echtes Duplikat,
