@@ -11224,6 +11224,30 @@
     renderNotSearchableSection(notes.join(' '));
   }
 
+  // --- Library check: files under files/ that no document refers to ---
+  const UNREF_MIN_AGE_MS = 3600000; // younger files may belong to a save or sync still running
+  function unrefKey(path){ return path.normalize('NFC').toLowerCase(); }
+  // The rule, shared with the Mac app (tests/export_unreferenced_cases.py writes its cases).
+  function unreferencedPaths(diskFiles, docs, now){
+    const named = new Set();
+    for(const d of docs){
+      for(const p of [d.file_path, d.original_file_path]) if(p) named.add(unrefKey(p));
+      const base = sidecarBaseNameFromFilePath(d.file_path);
+      if(base) named.add(unrefKey(`files/${base}.txt`));
+    }
+    const listed = [];
+    let tooRecent = 0;
+    for(const f of diskFiles){
+      if(f.path.split('/').some(s => s.startsWith('.')) || /\.crswap$/i.test(f.path)) continue;
+      if(named.has(unrefKey(f.path))) continue;
+      if(now - f.modified < UNREF_MIN_AGE_MS){ tooRecent++; continue; }
+      listed.push(f.path);
+    }
+    listed.sort();
+    return { listed, tooRecent };
+  }
+  window.DossiaryUnreferenced = { unreferencedPaths }; // for tests/export_unreferenced_cases.py
+
   // Files under thumbnails/ that no document's thumbnail_path points to --
   // typically Mariner's previews after "Recreate older previews" replaced
   // them with JPEGs. Documents in the Waste bin still count as using their
