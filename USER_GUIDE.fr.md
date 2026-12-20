@@ -263,6 +263,16 @@ brève.
   il est déplacé vers la Corbeille, entièrement récupérable, pour
   toujours (il n'y a pas de bouton "vider la corbeille" — cette
   application ne détruit jamais vos données de façon permanente).
+- **Vérifier la bibliothèque** — **🛠 Outils → 🔍 Vérifier la
+  bibliothèque** liste, sous « Fichiers sans document », les fichiers du
+  dossier « files » de votre bibliothèque qu'aucun document n'utilise (les
+  fichiers modifiés depuis moins d'une heure n'y figurent pas). **Ouvrir**
+  affiche un fichier, **Ajouter à la bibliothèque** en fait un nouveau
+  document, et **Retirer** (ou **Tout retirer**) le sort du dossier
+  « files ». Les fichiers retirés ne sont pas supprimés : ils vont dans le
+  dossier masqué .removed de la bibliothèque, et rien ne le vide. Dans une
+  bibliothèque synchronisée, le retrait atteint aussi le hub et vos autres
+  appareils.
 - **Champs personnalisés** — au-delà des champs intégrés, vous pouvez
   ajouter les vôtres (Auteur, Payé, Remboursable, tout ce dont vos
   documents ont besoin) directement depuis le formulaire de capture ou

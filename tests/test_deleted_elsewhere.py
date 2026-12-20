@@ -182,6 +182,29 @@ async def main():
         print("9 JS errors:", errors == [], errors)
         await browser.close()
 
+        # === 9b. Read-only after deletion: unreferenced files can only be opened ===
+        browser, page, errors = await open_app(p, {"token": "admin-tok", "state": {"version": 3, "lease": None}})
+        await page.evaluate("""async () => {
+            const dir = await window.__TEST_ROOT.getDirectoryHandle('files', { create: true });
+            const h = await dir.getFileHandle('left.pdf', { create: true });
+            const w = await h.createWritable(); await w.write(new TextEncoder().encode('left')); await w.close();
+            h.lastModified = Date.now() - 7200000;
+            const real = window.__TEST_ROOT.getDirectoryHandle.bind(window.__TEST_ROOT);
+            window.__TEST_ROOT.getDirectoryHandle = (name, opts) =>
+                name === '.kept-aside' ? Promise.reject(new Error('locked')) : real(name, opts);
+        }""")
+        await page.evaluate("window.__DEBUG_dbRun('UPDATE documents SET title = ? WHERE id = ?', ['Changed', 1])")
+        await page.evaluate("window.__SYNC.state = { version: 3, lease: null, deleted: { deletedBy: 'iMac', deletedAt: '2026-10-25T10:00:00Z' } }")
+        await page.evaluate("window.__DEBUG_syncNow()")
+        await page.wait_for_timeout(400)
+        await page.evaluate("document.querySelector('#sync-deleted-dialog')?.remove()")
+        await page.evaluate("document.getElementById('library-check-btn').click()")
+        await page.wait_for_timeout(800)
+        print("9b read-only offers Open only:", await page.locator('.unref-open').count() == 1
+              and await page.locator('.unref-remove, .unref-add, #unref-remove-all-btn').count() == 0)
+        print("9b JS errors:", errors == [], errors)
+        await browser.close()
+
         # === 14. A state answer without `deleted` (or a 404) never closes the library ===
         browser, page, errors = await open_app(p, {"token": "admin-tok", "state": {"version": 3, "lease": None}})
         for _ in range(3):

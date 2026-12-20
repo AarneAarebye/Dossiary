@@ -155,7 +155,15 @@ giving a plain library), Library check's unused preview files
 listed with their total size, a Waste-bin document's preview and the
 current JPEG not listed, `.DS_Store` ignored; declining the confirmation
 deleting nothing, confirming deleting exactly the two, the result shown in
-place, and the next check finding nothing), the grid view (`test_grid_view.py` -- Grid
+place, and the next check finding nothing), Library check's unreferenced files (`test_unreferenced_files.py` -- the list, the
+one-hour rule, the same-as note, Open by type, an unreadable folder, an empty
+database; Remove, Remove all (declined, confirmed) and Add to library move a
+file to `.removed/<stamp>-unreferenced/<path>` only after a whole copy exists
+there, a file changed or named by a document since listing stays, an exact
+duplicate is not added, `.removed` that can't be created or a leftover that
+can't be moved is named in the message with no button left disabled; and
+`test_deleted_elsewhere.py` 9b -- a library kept open read-only offers Open
+only), the grid view (`test_grid_view.py` -- Grid
 by default for a library that never chose a view (the test sets
 `window.__STUB_KEEP_DEFAULT_VIEW`, since the shared stub otherwise starts
 every library in List so the rest of the suite can drive the table),

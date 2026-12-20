@@ -116,4 +116,92 @@ async def main():
         print("empty database has no remove all:", await page.locator('#unref-remove-all-btn').count() == 0)
         await browser.close()
 
+        # === Actions: remove, remove all, add ===
+        browser, page, errors = await open_library(p)
+        answer = {'accept': False}
+        async def on_dialog(d): await (d.accept() if answer['accept'] else d.dismiss())
+        page.on("dialog", lambda d: asyncio.ensure_future(on_dialog(d)))
+        await run_check(page)
+        text = "async (path) => { const parts = path.split('/'); let dir = window.__TEST_ROOT; for(const x of parts.slice(0,-1)){ const c = dir._children.get(x); if(!c) return null; dir = c; } const h = dir._children.get(parts.at(-1)); return h ? await (await h.getFile()).text() : null; }"
+        await page.click('#unref-remove-all-btn'); await page.wait_for_timeout(300)
+        print("declined keeps the files:", await page.evaluate(text, "files/copy.pdf") == "alpha")
+
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(800)
+        print("add takes the leftover away:", await page.evaluate(text, "files/sub/left.pdf") is None)
+        print("emptied folder removed:", await page.evaluate("!window.__TEST_ROOT._children.get('files')._children.has('sub')"))
+        titles = await page.evaluate("() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.map(d => d.title)")
+        print("added as a document:", "left" in titles)
+
+        await page.evaluate("async () => { const h = window.__TEST_ROOT._children.get('files')._children.get('copy.pdf'); h.lastModified -= 1000; }")
+        await page.click('.unref-row[data-path="files/copy.pdf"] .unref-remove'); await page.wait_for_timeout(500)
+        print("changed since listing stays:", await page.evaluate(text, "files/copy.pdf") == "alpha")
+        print("changed file named in the message:", "files/copy.pdf" in await page.inner_text('#unref-result'))
+
+        answer['accept'] = True
+        await run_check(page)
+        await page.click('#unref-remove-all-btn'); await page.wait_for_timeout(600)
+        print("removed from files/:", await page.evaluate(text, "files/copy.pdf") is None)
+        folder = await page.evaluate("[...window.__TEST_ROOT._children.get('.removed')._children.keys()].at(-1)")
+        print("set aside with its path:", folder.endswith('-unreferenced') and await page.evaluate(text, f".removed/{folder}/files/copy.pdf") == "alpha")
+        print("documents' files stay:", await page.evaluate(text, "files/1_a.pdf") == "alpha" and await page.evaluate(text, "files/2_b.pdf") == "bravo")
+        print("no page errors:", errors == [])
+        await browser.close()
+
+        # .removed can't be created: everything stays, the message names it, no button stays disabled
+        browser, page, errors = await open_library(p)
+        page.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
+        await run_check(page)
+        await page.evaluate("""() => { const root = window.__TEST_ROOT, real = root.getDirectoryHandle.bind(root);
+            root.getDirectoryHandle = (n, o) => n === '.removed' ? Promise.reject(new Error('read-only volume')) : real(n, o); }""")
+        await page.click('#unref-remove-all-btn'); await page.wait_for_timeout(600)
+        print("no .removed: files stay:", await page.evaluate(text, "files/copy.pdf") == "alpha" and await page.evaluate(text, "files/sub/left.pdf") == "left over")
+        msg = await page.inner_text('#unref-result')
+        print("no .removed: message names what was left:", msg.startswith("Left in place:") and "files/copy.pdf" in msg and "files/sub/left.pdf" in msg, msg)
+        print("no .removed: list is fresh and enabled:", await paths(page) == ["files/copy.pdf", "files/sub/left.pdf"]
+              and await page.locator('#unreferenced-section button:disabled').count() == 0)
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-remove'); await page.wait_for_timeout(500)
+        print("no .removed: single Remove leaves it too:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
+              and "files/sub/left.pdf" in await page.inner_text('#unref-result'))
+        print("no .removed: no page errors:", errors == [])
+        await browser.close()
+
+        # Add saved the document, but the leftover can't be moved: it is named, not an empty message
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate("""() => { const sub = window.__TEST_ROOT._children.get('files')._children.get('sub');
+            sub.removeEntry = async () => { throw new Error('locked'); }; }""")
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(800)
+        titles = await page.evaluate("() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.map(d => d.title)")
+        msg = await page.inner_text('#unref-result')
+        print("add + stuck leftover: document saved:", "left" in titles)
+        print("add + stuck leftover: names the file:", msg == "Left in place: files/sub/left.pdf", msg)
+        print("add + stuck leftover: file still there, copy in .removed:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
+              and await page.evaluate("[...window.__TEST_ROOT._children.get('.removed')._children.keys()].length") == 1)
+        print("add + stuck leftover: no page errors:", errors == [])
+        await browser.close()
+
+        # Add of an exact duplicate: nothing is written, the file stays, the message says so
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        out = await page.evaluate("""async () => {
+            const f = (await window.__DEBUG_unreferenced.scan()).files.find(x => x.path === 'files/copy.pdf');
+            const before = window.__DEBUG_unreferenced.docs().length;
+            return { outcome: await window.__DEBUG_unreferenced.add(f), before, after: window.__DEBUG_unreferenced.docs().length }; }""")
+        print("duplicate add: outcome and no new document:", out["outcome"] == "duplicate" and out["before"] == out["after"], out)
+        print("duplicate add: file stays:", await page.evaluate(text, "files/copy.pdf") == "alpha"
+              and await page.evaluate("!window.__TEST_ROOT._children.has('.removed')"))
+        print("duplicate add: no page errors:", errors == [])
+        await browser.close()
+
+        # A document names the file by the time of removal: it stays
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate("window.__DEBUG_unreferenced.docs()[0].original_file_path = 'files/copy.pdf'")
+        await page.click('.unref-row[data-path="files/copy.pdf"] .unref-remove'); await page.wait_for_timeout(500)
+        print("named by removal time: file stays:", await page.evaluate(text, "files/copy.pdf") == "alpha"
+              and await page.evaluate("(window.__TEST_ROOT._children.get('.removed')?._children.size || 0) === 0"))
+        print("named by removal time: said so and no longer listed:", "files/copy.pdf" in await page.inner_text('#unref-result')
+              and "files/copy.pdf" not in await paths(page))
+        await browser.close()
+
 asyncio.run(main())
