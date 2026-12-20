@@ -1,4 +1,4 @@
-import os, json, asyncio
+import os, re, json, asyncio
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from playwright.async_api import async_playwright
 APP = os.path.abspath('../dossiary.html')
@@ -67,6 +67,12 @@ async def run_check(page):
 async def result_text(page):
     return await page.evaluate("document.getElementById('unref-result')?.textContent.trim() ?? ''")
 
+async def drop(page, name, content):
+    await page.evaluate("""([name, content]) => {
+        const dt = new DataTransfer(); dt.items.add(new File([content], name, { type: 'text/plain' }));
+        document.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt })); }""", [name, content])
+    await page.wait_for_timeout(600)
+
 async def paths(page):
     return await page.eval_on_selector_all('.unref-row', 'rows => rows.map(r => r.dataset.path)')
 
@@ -131,7 +137,8 @@ async def main():
 
         await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(800)
         print("add takes the leftover away:", await page.evaluate(text, "files/sub/left.pdf") is None)
-        print("add says where the leftover went:", (await result_text(page)).startswith("Removed: 1. Moved to .removed/"))
+        msg = await result_text(page)
+        print("add says it was added, then where the leftover went:", msg.startswith('Added "left" as #3 for review. Removed: 1. Moved to .removed/'), msg)
         print("emptied folder removed:", await page.evaluate("!window.__TEST_ROOT._children.get('files')._children.has('sub')"))
         titles = await page.evaluate("() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.map(d => d.title)")
         print("added as a document:", "left" in titles)
@@ -178,7 +185,7 @@ async def main():
         titles = await page.evaluate("() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.map(d => d.title)")
         msg = await result_text(page)
         print("add + stuck leftover: document saved:", "left" in titles)
-        print("add + stuck leftover: names the file:", msg == "Left in place: files/sub/left.pdf", msg)
+        print("add + stuck leftover: names the file:", msg == 'Added "left" as #3 for review. Left in place: files/sub/left.pdf', msg)
         print("add + stuck leftover: file still there, copy in .removed:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
               and await page.evaluate("[...window.__TEST_ROOT._children.get('.removed')._children.keys()].length") == 1)
         print("add + stuck leftover: no page errors:", errors == [])
@@ -265,7 +272,8 @@ async def main():
         print("switched library: library A untouched:", await page.evaluate("""async () => { const a = window.__ROOT_A._children.get('files');
             const rm = window.__ROOT_A._children.get('.removed');
             return a._children.has('copy.pdf') && a._children.get('sub')._children.has('left.pdf') && (!rm || [...rm._children.values()].every(d => d._children.size === 0)); }"""))
-        print("switched library: library B untouched:", await page.evaluate("!window.__TEST_ROOT._children.has('.removed') && !window.__TEST_ROOT._children.has('files') || window.__TEST_ROOT._children.get('files')._children.size === 0"))
+        print("switched library: library B has no .removed:", await page.evaluate("!window.__TEST_ROOT._children.has('.removed')"))
+        print("switched library: library B has no files:", await page.evaluate("(window.__TEST_ROOT._children.get('files')?._children.size || 0) === 0"))
         print("switched library: no page errors:", errors == [], errors)
         await browser.close()
 
@@ -278,7 +286,7 @@ async def main():
         orig = await page.evaluate("window.__DEBUG_unreferenced.docs().map(d => d.original_file_path)")
         print("leftover original: becomes the new document's original:", f"files/{sha}/scan.pdf" in orig, orig)
         print("leftover original: file stays:", await page.evaluate(text, f"files/{sha}/scan.pdf") == "original bytes")
-        print("leftover original: no message at all:", await result_text(page) == "", await result_text(page))
+        print("leftover original: says only that it was added:", await result_text(page) == 'Added "scan" as #3 for review.', await result_text(page))
         print("leftover original: no longer listed:", f"files/{sha}/scan.pdf" not in await paths(page))
         await browser.close()
 
@@ -306,6 +314,143 @@ async def main():
         print("not saved: add fails:", out["outcome"] == "failed", out)
         print("not saved: leftover stays:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
               and await page.evaluate("!window.__TEST_ROOT._children.has('.removed')"))
+        await browser.close()
+
+        # Add with a database on disk that names the file since the page loaded: nothing is added or written
+        DISK = "() => new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)"
+        NAME_ON_DISK = """() => { const h = window.__TEST_ROOT._children.get('library.sqlite');
+            const t = JSON.parse(new TextDecoder().decode(h._bytes));
+            t.documents.push({ id: 9, title: 'Elsewhere', file_path: 'files/sub/left.pdf', original_file_path: null, deleted: 0 });
+            h._bytes = new TextEncoder().encode(JSON.stringify(t)); h.lastModified = Date.now(); }"""
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate(NAME_ON_DISK)
+        disk_before = await page.evaluate(DISK)
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(800)
+        print("add, named on disk since loading: database unchanged:", await page.evaluate(DISK) == disk_before)
+        print("add, named on disk since loading: file stays:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
+              and await page.evaluate("!window.__TEST_ROOT._children.has('.removed')"))
+        print("add, named on disk since loading: no new document:", await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 2)
+        msg = await result_text(page)
+        print("add, named on disk since loading: says so:", msg == "Left in place: files/sub/left.pdf", msg)
+        print("add, named on disk since loading: no longer listed:", await paths(page) == ["files/copy.pdf"])
+        print("add, named on disk since loading: no page errors:", errors == [], errors)
+        await browser.close()
+
+        # The list itself: a file only the database on disk names isn't listed
+        # (hashes known: the check itself saves nothing)
+        hashed = {**SEED, "documents": [{**d, "file_hash": f"h{d['id']}", "text_checked": 1} for d in SEED["documents"]]}
+        browser, page, errors = await open_library(p, seed=hashed)
+        await page.evaluate(NAME_ON_DISK)
+        await run_check(page)
+        print("scan counts the names on disk:", await paths(page) == ["files/copy.pdf"], await paths(page))
+        await browser.close()
+
+        # Add with library.sqlite unreadable: nothing is added; the list still shows
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate("() => { window.__TEST_ROOT._children.get('library.sqlite').getFile = async () => { throw new Error('gone'); }; }")
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(800)
+        print("add, database unreadable: nothing added:", await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 2
+              and await page.evaluate(text, "files/sub/left.pdf") == "left over")
+        msg = await result_text(page)
+        print("add, database unreadable: says so, still listed:", msg == "Left in place: files/sub/left.pdf" and "files/sub/left.pdf" in await paths(page), msg)
+        await browser.close()
+
+        # The library is switched while Add reads the leftover: library B gets nothing
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate("""async () => {
+            window.__ROOT_A = window.__TEST_ROOT;
+            const f = (await window.__DEBUG_unreferenced.scan()).files.find(x => x.path === 'files/sub/left.pdf');
+            const gate = new Promise(res => { window.__release = res; });
+            const real = f.handle.getFile.bind(f.handle); f.handle.getFile = async () => { await gate; return real(); };
+            window.__run = window.__DEBUG_unreferenced.add(f);
+        }""")
+        await page.wait_for_timeout(200)
+        await page.evaluate("() => { window.__TEST_ROOT = window.__makeSeededRoot({ documents: [], tags: [], document_tags: [] }); }")
+        await page.evaluate("document.getElementById('reload-btn').click()"); await page.wait_for_timeout(500)
+        await page.evaluate("document.getElementById('open-btn').click()"); await page.wait_for_timeout(600)
+        await page.evaluate("window.__release()")
+        res = await page.evaluate("window.__run"); await page.wait_for_timeout(200)
+        print("add, switched library: nothing added to library B:", await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 0
+              and await page.evaluate("(window.__TEST_ROOT._children.get('files')?._children.size || 0) === 0"), res)
+        print("add, switched library: the file stays in library A:", await page.evaluate("window.__ROOT_A._children.get('files')._children.get('sub')._children.has('left.pdf')"))
+        print("add, switched library: no page errors:", errors == [], errors)
+        await browser.close()
+
+        # files/ (or thumbnails/) can't be listed while the new document gets its id: the add fails and says so
+        for folder in ("files", "thumbnails"):
+            browser, page, errors = await open_library(p, files={**FILES, "thumbnails/1.jpg": "t"})
+            await run_check(page)
+            await page.evaluate("""async (folder) => {
+                const dir = window.__TEST_ROOT._children.get(folder);
+                const f = (await window.__DEBUG_unreferenced.scan()).files.find(x => x.path === 'files/sub/left.pdf');
+                dir.entries = async function*(){ throw Object.assign(new Error('I/O error'), { name: 'NotReadableError' }); };
+                window.__out = await window.__DEBUG_unreferenced.add(f); }""", folder)
+            print(f"{folder}/ can't be listed: add fails:", (await page.evaluate("window.__out"))["outcome"] == "failed"
+                  and await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 2, await page.evaluate("window.__out"))
+            print(f"{folder}/ can't be listed: file stays, no document file written:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
+                  and await page.evaluate("![...window.__TEST_ROOT._children.get('files')._children.keys()].some(n => n.startsWith('3_'))"))
+            await page.evaluate("() => { document.getElementById('modal-root').replaceChildren(); }")
+            await drop(page, "note.txt", "by hand")
+            print(f"{folder}/ can't be listed: a dropped file says so too:", await page.inner_text('#status') == "Could not add the dropped file.", await page.inner_text('#status'))
+            await browser.close()
+        browser, page, errors = await open_library(p)
+        await page.evaluate("() => { window.__TEST_ROOT._children.get('files').entries = async function*(){ throw Object.assign(new Error('gone'), { name: 'NotFoundError' }); }; }")
+        print("missing files/ and thumbnails/ are no error:", (await page.evaluate("window.__DEBUG_reserveDocId()"))["id"] == 3)
+        await browser.close()
+
+        # A .txt is mostly an orphaned search file: it can be opened and removed, not added
+        browser, page, errors = await open_library(p, files={**FILES, "files/2_gone.txt": "old search text", "files/B.TXT": "caps"})
+        await run_check(page)
+        for n in ("files/2_gone.txt", "files/B.TXT"):
+            row = f'.unref-row[data-path="{n}"]'
+            print(f"{n}: no Add, but Open and Remove:", await page.locator(f'{row} .unref-add').count() == 0
+                  and await page.locator(f'{row} .unref-open').count() == 1 and await page.locator(f'{row} .unref-remove').count() == 1)
+        print("a PDF keeps its Add:", await page.locator('.unref-row[data-path="files/sub/left.pdf"] .unref-add').count() == 1)
+        await browser.close()
+
+        # A document that is itself a .txt: no path writes the search file over it
+        browser, page, errors = await open_library(p, seed={"documents": [doc(1, "Current", file_path="files/1_a.pdf"), doc(2, "Other's search path", file_path="files/X\u00e9.TXT"),
+                                                                        doc(3, "Same stem", file_path="files/xe\u0301.pdf")], "tags": [], "document_tags": []},
+                                                   files={"files/1_a.pdf": "alpha", "files/X\u00e9.TXT": "a letter", "files/xe\u0301.pdf": "same stem"})
+        await drop(page, "note.txt", "Dear Ann")
+        print("dropped .txt keeps its text:", await page.evaluate(text, "files/4_note.txt") == "Dear Ann", await page.evaluate(text, "files/4_note.txt"))
+        await page.click('#add-btn'); await page.wait_for_timeout(100)
+        await page.set_input_files('#file-input', {'name': 'memo.txt', 'mimeType': 'text/plain', 'buffer': b'Remember'})
+        await page.wait_for_timeout(200)
+        await page.fill('#f-title', 'Memo'); await page.click('#save-doc-btn'); await page.wait_for_timeout(400)
+        print("captured .txt keeps its text:", await page.evaluate(text, "files/5_Memo.txt") == "Remember", await page.evaluate(text, "files/5_Memo.txt"))
+        async def edit_title(doc_id, title, view='all'):
+            await page.click(f'#nav-item-{view}'); await page.wait_for_timeout(150)
+            await page.click(f'tr[data-id="{doc_id}"]'); await page.wait_for_timeout(200)
+            await page.click('#edit-doc-btn'); await page.wait_for_timeout(200)
+            await page.fill('#e-title', title); await page.click('#save-edit-btn'); await page.wait_for_timeout(400)
+        await edit_title(4, "Note, edited", view="inbox")
+        print("edited .txt keeps its text:", await page.evaluate(text, "files/4_note.txt") == "Dear Ann"
+              and "Note, edited" in await page.evaluate(DISK))
+        await edit_title(3, "Same stem, edited")
+        names = await page.evaluate("[...window.__TEST_ROOT._children.get('files')._children.keys()]")
+        print("another document's .txt is left alone (case, Unicode form):", await page.evaluate(text, "files/X\u00e9.TXT") == "a letter"
+              and "xe\u0301.txt" not in names, names)
+        await edit_title(1, "Current, edited")
+        print("other documents still get their search file:", "Current, edited" in (await page.evaluate(text, "files/1_a.txt") or ""))
+        await run_check(page)
+        section = await page.inner_text('#not-searchable-section')
+        print("not searchable counts the two PDFs, no .txt document:", sum(int(n) for n in re.findall(r'\d+', section)) == 2, section)
+        print("a .txt document is no leftover:", await paths(page) == [])
+        # Exported into a new library, it keeps its text there too
+        await page.evaluate("() => { document.getElementById('modal-root').replaceChildren(); window.__EXPORT_PARENT = new window.__TEST_ROOT.constructor('Outside'); window.__NEXT_PICKED_DIR = window.__EXPORT_PARENT; }")
+        await page.click('#nav-item-inbox'); await page.wait_for_timeout(150)
+        await page.check('tr[data-id="4"] .row-select-checkbox')
+        await page.click('#bulk-more-btn'); await page.click('#bulk-export-btn')
+        await page.check('#export-kind-library'); await page.wait_for_timeout(300)
+        await page.click('#export-library-start-btn'); await page.wait_for_timeout(1000)
+        print("exported .txt keeps its text:", await page.evaluate("""async () => {
+            const lib = [...window.__EXPORT_PARENT._children.values()][0];
+            return (await (await (await lib.getDirectoryHandle('files')).getFileHandle('4_note.txt')).getFile()).text(); }""") == "Dear Ann")
+        print(".txt documents: no page errors:", errors == [], errors)
         await browser.close()
 
 asyncio.run(main())

@@ -4969,11 +4969,25 @@
     return lines.join('\n');
   }
 
-  async function writeSidecarFile(baseName, text){
+  // A search file never takes the place of a document's own file: a document that is itself a .txt has none (its own
+  // file is indexed as it is), nor does one whose search file would have another document's path. Compared like
+  // unreferencedPaths() does. `ownPath` is the file of a document that isn't in allDocs yet.
+  function isDocumentsOwnFile(path, ownPath){
+    const key = unrefKey(path);
+    const same = p => !!p && /\.txt$/i.test(p) && unrefKey(p) === key;
+    return same(ownPath) || allDocs.some(d => same(d.file_path) || same(d.original_file_path));
+  }
+  async function writeSidecarFile(baseName, text, ownPath){
+    if(isDocumentsOwnFile(`files/${baseName}.txt`, ownPath)) return;
     const handle = await filesDirHandle.getFileHandle(`${baseName}.txt`, { create: true });
     const writable = await handle.createWritable();
     await writable.write(text);
     await writable.close();
+  }
+
+  // The search file of a name a document no longer has; best effort.
+  async function removeSidecarFile(baseName){
+    if(!isDocumentsOwnFile(`files/${baseName}.txt`)) await filesDirHandle.removeEntry(`${baseName}.txt`).catch(() => {});
   }
 
   // --- recent libraries (startup list) ---
@@ -9270,7 +9284,7 @@
                 if(thumb) await sink(d.thumbnail_path, thumb);
               }
               const stem = sidecarBaseNameFromFilePath(d.file_path);
-              if(stem) await sink(`files/${stem}.txt`, sidecarTextForDoc(d));
+              if(stem && !isDocumentsOwnFile(`files/${stem}.txt`)) await sink(`files/${stem}.txt`, sidecarTextForDoc(d));
               exported.add(d.id);
             }catch(e){
               if(!e.fileOp){ stopRequested = true; throw e; } // the new library can't be written: give up
@@ -11272,6 +11286,9 @@
   window.DossiaryUnreferenced = { unreferencedPaths }; // for tests/export_unreferenced_cases.py
   window.__DEBUG_unreferenced = { scan: scanUnreferencedFiles, add: (f, intake) => addUnreferenced(f, intake), setAside: setAsideUnreferenced, docs: () => allDocs }; // test-only hook (tests/test_unreferenced_files.py)
 
+  // A file counts as named when a document in memory or one in library.sqlite as it is on disk now names it (another
+  // tab or device may have added it since this page loaded). Without a readable database the names in memory do:
+  // Add and Remove read it again and then do nothing.
   async function scanUnreferencedFiles(){
     const disk = [];
     const walk = async (dir, prefix) => {
@@ -11285,7 +11302,9 @@
     };
     // Never a partial list: one unreadable entry fails the whole section.
     try{ await walk(filesDirHandle, 'files'); }catch(e){ return { failed: true, files: [], tooRecent: 0 }; }
-    const { listed, tooRecent } = unreferencedPaths(disk, allDocs, Date.now());
+    let onDisk = [];
+    try{ onDisk = (await readDiskDocumentNames(dbFileHandle)).docs; }catch(e){ /* see above */ }
+    const { listed, tooRecent } = unreferencedPaths(disk, [...allDocs, ...onDisk], Date.now());
     const byPath = new Map(disk.map(f => [f.path, f]));
     const files = listed.map(p => byPath.get(p));
     await markSameAsDocument(files);
@@ -11431,18 +11450,25 @@
     }
   }
 
-  // The new document is saved to disk first; only then does the leftover copy go.
-  // → { outcome, folder, error }; outcome: 'added' (folder set when the leftover was moved; unset when the new
+  // The new document is saved to disk first; only then does the leftover copy go. The save writes the whole database,
+  // so nothing is added when library.sqlite on disk already names the file or can't be read ('left').
+  // → { outcome, id, title, folder, error }; outcome: 'left' | 'added' (folder set when the leftover was moved; unset when the new
   // document itself names the file) | 'addedLeft' (saved, but the leftover could not be moved) | 'unsaved' (the
   // document is in memory, the save threw: error) | 'duplicate' | 'failed'. `intake` is replaceable for tests.
   async function addUnreferenced(f, intake = createReviewDocumentFromFile){
     const root = rootDirHandle;
+    const dbHandle = dbFileHandle;
     if(!await ensureCurrentVersion()) return { outcome: 'failed' };
     return withPersonFlowHold(async () => {
+      let file, disk;
+      try{ file = await f.handle.getFile(); }catch(e){ return { outcome: 'failed' }; }
+      try{ disk = await readDiskDocumentNames(dbHandle); }catch(e){ return { outcome: 'left' }; }
+      if(root !== rootDirHandle) return { outcome: 'left' }; // another library was opened meanwhile
+      if(!unreferencedPaths([{ path: f.path, modified: 0 }], [...allDocs, ...disk.docs], Date.now()).listed.length) return { outcome: 'left' };
       const before = allDocs.length;
       let result;
       try{
-        result = await intake(await f.handle.getFile(), 'dropped');
+        result = await intake(file, 'dropped');
       }catch(e){
         if(root === rootDirHandle && allDocs.length > before){
           // In memory and not on disk: it goes with the next save. The leftover stays.
@@ -11454,13 +11480,14 @@
       if(result.skippedDuplicate) return { outcome: 'duplicate' };
       // Not written (a synced library kept it aside): the leftover is the only copy there is.
       if(!result.saved) return { outcome: 'failed' };
-      if(root !== rootDirHandle) return { outcome: 'addedLeft' };
+      const added = { id: result.id, title: result.title };
+      if(root !== rootDirHandle) return { outcome: 'addedLeft', ...added };
       renderStats(); populateFilters(); populateDatalists(); render();
       // The intake may have reused this very file (a leftover original becomes the new document's original).
       const doc = allDocs.find(d => d.id === result.id);
-      if(doc && unreferencedPaths([{ path: f.path, modified: 0 }], [doc], Date.now()).listed.length === 0) return { outcome: 'added' };
+      if(doc && unreferencedPaths([{ path: f.path, modified: 0 }], [doc], Date.now()).listed.length === 0) return { outcome: 'added', ...added };
       const moved = await moveUnreferencedAside([f], root);
-      return moved.removed === 1 ? { outcome: 'added', folder: moved.folder } : { outcome: 'addedLeft' };
+      return moved.removed === 1 ? { outcome: 'added', ...added, folder: moved.folder } : { outcome: 'addedLeft', ...added };
     });
   }
 
@@ -11487,6 +11514,7 @@
     return [parts.join(' '), left.length ? 'err' : 'ok'];
   }
 
+  // No Add for a .txt: it is mostly the search file of a document that is gone.
   function renderUnreferencedSection(result, message = '', messageKind = 'ok'){
     const slot = el('unreferenced-slot');
     if(!slot) return;
@@ -11510,7 +11538,7 @@
               <span class="doc-sub">${formatBytes(f.size)} · ${new Date(f.modified).toLocaleDateString()}${f.sameAs ? ' · ' + escapeHtml(t('unrefSameAs', {id: f.sameAs})) : ''}</span></span>
             <span>
               <button type="button" class="unref-open">${t('unrefOpen')}</button>
-              ${!readOnly && !f.sameAs ? `<button type="button" class="unref-add">${t('unrefAdd')}</button>` : ''}
+              ${!readOnly && !f.sameAs && !/\.txt$/i.test(f.name) ? `<button type="button" class="unref-add">${t('unrefAdd')}</button>` : ''}
               ${!readOnly ? `<button type="button" class="unref-remove">${t('unrefRemove')}</button>` : ''}
             </span>
           </div>`).join('')}
@@ -11527,11 +11555,16 @@
     slot.querySelectorAll('.unref-add').forEach(btn => btn.addEventListener('click', () => {
       const f = rowFile(btn);
       unreferencedAction([f], async () => {
-        const { outcome, folder, error } = await addUnreferenced(f);
+        const { outcome, id, title, folder, error } = await addUnreferenced(f);
         if(outcome === 'duplicate') return [t('unrefDuplicate', { name: f.name }), 'ok'];
-        if(outcome === 'addedLeft') return [t('unrefLeft', { names: f.path }), 'err'];
+        if(outcome === 'left') return [t('unrefLeft', { names: f.path }), 'err'];
         if(outcome === 'unsaved') return [t('fileErrorWrite', { path: 'library.sqlite', error }), 'err'];
-        if(outcome === 'added') return [folder ? t('unrefMoved', { count: 1, folder }) : '', 'ok'];
+        if(outcome === 'added' || outcome === 'addedLeft'){
+          const parts = [t('dragdropAddedSingleForReview', { title: title || t('commonDocumentFallback', { id }), id })];
+          if(folder) parts.push(t('unrefMoved', { count: 1, folder }));
+          if(outcome === 'addedLeft') parts.push(t('unrefLeft', { names: f.path }));
+          return [parts.join(' '), outcome === 'added' ? 'ok' : 'err'];
+        }
         return [t('unrefAddFailed', { name: f.name }), 'err'];
       });
     }));
@@ -14891,7 +14924,7 @@
       if(isStale && isStale()) return { status: 'stale' };
       await writeSidecarForDoc(d);
       if(isStale && isStale()) return { status: 'stale' };
-      if(oldBase !== newBase) await filesDirHandle.removeEntry(`${oldBase}.txt`).catch(() => {});
+      if(oldBase !== newBase) await removeSidecarFile(oldBase);
     }catch(e){ /* no sidecar refresh -- not fatal */ }
     if(isStale && isStale()) return { status: 'stale' };
 
@@ -15336,7 +15369,7 @@
       await writeSidecarFile(sidecarBaseName, buildSidecarText({
         title, category, subcategory, documentType, date, importDate, customFields: customFieldsForDoc,
         personFields: otherPersonFieldsForSidecar, people: peopleForDoc, notes, ocrText, tags: tagsForDoc, splits: splitsForDoc,
-      }));
+      }), filePathForDb);
 
       const saved = await persistDb();
 
@@ -16117,7 +16150,7 @@
     Object.assign(d, { file_path: newPath, original_file_path: newOriginal });
     if(!hasSeparateOriginal) await removeLibraryFile(oldPath); // its bytes are the original now, in the hash folder
     stale();
-    if(sidecarBaseNameFromFilePath(newPath) !== oldBase) await filesDirHandle.removeEntry(`${oldBase}.txt`).catch(() => {});
+    if(sidecarBaseNameFromFilePath(newPath) !== oldBase) await removeSidecarFile(oldBase);
   }
 
   // After a document's PDF changed: fresh preview, fresh text-layer check
@@ -18440,11 +18473,15 @@
   }
   async function docIdsWithFilesOnDisk(){
     const ids = new Set();
-    try{ for await (const [name] of filesDirHandle.entries()){ const m = /^(\d+)_/.exec(name); if(m) ids.add(Number(m[1])); } }catch(e){}
-    try{
-      const dir = await rootDirHandle.getDirectoryHandle('thumbnails');
-      for await (const [name] of dir.entries()){ const m = /^(\d+)\./.exec(name); if(m) ids.add(Number(m[1])); }
-    }catch(e){ /* no thumbnails folder */ }
+    // A folder that isn't there holds no files. One that can't be listed may hold any: the add fails, or the new
+    // document could be given an id whose files are there and write over them.
+    const collect = async (dirHandle, pattern) => {
+      try{
+        for await (const [name] of (await dirHandle()).entries()){ const m = pattern.exec(name); if(m) ids.add(Number(m[1])); }
+      }catch(e){ if(e.name !== 'NotFoundError') throw e; }
+    };
+    await withFileOp('read', 'files', () => collect(async () => filesDirHandle, /^(\d+)_/));
+    await withFileOp('read', 'thumbnails', () => collect(() => rootDirHandle.getDirectoryHandle('thumbnails'), /^(\d+)\./));
     return ids;
   }
   // Right before the INSERT: if the library was reloaded since the id was

@@ -334,7 +334,8 @@ working" problem that motivated this project in the first place.
   `.txt` sidecar file (title, category, tags, notes, OCR text, custom
   field values) written next to it, so macOS's built-in file search can
   find documents by fields that otherwise only live inside
-  `library.sqlite`. This isn't a real Spotlight *integration* (not
+  `library.sqlite`. A document that is itself a `.txt` gets none: its own
+  file has that name. This isn't a real Spotlight *integration* (not
   possible from a browser — see Limitations below); it's just an ordinary
   text file that happens to get indexed like any other.
 - **Custom fields, fully generic** — text, number, date, checkbox, and
@@ -404,7 +405,12 @@ working" problem that motivated this project in the first place.
   for a document type, or only used by documents in the Waste bin (each
   with Delete, after confirmation; deleting a field also removes its
   per-type setup, its description, and any Smart Collection filter on
-  it). Clicking a document in a duplicate group
+  it). It also lists "Unreferenced files": files in `files/` that no
+  document uses, leaving out those changed within the last hour. Each can
+  be opened, added as a new document (except a `.txt`, usually the search
+  file of a document that is gone), or removed, one by one or all at once;
+  removed files move to the library's hidden `.removed` folder.
+  Clicking a document in a duplicate group
   shows just that group in the table, so you can compare the copies and
   archive or delete the extras, with a link back to Library check. If a
   group turns out not to be a real duplicate, tick its "Not a duplicate"

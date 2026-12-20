@@ -161,7 +161,12 @@ database; Remove, Remove all (declined, confirmed) and Add to library move a
 file to `.removed/<stamp>-unreferenced/<path>` only after a whole copy exists
 there, a file changed or named by a document since listing stays, an exact
 duplicate is not added, `.removed` that can't be created or a leftover that
-can't be moved is named in the message with no button left disabled; and
+can't be moved is named in the message with no button left disabled; a file
+that library.sqlite on disk names by now isn't listed, and Add leaves it and
+the database alone, as it does when the database can't be read, when another
+library is opened meanwhile, or when `files/` can't be listed for a free id;
+a `.txt` has no Add, and no path -- drop, capture, Edit, export -- writes a
+search file over a document that is itself a `.txt`; and
 `test_deleted_elsewhere.py` 9b -- a library kept open read-only offers Open
 only), the grid view (`test_grid_view.py` -- Grid
 by default for a library that never chose a view (the test sets

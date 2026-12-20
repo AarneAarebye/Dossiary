@@ -238,14 +238,16 @@ get started, so this section is intentionally brief.
 - **Waste bin** — deleting a document doesn't destroy anything on disk;
   it moves to the Waste bin, fully restorable, forever (there's no
   "empty bin" button — this app never permanently destroys your data).
-- **Library check** — **🛠 Tools → 🔍 Library check** lists the files in
-  your library's files folder that no document uses, under "Unreferenced
-  files" (files changed within the last hour are left out). **Open** shows
-  a file, **Add to library** makes a new document from it, and **Remove**
-  (or **Remove all**) takes it out of the files folder. Removed files are
-  not deleted: they go to the library's hidden .removed folder, and nothing
-  ever empties it. In a synced library the removal also reaches the hub and
-  your other devices.
+- **Library check** — **🛠 Tools → 🔍 Library check** lists the files in your
+  library's files folder that no document uses, under "Unreferenced files"
+  (files changed within the last hour are left out). **Open** shows a PDF,
+  image or text file (any other file is downloaded), **Add to library** makes
+  a new document from it, and **Remove** (or **Remove all**) takes it out of
+  the files folder. A .txt file has no **Add to library**, since it is usually
+  the search file of a document that is gone; to add one anyway, drop it onto
+  the page. Removed files are not deleted: they go to the library's hidden
+  .removed folder, and nothing ever empties it. In a synced library the
+  removal also reaches the hub and your other devices.
 - **Custom fields** — beyond the built-in fields, you can add your own
   (Author, Paid, Reimbursable, whatever your documents need) right from
   the capture or edit form, per document type.

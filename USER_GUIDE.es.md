@@ -249,13 +249,16 @@ necesaria para empezar, así que esta sección es intencionadamente breve.
   forma permanente).
 - **Revisión de la biblioteca** — **🛠 Herramientas → 🔍 Revisión de la
   biblioteca** muestra, en «Archivos sin documento», los archivos de la
-  carpeta «files» de tu biblioteca que ningún documento usa (los
-  modificados en la última hora no aparecen). **Abrir** muestra un archivo,
-  **Añadir a la biblioteca** crea un documento nuevo con él, y **Quitar**
-  (o **Quitar todos**) lo saca de la carpeta «files». Los archivos quitados
-  no se borran: van a la carpeta oculta .removed de la biblioteca, y nada
-  la vacía. En una biblioteca sincronizada, quitar un archivo también lo
-  quita en el hub y en tus otros dispositivos.
+  carpeta «files» de tu biblioteca que ningún documento usa (los modificados
+  en la última hora no aparecen). **Abrir** muestra un PDF, una imagen o un
+  archivo de texto (los demás se descargan), **Añadir a la biblioteca** crea
+  un documento nuevo con él, y **Quitar** (o **Quitar todos**) lo saca de la
+  carpeta «files». Un archivo .txt no tiene **Añadir a la biblioteca**, porque
+  casi siempre es el archivo de búsqueda de un documento que ya no existe; si
+  aun así quieres añadirlo, arrástralo a la página. Los archivos quitados no
+  se borran: van a la carpeta oculta .removed de la biblioteca, y nada la
+  vacía. En una biblioteca sincronizada, quitar un archivo también lo quita en
+  el hub y en tus otros dispositivos.
 - **Campos personalizados** — además de los campos integrados, puedes
   añadir los tuyos propios (Autor, Pagado, Reembolsable, lo que
   necesiten tus documentos) directamente desde el formulario de captura

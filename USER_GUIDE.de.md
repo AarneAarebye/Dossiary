@@ -254,16 +254,19 @@ kurz.
   Festplatte; es wandert in den Papierkorb, jederzeit vollständig
   wiederherstellbar (es gibt keinen "Papierkorb leeren"-Button — diese
   App zerstört deine Daten niemals endgültig).
-- **Bibliothek prüfen** — **🛠 Werkzeuge → 🔍 Bibliothek prüfen** listet
-  unter „Dateien ohne Dokument“ die Dateien im Ordner „files“ deiner
-  Bibliothek auf, die kein Dokument verwendet (Dateien, die in der letzten
-  Stunde geändert wurden, fehlen in der Liste). **Öffnen** zeigt eine
-  Datei, **Zur Bibliothek hinzufügen** macht daraus ein neues Dokument, und
-  **Entfernen** (oder **Alle entfernen**) nimmt sie aus dem Ordner „files“.
-  Entfernte Dateien werden nicht gelöscht: Sie landen im versteckten Ordner
-  .removed der Bibliothek, und nichts leert ihn. In einer synchronisierten
-  Bibliothek wird die Datei auch auf dem Hub und deinen anderen Geräten
-  entfernt.
+- **Bibliothek prüfen** — **🛠 Werkzeuge → 🔍 Bibliothek prüfen** listet unter
+  „Dateien ohne Dokument“ die Dateien im Ordner „files“ deiner Bibliothek auf,
+  die kein Dokument verwendet (Dateien, die in der letzten Stunde geändert
+  wurden, fehlen in der Liste). **Öffnen** zeigt eine PDF-, Bild- oder
+  Textdatei (jede andere Datei wird heruntergeladen), **Zur Bibliothek
+  hinzufügen** macht daraus ein neues Dokument, und **Entfernen** (oder **Alle
+  entfernen**) nimmt sie aus dem Ordner „files“. Bei einer .txt-Datei fehlt
+  **Zur Bibliothek hinzufügen**, weil sie meist die Suchdatei eines Dokuments
+  ist, das es nicht mehr gibt; willst du sie trotzdem hinzufügen, ziehe sie
+  auf die Seite. Entfernte Dateien werden nicht gelöscht: Sie landen im
+  versteckten Ordner .removed der Bibliothek, und nichts leert ihn. In einer
+  synchronisierten Bibliothek wird die Datei auch auf dem Hub und deinen
+  anderen Geräten entfernt.
 - **Benutzerdefinierte Felder** — über die eingebauten Felder hinaus
   kannst du eigene hinzufügen (Autor, Bezahlt, Erstattungsfähig, was
   auch immer deine Dokumente brauchen), direkt aus dem Erfassungs- oder
