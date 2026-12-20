@@ -11318,12 +11318,30 @@
     }
   }
 
+  // A leftover can be any file, so the browser must never pick how it is shown:
+  // only these types open in a tab, with a type set here; everything else is
+  // downloaded under its own name (an .html or .svg would run with this page's origin).
+  const UNREF_OPEN_TYPES = {
+    pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+    webp: 'image/webp', bmp: 'image/bmp', txt: 'text/plain;charset=utf-8', md: 'text/plain;charset=utf-8', csv: 'text/plain;charset=utf-8',
+  };
   async function openUnreferencedFile(f){
-    const tab = window.open('', '_blank');
+    const type = UNREF_OPEN_TYPES[(f.name.split('.').pop() || '').toLowerCase()];
+    // The tab is opened synchronously on the click so pop-up blockers stay quiet.
+    const tab = type ? window.open('', '_blank') : null;
+    if(tab) tab.opener = null;
     try{
-      const url = URL.createObjectURL(await f.handle.getFile());
-      if(tab) tab.location.href = url;
-      else window.open(url, '_blank');
+      const file = await f.handle.getFile();
+      const url = URL.createObjectURL(new Blob([file], { type: type || 'application/octet-stream' }));
+      if(type){
+        if(tab) tab.location.href = url;
+        else window.open(url, '_blank', 'noopener');
+      }else{
+        const a = document.createElement('a');
+        a.href = url; a.download = f.name; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }catch(e){
       if(tab) tab.close();
       alert(t('detailOpenFileError', {error: e.message}));
