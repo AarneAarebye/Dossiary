@@ -79,7 +79,7 @@ async def main():
         print("no page errors:", errors == [])
         await browser.close()
 
-        files2 = {"files/1_a.pdf": "alpha", "files/z.html": "<script>1</script>", "files/y.pdf": "%PDF", "files/x.txt": "text",
+        files2 = {"files/1_a.pdf": "alpha", "files/z.html": "<script>1</script>", "files/y.pdf": "%PDF", "files/x.txt": "text", "files/x.constructor": "c", "files/pdf": "p",
                   'files/x"><img src=x onerror=window.__pwned=1>.pdf': "evil"}
         browser, page, errors = await open_library(p, files=files2)
         await run_check(page)
@@ -95,6 +95,9 @@ async def main():
         print("tab has no opener:", r["opener"] is None)
         r = await click_open("files/x.txt")
         print("txt leftover is text/plain:", r["types"] == ["text/plain;charset=utf-8"] and r["opens"] == 1)
+        for n in ("files/x.constructor", "files/pdf"):
+            r = await click_open(n)
+            print(f"{n} downloads as octet-stream, no tab:", r["opens"] == 0 and r["types"] == ["application/octet-stream"] and len(r["downloads"]) == 1)
         names = await page.eval_on_selector_all('.unref-row', 'rows => rows.map(r => r.dataset.path)')
         print("hostile name shown as text:", 'files/x"><img src=x onerror=window.__pwned=1>.pdf' in names and await page.locator('#unreferenced-section img').count() == 0)
         print("no script ran from the name:", await page.evaluate("window.__pwned") is None)
