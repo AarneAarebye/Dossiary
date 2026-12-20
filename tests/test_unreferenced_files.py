@@ -23,7 +23,7 @@ async def open_library(p, seed=SEED, files=FILES, broken=None):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     async def route(r):
-        if any(x in r.request.url for x in ('sql-wasm.js', 'tesseract', 'jspdf', 'pdf.js')):
+        if any(x in r.request.url for x in ('sql-wasm.js', 'tesseract', 'jspdf', 'pdf.js', 'pdf-lib')):
             await r.fulfill(body="/* stubbed */", content_type='application/javascript')
         else:
             await r.continue_()
@@ -451,6 +451,22 @@ async def main():
             const lib = [...window.__EXPORT_PARENT._children.values()][0];
             return (await (await (await lib.getDirectoryHandle('files')).getFileHandle('4_note.txt')).getFile()).text(); }""") == "Dear Ann")
         print(".txt documents: no page errors:", errors == [], errors)
+        await browser.close()
+
+        # The page tools give a document a new name and remove the old name's search file -- unless it is a document
+        browser, page, errors = await open_library(p, seed={"documents": [doc(1, "Pages", file_path="files/m.pdf"), doc(2, "A text", file_path="files/m.txt"),
+                                                                        doc(3, "More pages", file_path="files/n.pdf")], "tags": [], "document_tags": []},
+                                                   files={"files/m.pdf": "%PDF m", "files/m.txt": "Dear Bob", "files/n.pdf": "%PDF n", "files/n.txt": "search"})
+        await page.evaluate("() => { window.__STUB_PDF_NUM_PAGES = 2; }")
+        for i in (1, 3):
+            await page.click(f'tr[data-id="{i}"]'); await page.wait_for_timeout(200)
+            await page.click('#edit-pages-btn'); await page.wait_for_timeout(500)
+            await page.click('.page-card[data-pos="0"] .page-rotate-right'); await page.wait_for_timeout(100)
+            await page.click('#pages-save-btn'); await page.wait_for_timeout(700)
+        names = await page.evaluate("[...window.__TEST_ROOT._children.get('files')._children.keys()]")
+        print("edited pages: another document's .txt stays:", "m_edited.pdf" in names and await page.evaluate(text, "files/m.txt") == "Dear Bob", names)
+        print("edited pages: an old search file goes:", "n_edited.pdf" in names and "n.txt" not in names)
+        print("edited pages: no page errors:", errors == [], errors)
         await browser.close()
 
 asyncio.run(main())
