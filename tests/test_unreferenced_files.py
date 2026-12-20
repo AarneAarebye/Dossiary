@@ -64,6 +64,9 @@ async def run_check(page):
     await page.wait_for_selector('#duplicates-list', state='visible')
     await page.wait_for_timeout(600)
 
+async def result_text(page):
+    return await page.evaluate("document.getElementById('unref-result')?.textContent.trim() ?? ''")
+
 async def paths(page):
     return await page.eval_on_selector_all('.unref-row', 'rows => rows.map(r => r.dataset.path)')
 
@@ -128,6 +131,7 @@ async def main():
 
         await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(800)
         print("add takes the leftover away:", await page.evaluate(text, "files/sub/left.pdf") is None)
+        print("add says where the leftover went:", (await result_text(page)).startswith("Removed: 1. Moved to .removed/"))
         print("emptied folder removed:", await page.evaluate("!window.__TEST_ROOT._children.get('files')._children.has('sub')"))
         titles = await page.evaluate("() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.map(d => d.title)")
         print("added as a document:", "left" in titles)
@@ -135,7 +139,7 @@ async def main():
         await page.evaluate("async () => { const h = window.__TEST_ROOT._children.get('files')._children.get('copy.pdf'); h.lastModified -= 1000; }")
         await page.click('.unref-row[data-path="files/copy.pdf"] .unref-remove'); await page.wait_for_timeout(500)
         print("changed since listing stays:", await page.evaluate(text, "files/copy.pdf") == "alpha")
-        print("changed file named in the message:", "files/copy.pdf" in await page.inner_text('#unref-result'))
+        print("changed file named in the message:", "files/copy.pdf" in await result_text(page))
 
         answer['accept'] = True
         await run_check(page)
@@ -155,13 +159,13 @@ async def main():
             root.getDirectoryHandle = (n, o) => n === '.removed' ? Promise.reject(new Error('read-only volume')) : real(n, o); }""")
         await page.click('#unref-remove-all-btn'); await page.wait_for_timeout(600)
         print("no .removed: files stay:", await page.evaluate(text, "files/copy.pdf") == "alpha" and await page.evaluate(text, "files/sub/left.pdf") == "left over")
-        msg = await page.inner_text('#unref-result')
+        msg = await result_text(page)
         print("no .removed: message names what was left:", msg.startswith("Left in place:") and "files/copy.pdf" in msg and "files/sub/left.pdf" in msg, msg)
         print("no .removed: list is fresh and enabled:", await paths(page) == ["files/copy.pdf", "files/sub/left.pdf"]
               and await page.locator('#unreferenced-section button:disabled').count() == 0)
         await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-remove'); await page.wait_for_timeout(500)
         print("no .removed: single Remove leaves it too:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
-              and "files/sub/left.pdf" in await page.inner_text('#unref-result'))
+              and "files/sub/left.pdf" in await result_text(page))
         print("no .removed: no page errors:", errors == [])
         await browser.close()
 
@@ -172,7 +176,7 @@ async def main():
             sub.removeEntry = async () => { throw new Error('locked'); }; }""")
         await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(800)
         titles = await page.evaluate("() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.map(d => d.title)")
-        msg = await page.inner_text('#unref-result')
+        msg = await result_text(page)
         print("add + stuck leftover: document saved:", "left" in titles)
         print("add + stuck leftover: names the file:", msg == "Left in place: files/sub/left.pdf", msg)
         print("add + stuck leftover: file still there, copy in .removed:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
@@ -187,7 +191,7 @@ async def main():
             const f = (await window.__DEBUG_unreferenced.scan()).files.find(x => x.path === 'files/copy.pdf');
             const before = window.__DEBUG_unreferenced.docs().length;
             return { outcome: await window.__DEBUG_unreferenced.add(f), before, after: window.__DEBUG_unreferenced.docs().length }; }""")
-        print("duplicate add: outcome and no new document:", out["outcome"] == "duplicate" and out["before"] == out["after"], out)
+        print("duplicate add: outcome and no new document:", out["outcome"]["outcome"] == "duplicate" and out["before"] == out["after"], out)
         print("duplicate add: file stays:", await page.evaluate(text, "files/copy.pdf") == "alpha"
               and await page.evaluate("!window.__TEST_ROOT._children.has('.removed')"))
         print("duplicate add: no page errors:", errors == [])
@@ -200,8 +204,108 @@ async def main():
         await page.click('.unref-row[data-path="files/copy.pdf"] .unref-remove'); await page.wait_for_timeout(500)
         print("named by removal time: file stays:", await page.evaluate(text, "files/copy.pdf") == "alpha"
               and await page.evaluate("(window.__TEST_ROOT._children.get('.removed')?._children.size || 0) === 0"))
-        print("named by removal time: said so and no longer listed:", "files/copy.pdf" in await page.inner_text('#unref-result')
+        print("named by removal time: said so and no longer listed:", "files/copy.pdf" in await result_text(page)
               and "files/copy.pdf" not in await paths(page))
+        await browser.close()
+
+        # Add never writes over a file: ids already used by files on disk are skipped (unsynced library)
+        import hashlib
+        files3 = dict(FILES); files3["files/3_left.pdf"] = "OTHER CONTENT"; files3["files/3_left.txt"] = "SEARCH TEXT"
+        browser, page, errors = await open_library(p, files=files3)
+        await run_check(page)
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(900)
+        ids = await page.evaluate("window.__DEBUG_unreferenced.docs().map(d => d.id)")
+        print("add skips ids taken by files on disk:", 3 not in ids and len(ids) == 3, ids)
+        print("add leaves the other files alone:", await page.evaluate(text, "files/3_left.pdf") == "OTHER CONTENT"
+              and await page.evaluate(text, "files/3_left.txt") == "SEARCH TEXT")
+        print("add wrote its own file:", await page.evaluate(text, f"files/{max(ids)}_left.pdf") == "left over")
+        print("add collision: no page errors:", errors == [])
+        await browser.close()
+
+        # A document that names the leftover on disk, saved after the page loaded: Remove keeps it
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate("""() => { const h = window.__TEST_ROOT._children.get('library.sqlite');
+            const t = JSON.parse(new TextDecoder().decode(h._bytes));
+            t.documents.push({ id: 9, title: 'Elsewhere', file_path: 'files/sub/left.pdf', original_file_path: null, deleted: 0 });
+            h._bytes = new TextEncoder().encode(JSON.stringify(t)); h.lastModified = Date.now(); }""")
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-remove'); await page.wait_for_timeout(600)
+        print("named on disk since loading: file stays:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
+              and "files/sub/left.pdf" in await result_text(page))
+        await browser.close()
+
+        # library.sqlite unreadable: nothing moves
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate("() => { window.__TEST_ROOT._children.get('library.sqlite').getFile = async () => { throw new Error('gone'); }; }")
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-remove'); await page.wait_for_timeout(600)
+        print("database unreadable: file stays:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
+              and "files/sub/left.pdf" in await result_text(page))
+        await browser.close()
+
+        # The library is switched while Remove all runs: nothing is moved into or out of the wrong library
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        await page.evaluate("""async () => {
+            window.__ROOT_A = window.__TEST_ROOT;
+            const r = await window.__DEBUG_unreferenced.scan();
+            let release; const gate = new Promise(res => { release = res; });
+            window.__release = release;
+            for(const f of r.files){ const real = f.handle.getFile.bind(f.handle); f.handle.getFile = async () => { await gate; return real(); }; }
+            window.__run = window.__DEBUG_unreferenced.setAside(r.files);
+        }""")
+        await page.wait_for_timeout(200)
+        await page.evaluate("() => { window.__TEST_ROOT = window.__makeSeededRoot({ documents: [], tags: [], document_tags: [] }); }")
+        await page.evaluate("document.getElementById('modal-root')?.replaceChildren?.()")
+        await page.evaluate("document.getElementById('reload-btn').click()"); await page.wait_for_timeout(500)
+        await page.evaluate("document.getElementById('open-btn').click()"); await page.wait_for_timeout(600)
+        await page.evaluate("window.__release()")
+        res = await page.evaluate("window.__run")
+        print("switched library: nothing removed, all left:", res["removed"] == 0 and sorted(res["left"]) == ["files/copy.pdf", "files/sub/left.pdf"], res)
+        print("switched library: library A untouched:", await page.evaluate("""async () => { const a = window.__ROOT_A._children.get('files');
+            const rm = window.__ROOT_A._children.get('.removed');
+            return a._children.has('copy.pdf') && a._children.get('sub')._children.has('left.pdf') && (!rm || [...rm._children.values()].every(d => d._children.size === 0)); }"""))
+        print("switched library: library B untouched:", await page.evaluate("!window.__TEST_ROOT._children.has('.removed') && !window.__TEST_ROOT._children.has('files') || window.__TEST_ROOT._children.get('files')._children.size === 0"))
+        print("switched library: no page errors:", errors == [], errors)
+        await browser.close()
+
+        # A leftover original: Add reuses the file as the document's original, nothing to move, no error
+        sha = hashlib.sha256(b"original bytes").hexdigest()
+        files4 = dict(FILES); files4[f"files/{sha}/scan.pdf"] = "original bytes"
+        browser, page, errors = await open_library(p, files=files4)
+        await run_check(page)
+        await page.click(f'.unref-row[data-path="files/{sha}/scan.pdf"] .unref-add'); await page.wait_for_timeout(900)
+        orig = await page.evaluate("window.__DEBUG_unreferenced.docs().map(d => d.original_file_path)")
+        print("leftover original: becomes the new document's original:", f"files/{sha}/scan.pdf" in orig, orig)
+        print("leftover original: file stays:", await page.evaluate(text, f"files/{sha}/scan.pdf") == "original bytes")
+        print("leftover original: no message at all:", await result_text(page) == "", await result_text(page))
+        print("leftover original: no longer listed:", f"files/{sha}/scan.pdf" not in await paths(page))
+        await browser.close()
+
+        # The save throws during Add: the document is in memory, the leftover stays, the message says what is true
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        rows_before = int(await page.inner_text('#stats .stat b >> nth=0'))
+        await page.evaluate("() => { window.__TEST_ROOT._children.get('library.sqlite').createWritable = async () => { throw new Error('disk full'); }; }")
+        await page.click('.unref-row[data-path="files/sub/left.pdf"] .unref-add'); await page.wait_for_timeout(900)
+        msg = await result_text(page)
+        print("save fails: leftover stays:", await page.evaluate(text, "files/sub/left.pdf") == "left over")
+        print("save fails: message says it was not saved:", msg == "Could not save “library.sqlite”: disk full", msg)
+        rows_after = int(await page.inner_text('#stats .stat b >> nth=0'))
+        print("save fails: list redrawn with the new document:", rows_after == rows_before + 1
+              and await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 3, rows_before, rows_after)
+        print("save fails: no page errors:", errors == [], errors)
+        await browser.close()
+
+        # Add with the document not written to disk (kept aside): the leftover stays
+        browser, page, errors = await open_library(p)
+        await run_check(page)
+        out = await page.evaluate("""async () => {
+            const f = (await window.__DEBUG_unreferenced.scan()).files.find(x => x.path === 'files/sub/left.pdf');
+            return await window.__DEBUG_unreferenced.add(f, async () => ({ id: 99, title: 'x', skippedDuplicate: false, saved: false })); }""")
+        print("not saved: add fails:", out["outcome"] == "failed", out)
+        print("not saved: leftover stays:", await page.evaluate(text, "files/sub/left.pdf") == "left over"
+              and await page.evaluate("!window.__TEST_ROOT._children.has('.removed')"))
         await browser.close()
 
 asyncio.run(main())

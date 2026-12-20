@@ -205,6 +205,23 @@ async def main():
         print("9b JS errors:", errors == [], errors)
         await browser.close()
 
+        # === 9c. Synced library: Remove all asks with the synced sentence ===
+        browser, page, errors = await open_app(p, {"token": "admin-tok", "state": {"version": 3, "lease": None}})
+        await page.evaluate("""async () => {
+            const dir = await window.__TEST_ROOT.getDirectoryHandle('files', { create: true });
+            const h = await dir.getFileHandle('left.pdf', { create: true });
+            const w = await h.createWritable(); await w.write(new TextEncoder().encode('left')); await w.close();
+            h.lastModified = Date.now() - 7200000;
+        }""")
+        asked = []
+        page.on("dialog", lambda d: (asked.append(d.message), asyncio.ensure_future(d.dismiss())))
+        await page.evaluate("document.getElementById('library-check-btn').click()")
+        await page.wait_for_selector('#unref-remove-all-btn')
+        await page.click('#unref-remove-all-btn'); await page.wait_for_timeout(300)
+        print("9c synced Remove all names the hub and devices:", len(asked) == 1 and "also removed on the hub and your other devices" in asked[0], asked)
+        print("9c declined: file stays:", await page.evaluate("window.__TEST_ROOT._children.get('files')._children.has('left.pdf')"))
+        await browser.close()
+
         # === 14. A state answer without `deleted` (or a 404) never closes the library ===
         browser, page, errors = await open_app(p, {"token": "admin-tok", "state": {"version": 3, "lease": None}})
         for _ in range(3):

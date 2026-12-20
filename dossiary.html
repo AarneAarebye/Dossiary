@@ -11270,7 +11270,7 @@
     return { listed, tooRecent };
   }
   window.DossiaryUnreferenced = { unreferencedPaths }; // for tests/export_unreferenced_cases.py
-  window.__DEBUG_unreferenced = { scan: scanUnreferencedFiles, add: addUnreferenced, setAside: setAsideUnreferenced, docs: () => allDocs }; // test-only hook (tests/test_unreferenced_files.py)
+  window.__DEBUG_unreferenced = { scan: scanUnreferencedFiles, add: (f, intake) => addUnreferenced(f, intake), setAside: setAsideUnreferenced, docs: () => allDocs }; // test-only hook (tests/test_unreferenced_files.py)
 
   async function scanUnreferencedFiles(){
     const disk = [];
@@ -11351,48 +11351,78 @@
   }
 
   // Moves files out of files/ into .removed/<stamp>-unreferenced/ (a browser can't use the Trash). Each one is
-  // checked again first against the document list as it is now: still named by no document, same size and date.
-  // A file leaves files/ only once its copy in .removed/ is whole. Never throws: whatever can't be moved is in `left`.
+  // checked again first: still named by no document, in memory or in library.sqlite as it is on disk now, and the
+  // same size and date. A file leaves files/ only once its copy in .removed/ is whole. Works on the library that
+  // was open when it started and stops at once if another is opened. Never throws: whatever can't be moved is in `left`.
   async function setAsideUnreferenced(files){
+    const root = rootDirHandle;
     if(!await ensureCurrentVersion()) return { removed: 0, left: files.map(f => f.path), folder: '' };
-    return moveUnreferencedAside(files);
+    return moveUnreferencedAside(files, root);
   }
 
-  // The move itself, on the document list in memory (callers have made it current).
-  async function moveUnreferencedAside(files){
-    const left = [];
-    let removed = 0;
+  // The documents' file names as library.sqlite holds them on disk now (a temporary database, closed again).
+  async function readDiskDocumentNames(dbHandle){
+    await ensureSqlJs();
+    const file = await dbHandle.getFile();
+    const tmp = new SQL.Database(new Uint8Array(await file.arrayBuffer()));
+    try{
+      const res = tmp.exec('SELECT file_path, original_file_path FROM documents');
+      const docs = res && res.length ? res[0].values.map(r => ({ file_path: r[0], original_file_path: r[1] })) : [];
+      return { docs, stamp: `${file.size}:${file.lastModified}` };
+    }finally{ try{ tmp.close(); }catch(e){} }
+  }
+
+  async function fileHandleIn(root, path){
+    const parts = path.split('/');
+    let dir = root;
+    for(const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+    return dir.getFileHandle(parts[parts.length - 1]);
+  }
+
+  // The move itself (callers have made the document list current). `root` is the library the files belong to.
+  async function moveUnreferencedAside(files, root){
+    const allLeft = () => ({ removed: 0, left: files.map(f => f.path), folder: '' });
+    const same = () => rootDirHandle === root;
+    const dbHandle = dbFileHandle;
+    let disk;
+    try{ disk = await readDiskDocumentNames(dbHandle); }catch(e){ return allLeft(); }
+    if(!same()) return allLeft();
     let folder = '';
     try{
       const d = new Date(), p = n => String(n).padStart(2, '0');
       const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-      const removedRoot = await rootDirHandle.getDirectoryHandle('.removed', { create: true });
+      const removedRoot = await root.getDirectoryHandle('.removed', { create: true });
       let name = `${stamp}-unreferenced`;
       for(let n = 2; await removedRoot.getDirectoryHandle(name).then(() => true, () => false); n++) name = `${stamp}-${n}-unreferenced`;
       folder = `.removed/${name}`;
-    }catch(e){
-      return { removed: 0, left: files.map(f => f.path), folder: '' };
-    }
+    }catch(e){ return allLeft(); }
+    const left = [];
+    let removed = 0;
     for(const f of files){
       try{
+        if(!same()){ left.push(f.path); continue; }
         const now = await f.handle.getFile();
-        const stillUnnamed = unreferencedPaths([{ path: f.path, modified: 0 }], allDocs, Date.now()).listed.length === 1;
+        // library.sqlite changed on disk since the last read (a sync, another tab): read it again
+        const stat = await dbHandle.getFile();
+        if(`${stat.size}:${stat.lastModified}` !== disk.stamp) disk = await readDiskDocumentNames(dbHandle);
+        if(!same()){ left.push(f.path); continue; }
+        const stillUnnamed = unreferencedPaths([{ path: f.path, modified: 0 }], [...allDocs, ...disk.docs], Date.now()).listed.length === 1;
         if(!stillUnnamed || now.size !== f.size || now.lastModified !== f.modified){ left.push(f.path); continue; }
-        await writeFileAt(rootDirHandle, `${folder}/${f.path}`, await now.arrayBuffer());
-        const copy = await (await resolveFileHandle(`${folder}/${f.path}`, false)).getFile();
-        if(copy.size !== f.size){ left.push(f.path); continue; } // never remove without a whole copy
+        await writeFileAt(root, `${folder}/${f.path}`, await now.arrayBuffer());
+        const copy = await (await fileHandleIn(root, `${folder}/${f.path}`)).getFile();
+        if(copy.size !== f.size || !same()){ left.push(f.path); continue; } // never remove without a whole copy
         await f.dir.removeEntry(f.name);
         removed++;
       }catch(e){ left.push(f.path); continue; }
-      try{ await removeFolderIfEmpty(f.path.split('/').slice(0, -1)); }catch(e){ /* an empty folder may stay */ }
+      try{ await removeFolderIfEmpty(root, f.path.split('/').slice(0, -1)); }catch(e){ /* an empty folder may stay */ }
     }
     return { removed, left, folder: removed ? folder : '' };
   }
 
   // parts = ['files', 'sub', …]; files/ itself stays.
-  async function removeFolderIfEmpty(parts){
+  async function removeFolderIfEmpty(root, parts){
     while(parts.length > 1){
-      let parent = rootDirHandle;
+      let parent = root;
       for(const part of parts.slice(0, -1)) parent = await parent.getDirectoryHandle(part);
       const dir = await parent.getDirectoryHandle(parts[parts.length - 1]);
       for await (const entry of dir.entries()) return; // not empty
@@ -11402,31 +11432,51 @@
   }
 
   // The new document is saved to disk first; only then does the leftover copy go.
-  // → 'added' | 'addedLeft' (saved, but the leftover could not be moved) | 'duplicate' | 'failed'
-  async function addUnreferenced(f){
-    if(!await ensureCurrentVersion()) return 'failed';
+  // → { outcome, folder, error }; outcome: 'added' (folder set when the leftover was moved; unset when the new
+  // document itself names the file) | 'addedLeft' (saved, but the leftover could not be moved) | 'unsaved' (the
+  // document is in memory, the save threw: error) | 'duplicate' | 'failed'. `intake` is replaceable for tests.
+  async function addUnreferenced(f, intake = createReviewDocumentFromFile){
+    const root = rootDirHandle;
+    if(!await ensureCurrentVersion()) return { outcome: 'failed' };
     return withPersonFlowHold(async () => {
+      const before = allDocs.length;
+      let result;
       try{
-        const result = await createReviewDocumentFromFile(await f.handle.getFile(), 'dropped');
-        if(result.skippedDuplicate) return 'duplicate';
-        // Not written (a synced library kept it aside): the leftover is the only copy there is.
-        if(!result.saved) return 'failed';
-        renderStats(); populateFilters(); populateDatalists(); render();
-        const moved = await moveUnreferencedAside([f]);
-        return moved.removed === 1 ? 'added' : 'addedLeft';
-      }catch(e){ return 'failed'; }
+        result = await intake(await f.handle.getFile(), 'dropped');
+      }catch(e){
+        if(root === rootDirHandle && allDocs.length > before){
+          // In memory and not on disk: it goes with the next save. The leftover stays.
+          renderStats(); populateFilters(); populateDatalists(); render();
+          return { outcome: 'unsaved', error: e.message };
+        }
+        return { outcome: 'failed' };
+      }
+      if(result.skippedDuplicate) return { outcome: 'duplicate' };
+      // Not written (a synced library kept it aside): the leftover is the only copy there is.
+      if(!result.saved) return { outcome: 'failed' };
+      if(root !== rootDirHandle) return { outcome: 'addedLeft' };
+      renderStats(); populateFilters(); populateDatalists(); render();
+      // The intake may have reused this very file (a leftover original becomes the new document's original).
+      const doc = allDocs.find(d => d.id === result.id);
+      if(doc && unreferencedPaths([{ path: f.path, modified: 0 }], [doc], Date.now()).listed.length === 0) return { outcome: 'added' };
+      const moved = await moveUnreferencedAside([f], root);
+      return moved.removed === 1 ? { outcome: 'added', folder: moved.folder } : { outcome: 'addedLeft' };
     });
   }
 
-  // Whatever the action does or throws, the section ends with a fresh scan and no disabled buttons.
+  // Whatever the action does or throws, the section ends with a fresh scan and no disabled buttons --
+  // unless another library was opened meanwhile: then this result belongs to nobody on screen.
   async function unreferencedAction(files, run){
+    const root = rootDirHandle;
     document.querySelectorAll('#unreferenced-section button').forEach(b => { b.disabled = true; });
     let message, kind;
     try{ [message, kind] = await run(); }
     catch(e){ [message, kind] = [t('unrefLeft', { names: files.map(f => f.path).join(', ') }), 'err']; }
+    if(root !== rootDirHandle) return;
     let result;
     try{ result = await scanUnreferencedFiles(); }
     catch(e){ result = { failed: true, files: [], tooRecent: 0 }; }
+    if(root !== rootDirHandle) return;
     renderUnreferencedSection(result, message, kind);
   }
 
@@ -11477,10 +11527,12 @@
     slot.querySelectorAll('.unref-add').forEach(btn => btn.addEventListener('click', () => {
       const f = rowFile(btn);
       unreferencedAction([f], async () => {
-        const outcome = await addUnreferenced(f);
+        const { outcome, folder, error } = await addUnreferenced(f);
         if(outcome === 'duplicate') return [t('unrefDuplicate', { name: f.name }), 'ok'];
         if(outcome === 'addedLeft') return [t('unrefLeft', { names: f.path }), 'err'];
-        return outcome === 'added' ? ['', 'ok'] : [t('unrefAddFailed', { name: f.name }), 'err'];
+        if(outcome === 'unsaved') return [t('fileErrorWrite', { path: 'library.sqlite', error }), 'err'];
+        if(outcome === 'added') return [folder ? t('unrefMoved', { count: 1, folder }) : '', 'ok'];
+        return [t('unrefAddFailed', { name: f.name }), 'err'];
       });
     }));
     el('unref-remove-all-btn')?.addEventListener('click', () => {
@@ -18362,14 +18414,14 @@
   }
   // A new document's id, for a document about to be created. Its files are
   // named by it (files/<id>_…, thumbnails/<id>.jpg) and written before its
-  // INSERT, so in a synced library an id another Mac already uses -- its
-  // files pulled onto disk while this tab's memory doesn't know the row yet
-  // -- is skipped: an id with any such file on disk is never taken, so no
-  // other document's file, original or preview is ever written over.
+  // INSERT, so in any library an id with a file on disk -- another Mac's
+  // pulled onto disk while this tab's memory doesn't know the row yet, or a
+  // leftover no row names -- is skipped: an id with any such file on disk is
+  // never taken, so no other document's file, original or preview is ever
+  // written over.
   // → {id, reloads}; pass it to checkReservedDocId() right before the
   // INSERT, and roll back only with releaseDocId().
   async function reserveDocId(){
-    if(!syncLibrary) return { id: nextDocId++, reloads: syncReloadCount };
     // One walk of files/ and thumbnails/ per reservation (on iCloud Drive each
     // walk is slow), and the rows the database already has.
     const reloads = syncReloadCount;
