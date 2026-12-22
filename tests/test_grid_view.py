@@ -101,8 +101,10 @@ async def main():
         print("The table is hidden:", not await page.locator('#doc-table').is_visible())
         print("Choice saved in the library:", settings(await state()).get('view_mode') == 'grid')
         line_h = (await page.locator('#count-line').bounding_box())['height']
-        print("The count row stays as tall as the count line alone (part of the table's height budget):",
-              (await count_row.bounding_box())['height'] == h_list == line_h, h_list, line_h)
+        # .view-controls is pinned to 13px, the count line's height in the Mac's font; a fallback font's line can be lower (12px on Linux).
+        row_h = (await count_row.bounding_box())['height']
+        print("The view controls don't make the count row taller (part of the table's height budget):",
+              row_h == h_list == max(line_h, 13), row_h, h_list, line_h)
         imgs = await page.locator('#doc-grid .doc-tile[data-id="1"] .tile-thumb img').count()
         print("A tile with a preview shows the image:", imgs == 1)
         print("A tile without one shows a placeholder with the file kind:",

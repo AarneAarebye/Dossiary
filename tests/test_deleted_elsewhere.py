@@ -218,7 +218,7 @@ async def main():
         await page.evaluate("document.getElementById('library-check-btn').click()")
         await page.wait_for_selector('#unref-remove-all-btn')
         await page.click('#unref-remove-all-btn'); await page.wait_for_timeout(300)
-        print("9c synced Remove all names the hub and devices:", len(asked) == 1 and "also removed on the hub and your other devices" in asked[0], asked)
+        print("9c synced Remove all names the hub and devices:", len(asked) == 1 and "also removes them from the hub and your other devices" in asked[0], asked)
         print("9c declined: file stays:", await page.evaluate("window.__TEST_ROOT._children.get('files')._children.has('left.pdf')"))
         await browser.close()
 
