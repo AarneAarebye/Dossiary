@@ -19,10 +19,12 @@ Ein paar Dinge unterscheiden Dossiary von einer typischen
 
 - **Es ist einfach nur eine Datei.** Eine einzige `dossiary.html`-Datei,
   einmal heruntergeladen. Keine Installation, kein Konto, kein Abo.
-- **Nichts verlässt deinen Computer.** Es gibt keinen Server, keine
-  Cloud, keinen Upload. Alles läuft in deinem Browser und liest/schreibt
-  direkt in einen Ordner, den du selbst auf deiner eigenen Festplatte
-  auswählst.
+- **Wenn du eine lokale Bibliothek nutzt, bleiben deine Dokumente auf
+  deinem Computer.** Dossiary läuft in deinem Browser, liest die Daten
+  direkt aus einem Ordner deiner Wahl auf deinem Laufwerk und schreibt
+  sie auch dorthin. Es wird nichts hochgeladen. Wenn du eine Bibliothek
+  auch auf anderen Geräten nutzen möchtest, kannst du Dossiary Sync
+  separat einrichten.
 - **Du behältst deine Daten, auch wenn du die App nicht mehr benutzt.**
   Deine Bibliothek ist ein ganz normaler Ordner mit Dateien (eine kleine
   Datenbankdatei plus deine Originaldokumente), den du wie jeden anderen

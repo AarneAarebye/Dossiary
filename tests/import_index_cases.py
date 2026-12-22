@@ -126,6 +126,9 @@ for lang, word in [('en', 'Imported'), ('es', 'Importado'), ('fr', 'Importé'), 
                    ('zh-Hant', '導入日期'), ('hy', 'Ներմուծված')]:
     add('old-imported-header-' + lang, 'File,%s\nA.pdf,2024-05-06\n' % word)
 
+# Exports before the Traditional Chinese terminology pass (2026-12) headed the file column 文件 (now 檔案): still read.
+add('old-file-header-zh-Hant', '文件,標題\nA.pdf,T\n')
+
 # --- other inputs ----------------------------------------------------------------------------------------------------
 
 # [title, folder name, [y, m, d, h, mi], existing collection names]

@@ -20,9 +20,12 @@ classique :
 
 - **C'est juste un fichier.** Un seul fichier `dossiary.html`, téléchargé
   une fois. Pas d'installation, pas de compte, pas d'abonnement.
-- **Rien ne quitte votre ordinateur.** Il n'y a ni serveur, ni cloud, ni
-  envoi de données. Tout se passe dans votre navigateur, qui lit et écrit
-  directement dans un dossier que vous choisissez sur votre propre disque.
+- **Lorsque vous utilisez une bibliothèque locale, vos documents restent
+  sur votre ordinateur.** Dossiary fonctionne dans votre navigateur et
+  lit et écrit les données directement dans un dossier de votre choix
+  sur votre disque. Aucune donnée n'est envoyée en ligne. Si vous
+  souhaitez aussi utiliser une bibliothèque sur d'autres appareils, vous
+  pouvez configurer Dossiary Sync séparément.
 - **Vous gardez vos données même si vous arrêtez d'utiliser l'app.**
   Votre bibliothèque est un dossier ordinaire contenant des fichiers (une
   petite base de données plus vos documents originaux) que vous pouvez

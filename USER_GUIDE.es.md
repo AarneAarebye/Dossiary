@@ -20,9 +20,11 @@ documental" típica:
 
 - **Es solo un archivo.** Un único archivo `dossiary.html`, descargado
   una vez. Sin instalación, sin cuenta, sin suscripción.
-- **Nada sale de tu ordenador.** No hay servidor, ni nube, ni subida de
-  datos. Todo ocurre en tu navegador, leyendo y escribiendo directamente
-  en una carpeta que tú eliges en tu propio disco.
+- **Si usas una biblioteca local, tus documentos se quedan en tu
+  ordenador.** Dossiary funciona en tu navegador y lee y escribe datos
+  directamente en una carpeta que eliges en tu propio disco. No se sube
+  nada. Si también quieres usar una biblioteca en otros dispositivos,
+  puedes configurar Dossiary Sync por separado.
 - **Conservas tus datos aunque dejes de usar la app.** Tu biblioteca es
   una carpeta normal con archivos (una pequeña base de datos más tus
   documentos originales) que puedes abrir, copiar o respaldar como

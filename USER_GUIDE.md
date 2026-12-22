@@ -17,9 +17,11 @@ A few things make it different from a typical "document management app":
 
 - **It's just a file.** One `dossiary.html` file, downloaded once. No
   installation, no account, no subscription.
-- **Nothing leaves your computer.** There's no server, no cloud, no
-  upload. Everything happens in your browser, reading and writing
-  directly to a folder you choose on your own disk.
+- **When you use a local library, your documents stay on your
+  computer.** Dossiary runs in your browser and reads and writes data
+  directly in a folder you choose on your own disk. Nothing is uploaded.
+  To use a library on other devices too, you can set up Dossiary Sync
+  separately.
 - **You keep the data even if you stop using the app.** Your library is
   a plain folder of files (a small database file plus your original
   documents) that you can open, copy, or back up like any other folder.
