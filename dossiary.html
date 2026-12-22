@@ -200,6 +200,9 @@
   }
   .nav-save-smart-btn:hover{ color:var(--phosphor); border-color:var(--phosphor-dim); }
   #main-layout.nav-style-sidebar .nav-collections-header-row{ flex-wrap:wrap; row-gap:6px; }
+  /* The full-width basis forces the wrap: short (Chinese) button text fitted beside
+     the label and squeezed it to one character per line. */
+  #main-layout.nav-style-sidebar .nav-collections-header{ flex:1 0 100%; }
   #main-layout.nav-style-sidebar .nav-save-smart-btn{ margin:0 20px; white-space:normal; text-align:left; max-width:calc(100% - 40px); }
   /* Tabs mode: the inline name-entry form floats like the collections list itself
      (same anchor -- .nav-collections-section is position:relative). Sidebar mode:
@@ -811,6 +814,7 @@
        wrapping only makes the row taller (and eats into .table-wrap's
        max-height budget), so keep it on one line. */
     #main-layout.nav-style-sidebar .nav-save-smart-btn{ white-space:nowrap; max-width:none; }
+    #main-layout.nav-style-sidebar .nav-collections-header{ flex:1; }
     /* #reports-view is page-flow-scrolled, not a bounded .table-wrap-style
        container, so it needs its own footer allowance -- the fixed footer's
        mobile height (plus its own padding/border) clips the Grand total row
@@ -1124,7 +1128,7 @@
 
 <script>
 (function(){
-  const APP_VERSION = '1.78.1'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.78.2'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on

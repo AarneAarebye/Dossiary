@@ -122,6 +122,24 @@ async def main():
         await page.click('#nav-item-all')
         await page.wait_for_timeout(200)
 
+        # === The sidebar's "Save as Smart Collection" sits on its own line below "Collections" in every language ===
+        # Chinese was short enough to fit beside the label, which then broke into one character per line.
+        nav_rows = """() => {
+            const label = document.querySelector('#nav-collections-toggle .nav-item-label'), range = document.createRange();
+            range.selectNodeContents(label);
+            const toggle = document.getElementById('nav-collections-toggle').getBoundingClientRect();
+            const btn = document.getElementById('save-smart-collection-btn').getBoundingClientRect();
+            return { lines: new Set([...range.getClientRects()].map(r => Math.round(r.top))).size, below: btn.height > 0 && btn.top >= toggle.bottom };
+        }"""
+        langs = await page.locator('#lang-select option').evaluate_all("os => os.map(o => o.value)")
+        rows = {}
+        for lang in langs:
+            await page.select_option('#lang-select', lang)
+            await page.wait_for_timeout(150)
+            rows[lang] = await page.evaluate(nav_rows)
+        print("Sidebar: Collections stays on one line with the save button below it, in all 7 languages:",
+              len(rows) == 7 and all(r['lines'] == 1 and r['below'] for r in rows.values()), rows)
+
         # === Scenario 5: sidebar layout holds up with longer translations ===
         await page.select_option('#lang-select', 'es')
         await page.wait_for_timeout(300)
