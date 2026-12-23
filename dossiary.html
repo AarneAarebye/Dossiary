@@ -1128,7 +1128,7 @@
 
 <script>
 (function(){
-  const APP_VERSION = '1.78.2'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.78.3'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on
@@ -1191,8 +1191,11 @@
       syncUploadingLine: "Uploading to the Pi… {elapsed}", syncUploadDone: "Uploaded “{name}” to the Pi (version {version}). Other devices can get it now.", syncUploadWaitingHub: "Waiting for the Pi… it is not reachable. The upload continues when it is back.", syncUploadProblem: "The upload has a problem: {error}", 
       syncAnotherMac: "another Mac",
       syncAnotherDevice: "another device",
+      syncAnotherWindow: "another window or app",
+      syncCloseDialogFirstWindow: "Another window or app changed this library. Close this dialog and start again.", syncKeptAsideQuietWindow: "Loading the newer version of this library saved by another window or app. This window's unsaved changes were saved separately in {folder}.",
+      syncDocIdTakenErrorWindow: "Another window or app changed this library while the file was being added. Please add the file again.",
       syncKeptAside: "Changes made on this Mac on {date} couldn't be combined with {device}'s. They're kept safe and were not applied.", syncDiscardTitle: "Discard the unsaved change?", syncDiscardBtn: "Switch anyway",
-      syncKeptAsideHereTitle: "Change not saved", syncKeptAsideHere: "Your change couldn't be saved: {device} changed this library meanwhile. It's kept safe in {folder} — please make it again.", syncKeptAsideFailed: "Your change couldn't be saved: {device} changed this library meanwhile, and keeping it aside failed ({error}). It stays in this window, unsaved.", syncNoticeOk: "OK", syncKeptAsideQuiet: "Loading {device}'s newer version of this library. What this window hadn't saved yet is kept in {folder}, just in case.", syncFlowKeptAside: "Part of this couldn't be saved: {device} changed this library meanwhile. It's kept safe in {folder} — please check and redo what's missing.", syncDocIdTakenError: "This library changed on another device while the file was being added. Please add it again.",
+      syncKeptAsideHereTitle: "Change not saved", syncKeptAsideHere: "Your change couldn't be saved because {device} changed this library. It's kept safe in {folder} — please make it again.", syncKeptAsideFailed: "Your change couldn't be saved because {device} changed this library, and keeping it aside failed ({error}). It stays in this window, unsaved.", syncNoticeOk: "OK", syncKeptAsideQuiet: "Loading {device}'s newer version of this library. What this window hadn't saved yet is kept in {folder}, just in case.", syncFlowKeptAside: "Part of this couldn't be saved because {device} changed this library. It's kept safe in {folder} — please check and redo what's missing.", syncDocIdTakenError: "This library changed on another device while the file was being added. Please add it again.",
       syncCloseDialogFirst: "{device} changed this library — close this dialog and start again.", syncLibraryUpdating: "The library is updating — try again in a moment.",
       syncCloseDialogFirstUnknown: "This library was changed on another device — close this dialog and start again.",
       splitsLabel: 'Split by category', splitsStart: '+ Split across categories', splitsAddLine: '+ Add a line', splitsCategoryPlaceholder: 'Category', splitsAmountPlaceholder: 'Amount', splitsNotePlaceholder: 'Note (optional)', splitsRemoveLine: 'Remove this line', splitsSummary: 'Split {split} of {amount}; {rest} stays with “{category}”.', splitsSummaryNoAmount: 'Enter the Amount above to split it.', splitsErrorTooMuch: 'The lines add up to more than the Amount.', splitsErrorLine: 'Every line needs a category and an amount.', splitsErrorNoAmount: 'Enter the Amount before splitting it.', detailSplits: 'Split',
@@ -1428,6 +1431,9 @@
       syncUploadingLine: "Subiendo a la Pi… {elapsed}", syncUploadDone: "«{name}» se subió a la Pi (versión {version}). Los demás dispositivos ya pueden obtenerla.", syncUploadWaitingHub: "Esperando a la Pi… no está accesible. La subida continuará cuando vuelva a estarlo.", syncUploadProblem: "La subida tiene un problema: {error}", 
       syncAnotherMac: "otro Mac",
       syncAnotherDevice: "otro dispositivo",
+      syncAnotherWindow: "otra ventana u otra aplicación",
+      syncCloseDialogFirstWindow: "Otra ventana u otra aplicación ha modificado esta biblioteca: cierre este diálogo y vuelva a empezar.", syncKeptAsideQuietWindow: "Cargando la versión más reciente de esta biblioteca, guardada por otra ventana u otra aplicación. Lo que esta ventana aún no había guardado se conserva en {folder}, por si acaso.",
+      syncDocIdTakenErrorWindow: "Otra ventana u otra aplicación modificó esta biblioteca mientras se añadía el archivo. Vuelva a añadirlo, por favor.",
       syncKeptAside: "Los cambios hechos en este Mac el {date} no se pudieron combinar con los de {device}. Están guardados a salvo y no se aplicaron.", syncDiscardTitle: "¿Descartar el cambio sin guardar?", syncDiscardBtn: "Cambiar de todos modos",
       syncKeptAsideHereTitle: "Cambio no guardado", syncKeptAsideHere: "Su cambio no se pudo guardar: {device} modificó esta biblioteca mientras tanto. Se conserva a salvo en {folder}; vuelva a hacerlo, por favor.", syncKeptAsideFailed: "Su cambio no se pudo guardar: {device} modificó esta biblioteca mientras tanto, y no se pudo apartar ({error}). Se conserva en esta ventana, sin guardar.", syncNoticeOk: "Aceptar", syncKeptAsideQuiet: "Cargando la versión más reciente de esta biblioteca de {device}. Lo que esta ventana aún no había guardado se conserva en {folder}, por si acaso.", syncFlowKeptAside: "Una parte no se pudo guardar: {device} modificó esta biblioteca mientras tanto. Se conserva a salvo en {folder}; compruebe y vuelva a hacer lo que falte, por favor.", syncDocIdTakenError: "Esta biblioteca cambió en otro dispositivo mientras se añadía el archivo. Vuelva a añadirlo, por favor.",
       syncCloseDialogFirst: "{device} ha modificado esta biblioteca: cierre este diálogo y vuelva a empezar.", syncLibraryUpdating: "La biblioteca se está actualizando; inténtelo de nuevo en un momento.",
@@ -1665,6 +1671,9 @@
       syncUploadingLine: "Envoi vers le Pi… {elapsed}", syncUploadDone: "« {name} » a été envoyée vers le Pi (version {version}). Les autres appareils peuvent maintenant la récupérer.", syncUploadWaitingHub: "En attente du Pi… il est injoignable. L'envoi reprendra dès qu'il sera de nouveau accessible.", syncUploadProblem: "L'envoi rencontre un problème : {error}", 
       syncAnotherMac: "un autre Mac",
       syncAnotherDevice: "un autre appareil",
+      syncAnotherWindow: "une autre fenêtre ou application",
+      syncCloseDialogFirstWindow: "Une autre fenêtre ou application a modifié cette bibliothèque — fermez cette fenêtre et recommencez.", syncKeptAsideQuietWindow: "Chargement de la version plus récente de cette bibliothèque, enregistrée par une autre fenêtre ou application. Ce que cette fenêtre n’avait pas encore enregistré est conservé dans {folder}, par précaution.",
+      syncDocIdTakenErrorWindow: "Une autre fenêtre ou application a modifié cette bibliothèque pendant l’ajout du fichier. Veuillez l’ajouter de nouveau.",
       syncKeptAside: "Les modifications faites sur ce Mac le {date} n’ont pas pu être combinées avec celles de {device}. Elles sont conservées en lieu sûr et n’ont pas été appliquées.", syncDiscardTitle: "Abandonner la modification non enregistrée ?", syncDiscardBtn: "Changer quand même",
       syncKeptAsideHereTitle: "Modification non enregistrée", syncKeptAsideHere: "Votre modification n’a pas pu être enregistrée : {device} a modifié cette bibliothèque entre-temps. Elle est conservée en lieu sûr dans {folder} — veuillez la refaire.", syncKeptAsideFailed: "Votre modification n’a pas pu être enregistrée : {device} a modifié cette bibliothèque entre-temps, et la mettre de côté a échoué ({error}). Elle reste dans cette fenêtre, non enregistrée.", syncNoticeOk: "OK", syncKeptAsideQuiet: "Chargement de la version plus récente de cette bibliothèque venant de {device}. Ce que cette fenêtre n’avait pas encore enregistré est conservé dans {folder}, par précaution.", syncFlowKeptAside: "Une partie n’a pas pu être enregistrée : {device} a modifié cette bibliothèque entre-temps. Elle est conservée en lieu sûr dans {folder} — veuillez vérifier et refaire ce qui manque.", syncDocIdTakenError: "Cette bibliothèque a été modifiée sur un autre appareil pendant l’ajout du fichier. Veuillez l’ajouter de nouveau.",
       syncCloseDialogFirst: "{device} a modifié cette bibliothèque — fermez cette fenêtre et recommencez.", syncLibraryUpdating: "La bibliothèque est en cours de mise à jour — réessayez dans un instant.",
@@ -1902,6 +1911,9 @@
       syncUploadingLine: "Wird auf den Pi hochgeladen… {elapsed}", syncUploadDone: "„{name}“ wurde auf den Pi hochgeladen (Version {version}). Andere Geräte können sie jetzt holen.", syncUploadWaitingHub: "Warte auf den Pi… er ist nicht erreichbar. Das Hochladen geht weiter, sobald er wieder da ist.", syncUploadProblem: "Beim Hochladen gibt es ein Problem: {error}", 
       syncAnotherMac: "ein anderer Mac",
       syncAnotherDevice: "ein anderes Gerät",
+      syncAnotherWindow: "ein anderes Fenster oder Programm",
+      syncCloseDialogFirstWindow: "Ein anderes Fenster oder Programm hat diese Bibliothek geändert – schließe diesen Dialog und fang noch einmal an.", syncKeptAsideQuietWindow: "Die neuere Fassung dieser Bibliothek, die ein anderes Fenster oder Programm gespeichert hat, wird geladen. Was dieses Fenster noch nicht gespeichert hatte, ist vorsichtshalber in {folder} aufbewahrt.",
+      syncDocIdTakenErrorWindow: "Ein anderes Fenster oder Programm hat diese Bibliothek geändert, während die Datei hinzugefügt wurde. Bitte füge sie noch einmal hinzu.",
       syncKeptAside: "Änderungen, die am {date} auf diesem Mac gemacht wurden, ließen sich nicht mit denen von {device} zusammenführen. Sie sind sicher aufbewahrt und wurden nicht übernommen.", syncDiscardTitle: "Ungespeicherte Änderung verwerfen?", syncDiscardBtn: "Trotzdem wechseln",
       syncKeptAsideHereTitle: "Änderung nicht gespeichert", syncKeptAsideHere: "Deine Änderung konnte nicht gespeichert werden: {device} hat diese Bibliothek inzwischen geändert. Sie ist sicher aufbewahrt in {folder} – bitte nimm sie noch einmal vor.", syncKeptAsideFailed: "Deine Änderung konnte nicht gespeichert werden: {device} hat diese Bibliothek inzwischen geändert, und das Beiseitelegen ist fehlgeschlagen ({error}). Sie bleibt ungespeichert in diesem Fenster.", syncNoticeOk: "OK", syncKeptAsideQuiet: "Die neuere Fassung dieser Bibliothek von {device} wird geladen. Was dieses Fenster noch nicht gespeichert hatte, ist vorsichtshalber in {folder} aufbewahrt.", syncFlowKeptAside: "Ein Teil davon konnte nicht gespeichert werden: {device} hat diese Bibliothek inzwischen geändert. Er ist sicher aufbewahrt in {folder} – bitte prüfe und wiederhole, was fehlt.", syncDocIdTakenError: "Diese Bibliothek wurde auf einem anderen Gerät geändert, während die Datei hinzugefügt wurde. Bitte füge sie noch einmal hinzu.",
       syncCloseDialogFirst: "{device} hat diese Bibliothek geändert – schließe diesen Dialog und fang noch einmal an.", syncLibraryUpdating: "Die Bibliothek wird gerade aktualisiert – versuch es gleich noch einmal.",
@@ -2139,6 +2151,9 @@
       syncUploadingLine: "正在上传到 Pi… {elapsed}", syncUploadDone: "已将“{name}”上传到 Pi（版本 {version}）。其他设备现在可以获取它了。", syncUploadWaitingHub: "正在等待 Pi… 目前无法连接到它。恢复连接后会继续上传。", syncUploadProblem: "上传出现问题：{error}", 
       syncAnotherMac: "另一台 Mac",
       syncAnotherDevice: "另一台设备",
+      syncAnotherWindow: "另一个窗口或应用",
+      syncCloseDialogFirstWindow: "另一个窗口或应用更改了此资料库——请关闭此对话框后重新开始。", syncKeptAsideQuietWindow: "正在载入另一个窗口或应用保存的此资料库的较新版本。此窗口尚未保存的内容已保留在 {folder} 中，以防万一。",
+      syncDocIdTakenErrorWindow: "在添加文件期间，另一个窗口或应用更改了此资料库。请重新添加。",
       syncKeptAside: "这台 Mac 在 {date} 所做的更改无法与 {device} 的更改合并。它们已被妥善保存，但未被应用。", syncDiscardTitle: "放弃未保存的更改？", syncDiscardBtn: "仍然切换",
       syncKeptAsideHereTitle: "更改未保存", syncKeptAsideHere: "你的更改无法保存：{device} 在此期间更改了此资料库。它已妥善保存在 {folder} 中——请重新进行此更改。", syncKeptAsideFailed: "你的更改无法保存：{device} 在此期间更改了此资料库，且另行保存失败（{error}）。它未保存地保留在此窗口中。", syncNoticeOk: "好", syncKeptAsideQuiet: "正在载入 {device} 上此资料库的较新版本。此窗口尚未保存的内容已保留在 {folder} 中，以防万一。", syncFlowKeptAside: "部分内容无法保存：{device} 在此期间更改了此资料库。它已妥善保存在 {folder} 中——请检查并重新进行缺少的部分。", syncDocIdTakenError: "在添加文件期间，此资料库已在另一台设备上更改。请重新添加。",
       syncCloseDialogFirst: "{device} 更改了此资料库——请关闭此对话框后重新开始。", syncLibraryUpdating: "资料库正在更新——请稍后再试。",
@@ -2376,6 +2391,9 @@
       syncUploadingLine: "正在上傳到 Pi… {elapsed}", syncUploadDone: "已將「{name}」上傳到 Pi（版本 {version}）。其他裝置現在可以取得了。", syncUploadWaitingHub: "正在等待 Pi… 目前無法連線到它。連線恢復後會繼續上傳。", syncUploadProblem: "上傳時發生問題：{error}", 
       syncAnotherMac: "另一台 Mac",
       syncAnotherDevice: "另一台裝置",
+      syncAnotherWindow: "另一個視窗或應用程式",
+      syncCloseDialogFirstWindow: "另一個視窗或應用程式更改了此資料庫——請關閉此對話框後重新開始。", syncKeptAsideQuietWindow: "正在載入另一個視窗或應用程式儲存的此資料庫的較新版本。此視窗尚未儲存的內容已保留在 {folder} 中，以防萬一。",
+      syncDocIdTakenErrorWindow: "在新增檔案期間，另一個視窗或應用程式更改了此資料庫。請重新新增。",
       syncKeptAside: "這台 Mac 在 {date} 所做的更改無法與 {device} 的更改合併。它們已被妥善儲存，但未被套用。", syncDiscardTitle: "放棄未儲存的更改？", syncDiscardBtn: "仍然切換",
       syncKeptAsideHereTitle: "更改未儲存", syncKeptAsideHere: "你的更改無法儲存：{device} 在此期間更改了此資料庫。它已妥善儲存在 {folder} 中——請重新進行此更改。", syncKeptAsideFailed: "你的更改無法儲存：{device} 在此期間更改了此資料庫，且另行儲存失敗（{error}）。它未儲存地保留在此視窗中。", syncNoticeOk: "好", syncKeptAsideQuiet: "正在載入 {device} 上此資料庫的較新版本。此視窗尚未儲存的內容已保留在 {folder} 中，以防萬一。", syncFlowKeptAside: "部分內容無法儲存：{device} 在此期間更改了此資料庫。它已妥善儲存在 {folder} 中——請檢查並重新進行缺少的部分。", syncDocIdTakenError: "在新增檔案期間，此資料庫已在另一台裝置上更改。請重新新增。",
       syncCloseDialogFirst: "{device} 更改了此資料庫——請關閉此對話框後重新開始。", syncLibraryUpdating: "資料庫正在更新——請稍後再試。",
@@ -2874,6 +2892,9 @@
       syncUploadingLine: "Վերբեռնվում է Pi… {elapsed}", syncUploadDone: "«{name}»-ը վերբեռնվեց Pi (տարբերակ {version})։ Մյուս սարքերն այժմ կարող են ստանալ այն։", syncUploadWaitingHub: "Սպասում ենք Pi-ին… այն հասանելի չէ։ Վերբեռնումը կշարունակվի, երբ այն նորից հասանելի լինի։", syncUploadProblem: "Վերբեռնման ընթացքում խնդիր կա․ {error}", 
       syncAnotherMac: "մեկ այլ Mac",
       syncAnotherDevice: "մեկ այլ սարք",
+      syncAnotherWindow: "մեկ այլ պատուհան կամ հավելված",
+      syncCloseDialogFirstWindow: "Մեկ այլ պատուհան կամ հավելված փոխել է այս գրադարանը․ փակեք այս պատուհանը և սկսեք նորից։", syncKeptAsideQuietWindow: "Բեռնվում է այս գրադարանի ավելի նոր տարբերակը, որը պահել է մեկ այլ պատուհան կամ հավելված։ Այն, ինչ այս պատուհանը դեռ չէր պահել, ամեն դեպքում պահված է {folder}-ում։",
+      syncDocIdTakenErrorWindow: "Ֆայլն ավելացնելու ընթացքում մեկ այլ պատուհան կամ հավելված փոխել է այս գրադարանը։ Խնդրում ենք կրկին ավելացնել այն։",
       syncKeptAside: "Այս Mac-ում {date}-ին կատարված փոփոխությունները հնարավոր չեղավ միավորել {device}-ի փոփոխությունների հետ։ Դրանք ապահով պահված են և չեն կիրառվել։", syncDiscardTitle: "Հրաժարվե՞լ չպահված փոփոխությունից", syncDiscardBtn: "Միևնույն է փոխել",
       syncKeptAsideHereTitle: "Փոփոխությունը չպահվեց", syncKeptAsideHere: "Ձեր փոփոխությունը հնարավոր չեղավ պահել․ {device}-ն այդ ընթացքում փոխել է այս գրադարանը։ Այն ապահով պահված է {folder}-ում․ խնդրում ենք կրկին կատարել այն։", syncKeptAsideFailed: "Ձեր փոփոխությունը հնարավոր չեղավ պահել․ {device}-ն այդ ընթացքում փոխել է այս գրադարանը, և այն առանձին պահելը ձախողվեց ({error})։ Այն մնում է այս պատուհանում՝ չպահված։", syncNoticeOk: "Լավ", syncKeptAsideQuiet: "Բեռնվում է այս գրադարանի ավելի նոր տարբերակը՝ {device}-ից։ Այն, ինչ այս պատուհանը դեռ չէր պահել, ամեն դեպքում պահված է {folder}-ում։", syncFlowKeptAside: "Մի մասը հնարավոր չեղավ պահել․ {device}-ն այդ ընթացքում փոխել է այս գրադարանը։ Այն ապահով պահված է {folder}-ում․ խնդրում ենք ստուգել և կրկին կատարել պակասողը։", syncDocIdTakenError: "Ֆայլն ավելացնելու ընթացքում այս գրադարանը փոխվել է մեկ այլ սարքում։ Խնդրում ենք կրկին ավելացնել այն։",
       syncCloseDialogFirst: "{device}-ը փոխել է այս գրադարանը․ փակեք այս պատուհանը և սկսեք նորից։", syncLibraryUpdating: "Գրադարանը թարմացվում է․ փորձեք մի պահից։",
@@ -5533,6 +5554,7 @@
       migrateSearchablePdfBuiltFlag(); // no-op here (no documents exist yet), but marks this library as migrated
       await migrateStableUids(); // gives the built-in fields above their derived ids, and marks the library
       dbFileHandle = await rootDirHandle.getFileHandle('library.sqlite', { create: true });
+      diskState = newDiskState();
       await persistDb();
       filesDirHandle = await rootDirHandle.getDirectoryHandle('files', { create: true });
       await rootDirHandle.getDirectoryHandle('inbox', { create: true }); // see openLibrary()'s matching call for why
@@ -5564,12 +5586,14 @@
     // other order could take an old database for the newer version.
     syncLoadedHash = null;
     syncWrittenHashes = [];
+    diskState = newDiskState();
     syncReadPromise = readSyncFile().finally(() => { syncReadPromise = null; });
     await syncReadPromise;
     const synced = !!syncLibrary;
     const file = await dbFileHandle.getFile();
     const buf = await file.arrayBuffer();
-    if(synced) syncLoadedHash = await syncHashBytes(new Uint8Array(buf));
+    diskState.hash = await syncHashBytes(new Uint8Array(buf));
+    if(synced) syncLoadedHash = diskState.hash;
     db = trackDbChanges(new SQL.Database(new Uint8Array(buf)));
     // A synced library's migrations stay in memory (as on a reload): the
     // open-time write could go to disk over a newer version the service just
@@ -5585,7 +5609,7 @@
     migrateSearchablePdfBuiltFlag(); // one-time; no-op if this library was already migrated
     await migrateStableUids(); // every open: fills any missing uid with its derived value
     if(synced) db.__untracked = false;
-    else await persistDb(); // save the upgraded schema back immediately, not just in memory
+    else await persistDb({ opening: true }); // save the upgraded schema back immediately, not just in memory
     afterDbReady({ syncFileRead: true });
   }
 
@@ -5799,7 +5823,12 @@
     openDetail(selectedDocId); // populates the panel's empty state immediately, rather than leaving #detail-panel-body blank until the first row click
   }
 
-  // Every write of library.sqlite. It goes straight to disk; in a synced
+  // Every write of library.sqlite. In an unsynced library it goes to disk
+  // unless another window or app changed the file since this tab last read or
+  // wrote it (diskState): then memory is kept aside and the newer file loaded,
+  // as below, and a view preference stays in memory. The check comes right
+  // before the write; a browser can't lock the file, so a change landing
+  // between the two is still written over. In a synced
   // library (.dossiary-sync.json at its root, kept in step with the hub by
   // Dossiary Sync) two things are added:
   //   - The guard: memory based on an older version than the library's
@@ -5832,6 +5861,8 @@
   // opts.background marks a write no click asked for (the OCR job runner,
   // Library check's backfill, preview jobs); it only changes how loudly the
   // guard keeps memory aside.
+  // opts.opening marks loadDb()'s own save of the upgraded schema: when the
+  // file changed meanwhile nothing is lost by not writing it.
   // → true when library.sqlite was written; false when it wasn't (kept aside,
   // a view preference kept in memory). Callers that report "Saved …" check it.
   async function persistDb(opts = {}){
@@ -5858,7 +5889,7 @@
           await syncKeepAsideAndReload(false, quiet);
           return false;
         }
-      }
+      }else return await persistUnsyncedDb(opts);
       const seq = syncChangeSeq;
       // The version memory is based on, taken with the bytes: the base marker names it.
       const markerLib = syncLibrary, markerRoot = rootDirHandle;
@@ -5870,6 +5901,7 @@
       if(seq > syncWrittenSeq) syncWrittenSeq = seq;   // everything changed up to the export is on disk now
       if(markerLib){
         const hash = await syncHashBytes(bytes);
+        if(markerRoot === rootDirHandle) diskState.hash = hash;
         // A pull may have been installed under this write (this tab can't
         // tell from the files). That never moves `base`: base follows only
         // a state answer confirming that Dossiary Sync pushed exactly bytes
@@ -5896,6 +5928,38 @@
     }finally{
       syncPersistsInFlight--;
     }
+  }
+  // persistDb() for an unsynced library. The library is the one open at the
+  // call: the bytes are taken before any await, so switching library right
+  // after a change still saves it.
+  async function persistUnsyncedDb(opts){
+    const disk = diskState, root = rootDirHandle, handle = dbFileHandle;
+    const seq = syncChangeSeq;
+    const bytes = db.export();
+    const hash = await syncHashBytes(bytes);
+    if(await diskChanged(disk, handle)){
+      if(root !== rootDirHandle || disk !== diskState){   // another library is open by now: only the copy is left to do
+        if(!opts.viewOnly && !opts.opening) await writeKeptAsideCopy(root, bytes);
+        return false;
+      }
+      disk.behind = true;
+      if(opts.opening){ syncWrittenSeq = seq; return false; }   // the first flow or save loads the newer file
+      if(opts.viewOnly){ setTimeout(() => { maybeReload(); }, 0); return false; }
+      const quiet = !!opts.background && !syncPersonFlowPending && syncPersonFlowHold === 0;
+      await syncKeepAsideAndReload(false, quiet);
+      return false;
+    }
+    disk.writing.push(hash);   // on disk from the close on, possibly before this continues (overlapping saves)
+    try{
+      const writable = await handle.createWritable();
+      await writable.write(bytes);
+      await writable.close();
+      disk.hash = hash;
+    }finally{ disk.writing.splice(disk.writing.indexOf(hash), 1); }
+    if(root !== rootDirHandle || disk !== diskState) return true;
+    if(seq > syncWrittenSeq) syncWrittenSeq = seq;
+    if(!opts.viewOnly && !opts.background) syncPersonFlowPending = false;
+    return true;
   }
 
   // --- column/filter visibility settings (stored in library.sqlite itself, so the
@@ -11398,7 +11462,8 @@
   }
 
   // What library.sqlite named on disk in this page's lifetime and memory doesn't, one entry per library folder: a save
-  // from memory (a fingerprint, an added document) drops such a row, but its file is still somebody's document.
+  // from memory could drop such a row (another app writing in the same moment, an older page), but its file is still
+  // somebody's document.
   // → { root, docs: Map, unknown }; `unknown`: a save went ahead although the names could not be read, so nothing may
   // be added or removed until the page is reloaded.
   const namesSeen = [];
@@ -11502,7 +11567,8 @@
   async function addUnreferenced(f, intake = createReviewDocumentFromFile){
     const root = rootDirHandle;
     const dbHandle = dbFileHandle;
-    if(!await ensureCurrentVersion()) return { outcome: 'failed' };
+    // Unsynced: another window or app changed the library, maybe by naming this very file; it stays where it is.
+    if(!await ensureCurrentVersion()) return { outcome: syncLibrary ? 'failed' : 'left' };
     return withPersonFlowHold(async () => {
       let file, disk;
       try{ file = await f.handle.getFile(); }catch(e){ return { outcome: 'failed' }; }
@@ -17243,9 +17309,12 @@
       }
       if(dropped) await persistDb({ background: true });
       if(rootDirHandle !== root || !db) return;
-      // A synced library behind a newer version: the jobs wait, queued (the
-      // library reloads first).
-      if(syncLibrary && syncBehind()) return;
+      // A library behind a newer version: the jobs wait, queued (the
+      // library reloads first; an unsynced one has no state poll to do it).
+      if(syncBehind()){
+        if(!syncLibrary) setTimeout(() => { maybeReload(); }, 0);   // after this pass
+        return;
+      }
       for(const row of ocrJobRows().filter(r => r.job_id)){
         await pollOcrJob(row, root);
         if(rootDirHandle !== root || !db) return;
@@ -18119,6 +18188,20 @@
   // number turns out to be this tab's own bytes (syncDiskIsOurs()), and `base` follows only when a state
   // answer confirms it (syncConfirmPush()).
   let syncLibrary = null;
+  // library.sqlite as this tab last read or wrote it, one object per opened library: {hash, writing, behind}.
+  // `hash`: SHA-256 of those bytes (null: unknown, nothing is checked); `writing`: hashes of saves under way;
+  // `behind`: another window or app changed the file and memory doesn't have it yet. A synced library is
+  // guarded by its version instead (syncLibrary); there only `hash` is kept up, for a library that turns
+  // unsynced while open (syncDetachDeleted()).
+  const newDiskState = () => ({ hash: null, writing: [], behind: false });
+  let diskState = newDiskState();
+  // Compared by content: a date or size can stay the same on some volumes, and the same bytes with a new date
+  // are no change. Throws when the file can't be read.
+  async function diskChanged(disk, handle){
+    if(!disk.hash) return false;
+    const now = await syncHashBytes(new Uint8Array(await (await handle.getFile()).arrayBuffer()));
+    return !!now && now !== disk.hash && !disk.writing.includes(now);
+  }
   let syncSeenLive = false;            // this tab had an answer for this library without `deleted` since it opened
   // Library ids whose first answer this session already said `deleted` (a
   // folder taken back out of the Trash): they open as local, unsynced
@@ -18218,6 +18301,7 @@
     syncLibrary = null;
     syncLoadedHash = null; syncLastWrittenHash = null; syncWroteSinceLoad = false;
     syncWrittenHashes = [];
+    diskState = newDiskState();
     syncReservedDocIds = new Set();
     syncReloadWanted = false; syncKnownNewer = 0;
     syncLastOtherDevice = '';
@@ -18255,6 +18339,12 @@
   // next base marker names) stays; only syncConfirmPush() moves it.
   async function syncDiskIsOurs(){
     const lib = syncLibrary;
+    if(!lib && dbFileHandle){   // unsynced: the file is back to what this tab has
+      const disk = diskState;
+      try{ if(await diskChanged(disk, dbFileHandle)) return false; }catch(e){ return false; }
+      disk.behind = false;
+      return true;
+    }
     if(!lib || !dbFileHandle) return false;
     let hash = null;
     try{ hash = await syncHashBytes(new Uint8Array(await (await dbFileHandle.getFile()).arrayBuffer())); }catch(e){ hash = null; }
@@ -18291,6 +18381,8 @@
     lib.version = Math.max(lib.version, st.version);
   }
 
+  // Who changed the library, for the messages.
+  const syncOtherName = () => syncLibrary ? (syncLastOtherDevice || t('syncAnotherDevice')) : t('syncAnotherWindow');
   // The safety net (see persistDb()): this tab's database, based on an older
   // version, goes to <library>/.kept-aside/<this Mac>-<yyyy-mm-dd-hhmm>[-n]/
   // library.sqlite (never overwriting anything; .kept-aside is left out of
@@ -18300,7 +18392,7 @@
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-    const label = (syncThisDeviceName || 'this Mac').replace(/[\/\\:*?"<>|]/g, '-').replace(/^\.+/, '').trim() || 'this Mac';
+    const label = (syncThisDeviceName || (syncLibrary ? 'this Mac' : 'this window')).replace(/[\/\\:*?"<>|]/g, '-').replace(/^\.+/, '').trim() || 'this Mac';
     let name = `${label}-${stamp}`;
     for(let n = 2; ; n++){
       let taken = true;
@@ -18333,7 +18425,7 @@
   // only grew since, so the newer copy holds everything the older one did.
   async function syncKeepAsideAndReload(inline = false, quiet = false){
     const lib = syncLibrary, root = rootDirHandle;
-    const device = syncLastOtherDevice || t('syncAnotherDevice');
+    const device = syncOtherName();
     const seq = syncChangeSeq;
     const bytes = db.export();
     // Inside a person's flow that saves more than once (a hold), the flow's
@@ -18363,8 +18455,8 @@
     syncWrittenHashes = [];                       // ...so its writes confirm nothing (syncConfirmPush())
     if(quiet){
       syncQuietEpisode = { lib, folder, reloads: syncReloadCount };
-      setStatusLive(() => t('syncKeptAsideQuiet', { device, folder }), '');
-      const finish = async () => { if(lib === syncLibrary) await maybeReload(); };
+      setStatusLive(() => lib ? t('syncKeptAsideQuiet', { device, folder }) : t('syncKeptAsideQuietWindow', { folder }), '');
+      const finish = async () => { if(lib === syncLibrary && root === rootDirHandle) await maybeReload(); };
       if(inline) await finish(); else setTimeout(finish, 0);
       return true;
     }
@@ -18385,7 +18477,7 @@
       closeModal();   // a form open on the old version would only make the same mistake again
     }
     const finish = async () => {
-      if(lib !== syncLibrary) return;
+      if(lib !== syncLibrary || root !== rootDirHandle) return;
       await maybeReload(held ? (modalRoot.innerHTML === '' && modalOverRoot.innerHTML === '') : true);
       setStatusLive(build, 'err');
       if(!showNotice) return;
@@ -18403,12 +18495,13 @@
   // library is newer than this tab's memory, reload it before anything
   // changes -- so the change is made on the newest version. → false: the
   // flow doesn't start (refused under an open dialog or while a reload is
-  // refused; memory kept aside). No sync file → true.
+  // refused; memory kept aside). An unsynced library the same way, when
+  // another window or app changed library.sqlite (diskState).
   async function ensureCurrentVersion(){
     if(syncLibraryGone){ syncRefuseGone(); return false; }
     if(syncReadPromise) await syncReadPromise;
     const lib = syncLibrary, root = rootDirHandle;
-    if(!lib) return true;
+    if(!lib && !diskState.hash) return true;
     if(syncReloading){ syncRefuseUpdating(); return false; }
     // A person's change already pending (an earlier flow not yet written)?
     // Decides below whether unwritten memory met by a newer version is that
@@ -18425,7 +18518,7 @@
       // can't be swapped underneath it. Close it and start again.
       if(modalRoot.innerHTML !== '' || modalOverRoot.innerHTML !== ''){
         const device = syncLastOtherDevice;
-        setStatusLive(() => device ? t('syncCloseDialogFirst', { device }) : t('syncCloseDialogFirstUnknown'), 'err');
+        setStatusLive(() => !lib ? t('syncCloseDialogFirstWindow') : device ? t('syncCloseDialogFirst', { device }) : t('syncCloseDialogFirstUnknown'), 'err');
         return false;
       }
       // A write nothing would report as kept aside, and a newer version that isn't this tab's bytes: Dossiary
@@ -18484,7 +18577,7 @@
   // alone when part of it is only in a copy.
   function announceFlowKeptAside(folders){
     if(!folders || !folders.length) return;
-    const device = syncLastOtherDevice || t('syncAnotherDevice');
+    const device = syncOtherName();
     const prev = lastStatusBuild;
     if(prev && folders.every(f => prev().includes(f))) return;   // the line already names them
     const note = () => t('syncFlowKeptAside', { device, folder: folders.join(', ') });
@@ -18537,7 +18630,7 @@
     syncReservedDocIds.delete(res.id);   // the INSERT follows at once, or the add fails
     if(res.reloads === syncReloadCount) return;
     if(allDocs.some(x => x.id === res.id) || queryAll('SELECT id FROM documents').rows.some(r => r[0] === res.id)){
-      const e = new Error(t('syncDocIdTakenError'));
+      const e = new Error(t(syncLibrary ? 'syncDocIdTakenError' : 'syncDocIdTakenErrorWindow'));
       e.idTaken = true;
       throw e;
     }
@@ -18567,7 +18660,7 @@
   // Background jobs (OCR runner, preview jobs) write files -- never while
   // memory is behind a newer version (the library reloads first).
   function syncMayWriteFiles(){
-    return !syncLibrary || !syncBehind();
+    return !syncBehind();
   }
   async function syncBackgroundMayWrite(){
     if(syncReadPromise) await syncReadPromise;
@@ -18580,7 +18673,7 @@
   function syncNoteNewer(version){
     if(syncLibrary && Number.isInteger(version) && version > syncLibrary.version && version > syncKnownNewer) syncKnownNewer = version;
   }
-  const syncBehind = () => !!syncLibrary && syncKnownNewer > syncLibrary.version;
+  const syncBehind = () => syncLibrary ? syncKnownNewer > syncLibrary.version : diskState.behind;
 
   // The version in the sync file (Dossiary Sync writes it after every pull or
   // push), or null when it can't be read or names another library.
@@ -18595,6 +18688,12 @@
   // So a write or a flow can check for a newer version without an admin call.
   async function syncNewerOnDisk(){
     const lib = syncLibrary, root = rootDirHandle;
+    if(!lib && root && dbFileHandle){
+      const disk = diskState;
+      // Unreadable: the save that follows reports it.
+      try{ if(await diskChanged(disk, dbFileHandle)) disk.behind = true; }catch(e){ return false; }
+      return disk === diskState && disk.behind;
+    }
     if(!lib || !root) return false;
     const version = await syncFileVersion(lib, root);
     if(lib !== syncLibrary) return false;
@@ -18650,7 +18749,7 @@
   // A change a keep-aside couldn't copy (syncKeepAsideAndReload()) is only in memory: memory is behind a
   // newer version and holds unwritten changes. Closing the tab or switching library asks first.
   let syncKeptAsideFailedError = '';
-  const syncOnlyInMemory = () => !!syncLibrary && syncBehind() && syncDirty();
+  const syncOnlyInMemory = () => !!db && syncBehind() && syncDirty();
   window.addEventListener('beforeunload', (e) => {
     if(syncOnlyInMemory() || syncLibraryGone){ e.preventDefault(); e.returnValue = ''; }
   });
@@ -18658,7 +18757,7 @@
   // → true when it was closed (resetAll() ran), false when the person stayed.
   async function switchLibraryAsking(){
     if(syncOnlyInMemory()){
-      const device = syncLastOtherDevice || t('syncAnotherDevice');
+      const device = syncOtherName();
       const discard = await showSyncChoiceModal({
         ids: { layer: 'sync-discard-layer', dialog: 'sync-discard-dialog', ok: 'sync-discard-btn', cancel: 'sync-discard-cancel-btn' },
         title: t('syncDiscardTitle'),
@@ -18897,7 +18996,8 @@
   // library was opened).
   async function maybeReload(force = false){
     const lib = syncLibrary;
-    if(!lib || syncReloadBlocked(force)) return false;
+    if(syncReloadBlocked(force)) return false;
+    if(!lib) return syncBehind() ? reloadLibraryKeepingView(force) : false;   // unsynced: another window or app changed the file
     if(!syncReloadWanted && !syncBehind()) return false;
     const ours = await syncDiskIsOurs();
     if(lib !== syncLibrary || syncReloadBlocked(force)) return false;
@@ -18988,6 +19088,7 @@
       for(const [key, value] of prefs) db.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [key, value]);
       fresh.__untracked = false;
       syncLoadedHash = freshHash;
+      diskState.hash = freshHash; diskState.behind = false;
       syncWrittenHashes = [];   // memory now comes from the reloaded bytes (syncConfirmPush())
       try{ if(old && old.close) old.close(); }catch(e){}
       loadDocumentsFromDb();

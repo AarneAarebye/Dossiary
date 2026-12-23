@@ -182,6 +182,13 @@ left out at version 4 and 0, never seen uploading) show nothing and keep the 5 s
 the ticker and the requests, and the next library's message stays (the after-share grace and its
 scenario left with sharing in 1.72.0).
 Confirmed non-vacuous by dropping the ticker's ownership check and its span-only update.
+An unsynced library another window or app changed (`test_changed_on_disk.py`, 1.78.3; the "other window" edits
+`library.sqlite` in the stub directly): an edit starts on the newest version; a change made during an open edit
+stays on disk, with this tab's version in `.kept-aside/`, the notice, and the change saved when made again; a view
+change never writes over it; a job's save is kept aside quietly; a flow from inside a dialog is refused; a failed
+keep-aside leaves the change in memory and closing the tab asks; overlapping saves of one tab and the same bytes
+rewritten are no conflict; a change between reading and the save on open survives.
+Confirmed non-vacuous: against 1.78.2 every scenario but the one for this tab's own saves fails.
 `export_smart_rule_cases.py` is likewise not a test: it writes the Smart Collection cases the iPhone app (`dossiary-ios`) checks its Swift port against.
 This
 list itself can go stale — if you add a test, or a feature loses its test,

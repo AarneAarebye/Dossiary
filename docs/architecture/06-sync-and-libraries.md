@@ -75,6 +75,24 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   `shareHoldsBackground`, their translations, and `tests/test_share_library.py` and `tests/test_libraries_folder.py`.
   The page stands on its own and doesn't mention Dossiary for Mac: the Sync dialog's `syncAdminInMacNote`, the
   README's and the user guides' paragraphs pointing at it went in 1.72.0 too. `copyLibraryInto()` stays for Back up.
+- **Saving in an unsynced library another window or app changed** (since
+  1.78.3; before, every save -- even a click on a column header -- wrote the
+  whole database from memory over whatever was on disk, so a second tab's or
+  Dossiary for Mac's changes were lost silently). `diskState` holds the
+  SHA-256 of `library.sqlite` as this tab last read or wrote it. The file is
+  read and compared by content (`diskChanged()`) before an editing flow starts
+  (`ensureCurrentVersion()`: reload first, or refuse under an open dialog) and
+  again right before each write (`persistUnsyncedDb()`). When it changed there,
+  memory goes to `.kept-aside/this window-<time>/` and the newer file is
+  loaded, through the same functions as in a synced library: `syncBehind()`,
+  `syncNewerOnDisk()`, `syncDiskIsOurs()` and `maybeReload()` answer for both
+  kinds. A view preference stays in memory and is never kept aside; the save of
+  the upgraded schema on open is skipped. `diskState.writing` holds the hashes
+  of saves under way, so overlapping saves of one tab are no conflict. Limits:
+  a browser can't lock the file, so a change landing between the check and the
+  write is still lost, and nothing is polled -- a stale tab shows old rows
+  until its next edit, view change or background save. Cost: about as much as
+  the write itself (70 ms for 50 MB). Tests: `tests/test_changed_on_disk.py`.
 - **Saving in a synced library (no editing lease)** (historical context:
   dossiary-ios `docs/superpowers/specs/2026-10-22-pi-hub-lease-design.md` and
   `2026-10-23-offline-first-sync-design.md` describe the editing lease and the
@@ -82,7 +100,8 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   dossiary-osx `docs/superpowers/specs/2026-10-28-dossiary-html-hub-cut-design.md`.
   The page no longer takes, heartbeats or releases a lease, has no sync marker
   in the header, no take-over dialog and no held-back changes.)
-  **Saves go straight to disk** (`persistDb()`), in a synced library or not.
+  **Saves go straight to disk** (`persistDb()`), in a synced library or not
+  (after the checks here and above).
   A library takes part in sync only if it has a readable `.dossiary-sync.json`
   (`{libraryId, hub, version}`) at its root; the page still keeps three things
   because Dossiary Sync (the Mac service) decides push/pull/keep-aside from them:

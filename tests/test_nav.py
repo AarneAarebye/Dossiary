@@ -243,6 +243,7 @@ async def main():
         """)
         print("nav-style-toggle is fully within the viewport after scrolling the nav to the bottom:", toggle_reachable)
         await page.click('#nav-style-toggle', timeout=3000)
+        await page.wait_for_timeout(200)
         style_after_click = await page.get_attribute('#main-layout', 'class')
         print("nav-style-toggle is genuinely clickable, not intercepted by the footer:", 'nav-style-sidebar' not in style_after_click)
 

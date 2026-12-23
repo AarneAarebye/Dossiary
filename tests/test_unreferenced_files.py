@@ -346,8 +346,8 @@ async def main():
         print("scan counts the names on disk:", await paths(page) == ["files/copy.pdf"], await paths(page))
         await browser.close()
 
-        # Library check saves fingerprints, and in a stale tab that save drops a row another tab added. Its file is still
-        # never offered: (a) no document has a fingerprint yet, (b) one can't get any, so every check saves again.
+        # Library check saves fingerprints; in a stale tab that save leaves a row another tab added alone (1.78.3), and
+        # its file is never offered: (a) no document has a fingerprint yet, (b) one can't get any, so every check saves again.
         LEFT = "files/sub/left.pdf"
         ROW_ON_DISK = "() => JSON.parse(new TextDecoder().decode(window.__TEST_ROOT._children.get('library.sqlite')._bytes)).documents.some(d => d.id === 9)"
         no_file = {**hashed, "documents": hashed["documents"] + [doc(3, "No file")]}
@@ -356,7 +356,7 @@ async def main():
             stale = await page.evaluate("async () => { window.__STALE = (await window.__DEBUG_unreferenced.scan()).files.find(f => f.path === 'files/sub/left.pdf'); return !!window.__STALE; }")
             await page.evaluate(NAME_ON_DISK)
             await run_check(page)
-            print(f"{label}: the check's save dropped the row:", stale and not await page.evaluate(ROW_ON_DISK))
+            print(f"{label}: the check's save leaves the row on disk:", stale and await page.evaluate(ROW_ON_DISK))
             print(f"{label}: its file isn't listed:", await paths(page) == ["files/copy.pdf"], await paths(page))
             await page.evaluate("() => document.getElementById('modal-close-btn').click()")
             await run_check(page)
@@ -383,27 +383,29 @@ async def main():
             print(f"{label}: no page errors:", errors == [], errors)
             await browser.close()
 
-        # The save of an Add drops a row added since the check opened: its file isn't offered afterwards either
+        # An Add after another tab added a row: the row stays, its file isn't offered, and the Add waits for a fresh check
         browser, page, errors = await open_library(p, files={**FILES, "files/other.pdf": "other leftover"})
         await run_check(page)
         await page.evaluate(NAME_ON_DISK)
         await page.click('.unref-row[data-path="files/other.pdf"] .unref-add'); await page.wait_for_timeout(900)
-        print("another file's Add dropped the row: its file isn't listed:", not await page.evaluate(ROW_ON_DISK)
-              and await paths(page) == ["files/copy.pdf"], await paths(page))
+        print("another file's Add leaves the row on disk, its file isn't listed:", await page.evaluate(ROW_ON_DISK)
+              and await paths(page) == ["files/copy.pdf", "files/other.pdf"], await paths(page))
         await browser.close()
 
-        # The names can't be read when the check opens, and it saves: it still shows its results, but nothing is added or removed
+        # The names can't be read when the check opens (its first read), and it saves: the row stays on disk, the check shows its results, and nothing from an older list is added or removed
         browser, page, errors = await open_library(p)
-        await page.evaluate(NAME_ON_DISK)
+        await page.evaluate("async () => { window.__STALE = (await window.__DEBUG_unreferenced.scan()).files.find(f => f.path === 'files/sub/left.pdf'); }")
         await page.evaluate("""() => { const h = window.__TEST_ROOT._children.get('library.sqlite'), real = h.getFile.bind(h);
-            h.getFile = async () => { h.getFile = real; throw new Error('busy'); }; }""")
+            let reads = 0; h.getFile = async () => { if(++reads === 1){ window.__FAILED = true; throw new Error('busy'); } return real(); }; }""")
+        await page.evaluate(NAME_ON_DISK)
         await run_check(page)
-        print("names unreadable at the start: the check goes on:", LEFT in await paths(page), await paths(page))
-        row = f'.unref-row[data-path="{LEFT}"]'
-        await page.click(f'{row} .unref-add'); await page.wait_for_timeout(700)
-        print("names unreadable at the start: Add adds nothing:", await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 2, await result_text(page))
-        await page.click(f'{row} .unref-remove'); await page.wait_for_timeout(700)
-        print("names unreadable at the start: Remove leaves it:", await page.evaluate(text, LEFT) == "left over" and await result_text(page) == f"Left in place: {LEFT}")
+        print("names unreadable at the start: the read failed as meant:", await page.evaluate("window.__FAILED === true"))
+        print("names unreadable at the start: the row stays on disk:", await page.evaluate(ROW_ON_DISK))
+        print("names unreadable at the start: the check goes on:", await paths(page) == ["files/copy.pdf"], await paths(page))
+        out = await page.evaluate("window.__DEBUG_unreferenced.add(window.__STALE)")
+        print("names unreadable at the start: Add adds nothing:", out["outcome"] in ("left", "failed") and await page.evaluate("window.__DEBUG_unreferenced.docs().length") == 2, out)
+        out = await page.evaluate("window.__DEBUG_unreferenced.setAside([window.__STALE])")
+        print("names unreadable at the start: Remove leaves it:", out["removed"] == 0 and await page.evaluate(text, LEFT) == "left over", out)
         print("names unreadable at the start: no page errors:", errors == [], errors)
         await browser.close()
 

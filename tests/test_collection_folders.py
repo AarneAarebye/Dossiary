@@ -68,6 +68,7 @@ async def main():
         # === Create folders, file collections ===
         await page.fill('#manage-new-folder-input', 'Taxes')
         await page.click('#manage-new-folder-btn')
+        await page.wait_for_timeout(200)   # the save checks the file on disk first, then the list is drawn again
         await page.fill('#manage-new-folder-input', 'Household')
         await page.press('#manage-new-folder-input', 'Enter')
         await page.wait_for_timeout(300)

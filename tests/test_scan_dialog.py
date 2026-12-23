@@ -752,6 +752,7 @@ async def scenario_split(p):
 
     await page.click('#tools-btn')
     await page.click('#toolbar-buttons-btn')
+    await page.wait_for_timeout(200)   # opens once the file on disk was checked
     keys = await page.eval_on_selector_all('.toolbar-buttons-list input', 'els => els.map(e => e.dataset.key)')
     print("Toolbar buttons… no longer lists Scan Multi:", 'scan-multi' not in keys and 'scan' in keys)
     await page.click('#toolbar-buttons-done-btn')
