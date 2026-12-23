@@ -2,8 +2,8 @@ import os as _os
 _os.chdir(_os.path.dirname(_os.path.abspath(__file__)))  # so relative paths work regardless of the CWD this test is invoked from
 
 APP_PATH = _os.path.abspath(_os.path.join('..', 'dossiary.html'))  # tests/ sits alongside dossiary.html at the repo root
-# The real sql.js 1.2.1 files, checksummed, from the dossiary-pi-backup checkout next to this one.
-VENDOR = _os.path.abspath(_os.path.join('..', '..', 'dossiary-pi-backup', 'mac', 'vendor', 'sql.js-1.2.1'))
+# The real sql.js 1.2.1 files, checksummed, from the dossiary-hub-backup checkout next to this one.
+VENDOR = _os.path.abspath(_os.path.join('..', '..', 'dossiary-hub-backup', 'mac', 'vendor', 'sql.js-1.2.1'))
 
 import asyncio, sys
 sys.stdout.reconfigure(line_buffering=True)  # every line reaches a tee'd log, even before a crash
