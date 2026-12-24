@@ -211,6 +211,13 @@ eine Meldung in der Statuszeile: Die Änderungen vom Mac an diesem Tag ließen
 sich nicht zusammenführen und sind sicher aufbewahrt. Hast du es nicht
 verbunden, zeigt Dossiary eine Mitteilung, die den Ordner nennt.
 
+Trifft ein Speichern auf dem Mac auf eine Änderung von einem anderen Gerät,
+führt ein aktuelles Dossiary Sync beides zusammen. Haben beide dieselbe Angabe
+eines Dokuments geändert, gilt der Wert vom Mac, und ein Hinweis über den
+Dokumenten sagt das. **Anzeigen** listet auf, was ersetzt wurde:
+**Wiederherstellen** holt den anderen Wert zurück, **Verwerfen** entfernt nur
+den Eintrag. Einträge verschwinden nach 30 Tagen.
+
 ## Ein kurzer Rundgang durch alles Weitere
 
 Sobald du mit den Grundlagen oben vertraut bist, gibt es noch mehr, das

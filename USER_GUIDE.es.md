@@ -206,6 +206,13 @@ Dossiary solo muestra un mensaje en la línea de estado: los cambios del Mac de
 ese día no se pudieron combinar y están guardados a salvo. Si no lo has
 conectado, Dossiary muestra un aviso que indica la carpeta.
 
+Cuando un guardado en el Mac coincide con un cambio de otro dispositivo, un
+Dossiary Sync actual combina ambos. Si los dos cambiaron el mismo dato de un
+documento, se usa el valor del Mac y un aviso encima de los documentos lo
+indica. **Mostrar** enumera lo que se reemplazó: **Restaurar** recupera el otro
+valor, **Descartar** solo quita la entrada. Las entradas desaparecen después de
+30 días.
+
 ## Un breve recorrido por todo lo demás
 
 Una vez que te sientas cómodo con lo básico de arriba, hay más cosas que

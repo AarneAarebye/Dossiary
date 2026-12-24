@@ -635,7 +635,9 @@
   }
   .modal{ background:var(--panel); border:1px solid var(--line); border-radius:6px; max-width:640px; width:100%; padding:26px 28px 28px; position:relative; }
   .modal.wide{ max-width:760px; }
-  #tray-banner{ margin-top:14px; }
+  #tray-banner, #combined-banner{ margin-top:14px; }
+  .combined-row{ padding:12px 0; border-top:1px solid var(--line); }
+  .combined-text{ margin:4px 0 10px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:12em; overflow:auto; }
   #tray-dialog{ max-width:940px; }
   .tray-cols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
   .tray-row{ padding:12px; border-top:1px solid var(--line); border-left:3px solid transparent; }
@@ -990,6 +992,11 @@
         <button class="accent" id="tray-show-btn" data-i18n="trayShow">Show</button>
       </div>
 
+      <div class="inbox-banner" id="combined-banner" style="display:none;">
+        <span id="combined-banner-text"></span>
+        <button class="accent" id="combined-show-btn" data-i18n="trayShow">Show</button>
+      </div>
+
       <div class="inbox-banner" id="inbox-banner" style="display:none;">
         <span id="inbox-banner-text"></span>
         <button class="accent" id="inbox-add-all-btn" data-i18n="inboxBannerAddAll">Add all</button>
@@ -1118,6 +1125,7 @@
   </div>
 
   <div id="tray-root"></div>
+  <div id="combined-root"></div>
   <div id="modal-root"></div>
   <div id="modal-root-over"></div>
 
@@ -1145,7 +1153,7 @@
 
 <script>
 (function(){
-  const APP_VERSION = '1.79.0'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.80.0'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on
@@ -1201,6 +1209,7 @@
       exportTitleLabel: "Title (optional)", exportDescriptionLabel: "Description (optional)", exportDetailsFileHint: "Saved next to index.csv and shown when the folder is imported. The library itself is not changed.", importAboutExport: "About this export",
       toolbarImportFolder: '📂 Import a folder or earlier export…', importModalTitle: 'Import a folder or earlier export', importIntro: 'Adds every file in a folder you choose as a new document. If the folder has an index.csv (as Export writes it), each file listed there gets its title, date, category, tags and other details; other files go to the Inbox for review. The folder itself isn’t changed, and files already in the library are skipped.', importChooseFolderBtn: 'Choose folder…', importInsideLibrary: 'That folder is inside this library. Choose a folder outside it.', importNoFiles: 'There are no files to import in “{folder}”.', importIndexNoFileColumn: 'it has no File column', importIndexUnreadable: 'index.csv could not be used ({error}), so the files were added without its details.', importProgress: 'Importing {done} of {total}…', importDone: 'Imported from “{folder}”.', importCountAdded: 'Added: {count}', importCountWithDetails: 'With details from index.csv: {count}', importCountForReview: 'In the Inbox for review: {count}', importCountDuplicates: 'Already in the library, skipped: {count}', importCountFailed: 'Could not import: {count}', importCountUnmatched: 'Rows in index.csv without a file: {count}', importIndexFound: '{count} files in this folder are listed in index.csv.', importIndexFoundOne: '1 file in this folder is listed in index.csv.', importAddLabel: 'Add the imported documents to a collection', importAddNone: 'No collection', importAddExisting: 'An existing collection', importAddNew: 'A new collection', importNewNamePlaceholder: 'Collection name', importNameTaken: 'A collection with this name already exists. Choose it under “An existing collection”.', importRunBtn: 'Import', importCountCollection: 'Added to the collection “{name}”: {count}', importCollectionFailed: 'The documents were imported, but the collection could not be saved.', importExtraIndexSkipped: 'Skipped {count} extra index files from other exports.', importExportsFound: 'This folder holds {count} exports.', importExportsFoundOne: 'This folder holds 1 export.', importExportFiles: '{count} files listed', importExportFilesOne: '1 file listed', importExportsNewPerExport: 'A new collection for each export', importExportProgress: "Importing export {n} of {total}: {name}…", importExportDocProgress: "Importing export {n} of {total}: {name} — document {doc} of {count}…", importExportsSummaryHeading: 'Exports imported from “{folder}”: {count}', importExportFailed: 'This export could not be imported: {error}',
       toolbarButtonsMenu: '👁 Toolbar buttons…', toolbarButtonsTitle: 'Toolbar buttons', toolbarButtonsHint: "Untick the buttons you don’t use. Your choices are saved for this library; Add document and Tools always remain visible.",
+      combinedTitle: "Changed on two devices", combinedBanner: "Changed here and on another device: {count}", combinedIntro: "Dossiary Sync combined changes made here with changes from another device. Entries disappear after 30 days.", combinedValue: "{field}: {applied} replaced {replaced} from {device}", combinedBoth: "{field}: changed here and on {device}, the change made here applies", combinedFile: "File: changed here and on {device}, the one from {device} applies", combinedDeleted: "Deleted for good on {device}, changes made here were not applied", combinedKept: "Deleted here, but kept because it was changed on {device}", combinedQuoted: "“{value}”", combinedEmpty: "(empty)", combinedSetting: "Library setting", combinedName: "Name", combinedDescription: "Description", combinedTypeFields: "Fields of the document type", combinedDetails: "Details", combinedOtherDevice: "another device", combinedRestore: "Restore", combinedDismiss: "Dismiss", combinedRestored: "Restored: {field} is {value}", combinedNone: "Nothing left to look at", combinedAskTitle: "Restore this value?", combinedAskText: "{field} was changed again and is now {current}. Replace it with {replaced}?", combinedRestoreFailed: "Couldn't restore: {error}", combinedDismissFailed: "Couldn't dismiss: {error}", combinedDateAdded: "Date Added",
       trayTitle: "New scans", trayBannerSingular: "1 new scan", trayBannerPlural: "{count} new scans", trayShow: "Show", trayNone: "No new scans", trayPageSingular: "1 page", trayPagePlural: "{count} pages", trayAddTo: "Add to “{name}”", trayDeleteTitle: "Delete this scan?", trayDeleteText: "The hub keeps it for 30 days.", trayUnavailable: "Can't load scans right now", trayNotLoaded: "Couldn't load this scan. Try again.", trayNotAdded: "Couldn't add this scan.", trayIncomplete: "Scan incomplete: the scanner stopped early", trayAdding: "Adding…", trayAddingOn: "Adding on {device}…", trayRecognizing: "Recognizing text…", trayNoText: "No text found", trayAdded: "Added to “{name}”.", trayDuplicate: "Already in “{name}”.", trayOpenLibrary: "Open a library to add this scan.", trayPrevPage: "Previous page", trayNextPage: "Next page",
       toolbarDevices: "🔗 Dossiary Sync…", devicesDialogTitle: "Dossiary Sync", devicesLooking: "Looking for Dossiary Sync…", devicesClose: "Close", devicesNotRunningTitle: "Dossiary Sync isn't running on this Mac.", devicesNotRunningText: "Dossiary Sync is a small separate app that shares your libraries with the Dossiary app on iPhone and iPad and with a Raspberry Pi copy. Install it, share a library with it, and look again.", devicesGetSync: "Get Dossiary Sync", devicesLookAgain: "Look again", devicesConnectText: "Connect once so this page can keep synced libraries safe while you edit them. Dossiary Sync then shows a code in a notification on this Mac.", syncConnectedText: "Connected to Dossiary Sync on this Mac. While a synced library is open, this page checks it with Dossiary Sync, so it picks up newer versions and keeps your changes safe.", devicesConnectButton: "Connect", devicesConnectAgain: "Dossiary Sync no longer accepts this browser. Connect again.", devicesTooSoonSingular: "Dossiary Sync just showed a code. Try again in {seconds} second.", devicesTooSoonPlural: "Dossiary Sync just showed a code. Try again in {seconds} seconds.", devicesSyncUnreachable: "Dossiary Sync didn't answer. Is it still running?", devicesRequestFailed: "Dossiary Sync refused the request ({status}).", devicesRequestFailedWith: "{message} ({status})", devicesCodeLabel: "Enter the code shown in the notification", devicesCodeSubmit: "Connect", devicesCodeNoNotification: "No notification? Notifications for Dossiary Sync may be switched off in System Settings; the code is also in its log. A code is valid for 5 minutes.", devicesNewCode: "Show a new code", devicesCodeEmpty: "Enter the code first.", devicesWrongCode: "That code didn't work. It may have expired; show a new code and try again.", devicesDisconnect: "Disconnect", devicesDisconnected: "Disconnected from Dossiary Sync.", devicesUnexpectedAnswer: "Dossiary Sync sent an answer Dossiary doesn't understand. Is Dossiary Sync up to date?", 
       deleteLibraryKeptAside: "What wasn't saved yet was kept in “{folder}” inside it.", deleteLibraryKeptAsideFailed: "What wasn't saved yet couldn't be kept aside: {error}", syncLibraryDeletedTitle: "Library deleted", syncLibraryDeletedElsewhere: "“{name}” was deleted on {device}. Its folder is in this Mac's Trash.",
@@ -1442,6 +1451,7 @@
       exportTitleLabel: "Título (opcional)", exportDescriptionLabel: "Descripción (opcional)", exportDetailsFileHint: "Se guarda junto a index.csv y se muestra al importar la carpeta. La biblioteca en sí no cambia.", importAboutExport: "Acerca de esta exportación",
       toolbarImportFolder: '📂 Importar una carpeta o una exportación anterior…', importModalTitle: 'Importar una carpeta o una exportación anterior', importIntro: 'Añade cada archivo de la carpeta que elijas como un documento nuevo. Si la carpeta tiene un index.csv (como el que escribe Exportar), cada archivo que aparece en él recibe su título, fecha, categoría, etiquetas y demás datos; los otros archivos van a la bandeja de entrada para revisarlos. La carpeta no se modifica y los archivos que ya están en la biblioteca se omiten.', importChooseFolderBtn: 'Elegir carpeta…', importInsideLibrary: 'Esa carpeta está dentro de esta biblioteca. Elige una carpeta fuera de ella.', importNoFiles: 'No hay archivos que importar en «{folder}».', importIndexNoFileColumn: 'no tiene columna Archivo', importIndexUnreadable: 'No se pudo usar index.csv ({error}), así que los archivos se añadieron sin sus datos.', importProgress: 'Importando {done} de {total}…', importDone: 'Importado de «{folder}».', importCountAdded: 'Añadidos: {count}', importCountWithDetails: 'Con datos de index.csv: {count}', importCountForReview: 'En la bandeja de entrada para revisar: {count}', importCountDuplicates: 'Ya en la biblioteca, omitidos: {count}', importCountFailed: 'No se pudieron importar: {count}', importCountUnmatched: 'Filas de index.csv sin archivo: {count}', importIndexFound: '{count} archivos de esta carpeta figuran en index.csv.', importIndexFoundOne: '1 archivo de esta carpeta figura en index.csv.', importAddLabel: 'Añadir los documentos importados a una colección', importAddNone: 'Ninguna colección', importAddExisting: 'Una colección existente', importAddNew: 'Una colección nueva', importNewNamePlaceholder: 'Nombre de la colección', importNameTaken: 'Ya existe una colección con este nombre. Elígela en «Una colección existente».', importRunBtn: 'Importar', importCountCollection: 'Añadidos a la colección «{name}»: {count}', importCollectionFailed: 'Los documentos se importaron, pero no se pudo guardar la colección.', importExtraIndexSkipped: 'Se omitieron {count} archivos de índice adicionales de otras exportaciones.', importExportsFound: 'Esta carpeta contiene {count} exportaciones.', importExportsFoundOne: 'Esta carpeta contiene 1 exportación.', importExportFiles: '{count} archivos en la lista', importExportFilesOne: '1 archivo en la lista', importExportsNewPerExport: 'Una colección nueva para cada exportación', importExportProgress: "Importando la exportación {n} de {total}: {name}…", importExportDocProgress: "Importando la exportación {n} de {total}: {name} — documento {doc} de {count}…", importExportsSummaryHeading: 'Exportaciones importadas de «{folder}»: {count}', importExportFailed: 'No se pudo importar esta exportación: {error}',
       toolbarButtonsMenu: '👁 Botones de la barra…', toolbarButtonsTitle: 'Botones de la barra de herramientas', toolbarButtonsHint: 'Desmarca los botones que no uses. Se guarda para esta biblioteca; Añadir documento y Herramientas siempre se quedan.',
+      combinedTitle: "Modificado en dos dispositivos", combinedBanner: "Modificado aquí y en otro dispositivo: {count}", combinedIntro: "Dossiary Sync combinó los cambios hechos aquí con los de otro dispositivo. Las entradas desaparecen después de 30 días.", combinedValue: "{field}: {applied} reemplazó a {replaced} de {device}", combinedBoth: "{field}: modificado aquí y en {device}; se aplica el cambio hecho aquí", combinedFile: "Archivo: modificado aquí y en {device}; se aplica el de {device}", combinedDeleted: "Eliminado definitivamente en {device}; los cambios hechos aquí no se aplicaron", combinedKept: "Eliminado aquí, pero conservado porque se modificó en {device}", combinedQuoted: "«{value}»", combinedEmpty: "(vacío)", combinedSetting: "Ajuste de la biblioteca", combinedName: "Nombre", combinedDescription: "Descripción", combinedTypeFields: "Campos del tipo de documento", combinedDetails: "Detalles", combinedOtherDevice: "otro dispositivo", combinedRestore: "Restaurar", combinedDismiss: "Descartar", combinedRestored: "Restaurado: {field} es {value}", combinedNone: "No queda nada por revisar", combinedAskTitle: "¿Restaurar este valor?", combinedAskText: "{field} se modificó de nuevo y ahora es {current}. ¿Reemplazarlo por {replaced}?", combinedRestoreFailed: "No se pudo restaurar: {error}", combinedDismissFailed: "No se pudo descartar: {error}", combinedDateAdded: "Fecha de añadido",
       trayTitle: "Nuevos escaneos", trayBannerSingular: "1 escaneo nuevo", trayBannerPlural: "{count} escaneos nuevos", trayShow: "Mostrar", trayNone: "No hay escaneos nuevos", trayPageSingular: "1 página", trayPagePlural: "{count} páginas", trayAddTo: "Añadir a «{name}»", trayDeleteTitle: "¿Eliminar este escaneo?", trayDeleteText: "El hub lo conserva 30 días.", trayUnavailable: "Los escaneos no se pueden cargar ahora", trayNotLoaded: "No se pudo cargar este escaneo. Inténtalo de nuevo.", trayNotAdded: "No se pudo añadir este escaneo.", trayIncomplete: "Escaneo incompleto: el escáner se detuvo antes de tiempo", trayAdding: "Añadiendo…", trayAddingOn: "Añadiendo en {device}…", trayRecognizing: "Reconociendo el texto…", trayNoText: "No se encontró texto", trayAdded: "Añadido a «{name}».", trayDuplicate: "Ya está en «{name}».", trayOpenLibrary: "Abre una biblioteca para añadir este escaneo.", trayPrevPage: "Página anterior", trayNextPage: "Página siguiente",
       toolbarDevices: "🔗 Dossiary Sync…", devicesDialogTitle: "Dossiary Sync", devicesLooking: "Buscando Dossiary Sync…", devicesClose: "Cerrar", devicesNotRunningTitle: "Dossiary Sync no se está ejecutando en este Mac.", devicesNotRunningText: "Dossiary Sync es una pequeña aplicación aparte que comparte sus bibliotecas con la aplicación Dossiary en iPhone y iPad y con una copia en una Raspberry Pi. Instálela, comparta una biblioteca con ella y vuelva a buscar.", devicesGetSync: "Obtener Dossiary Sync", devicesLookAgain: "Buscar de nuevo", devicesConnectText: "Conéctese una vez para que esta página mantenga seguras las bibliotecas sincronizadas mientras las edita. Dossiary Sync mostrará entonces un código en una notificación en este Mac.", syncConnectedText: "Conectado a Dossiary Sync en este Mac. Mientras una biblioteca sincronizada está abierta, esta página la comprueba con Dossiary Sync, así recoge las versiones más recientes y mantiene seguros sus cambios.", devicesConnectButton: "Conectar", devicesConnectAgain: "Dossiary Sync ya no acepta este navegador. Vuelva a conectarse.", devicesTooSoonSingular: "Dossiary Sync acaba de mostrar un código. Inténtelo de nuevo en {seconds} segundo.", devicesTooSoonPlural: "Dossiary Sync acaba de mostrar un código. Inténtelo de nuevo en {seconds} segundos.", devicesSyncUnreachable: "Dossiary Sync no respondió. ¿Sigue en ejecución?", devicesRequestFailed: "Dossiary Sync rechazó la solicitud ({status}).", devicesRequestFailedWith: "{message} ({status})", devicesCodeLabel: "Introduzca el código que aparece en la notificación", devicesCodeSubmit: "Conectar", devicesCodeNoNotification: "¿No ve ninguna notificación? Puede que las notificaciones de Dossiary Sync estén desactivadas en Ajustes del Sistema; el código también figura en su registro. Un código es válido durante 5 minutos.", devicesNewCode: "Mostrar un código nuevo", devicesCodeEmpty: "Introduzca primero el código.", devicesWrongCode: "Ese código no funcionó. Puede que haya caducado; muestre un código nuevo e inténtelo de nuevo.", devicesDisconnect: "Desconectar", devicesDisconnected: "Desconectado de Dossiary Sync.", devicesUnexpectedAnswer: "Dossiary Sync envió una respuesta que Dossiary no entiende. ¿Está Dossiary Sync actualizado?", 
       deleteLibraryKeptAside: "Lo que aún no se había guardado se conserva en «{folder}», dentro de ella.", deleteLibraryKeptAsideFailed: "Lo que aún no se había guardado no se pudo conservar aparte: {error}", syncLibraryDeletedTitle: "Biblioteca eliminada", syncLibraryDeletedElsewhere: "«{name}» se eliminó en {device}. Su carpeta está en la Papelera de este Mac.",
@@ -1683,6 +1693,7 @@
       exportTitleLabel: "Titre (facultatif)", exportDescriptionLabel: "Description (facultative)", exportDetailsFileHint: "Enregistrée à côté de index.csv et affichée à l'importation du dossier. La bibliothèque elle-même n'est pas modifiée.", importAboutExport: "À propos de cet export",
       toolbarImportFolder: '📂 Importer un dossier ou une exportation précédente…', importModalTitle: 'Importer un dossier ou une exportation précédente', importIntro: 'Ajoute chaque fichier du dossier choisi comme nouveau document. Si le dossier contient un index.csv (tel qu’écrit par Exporter), chaque fichier qui y figure reçoit son titre, sa date, sa catégorie, ses étiquettes et ses autres informations ; les autres fichiers vont dans la boîte de réception pour vérification. Le dossier lui-même n’est pas modifié, et les fichiers déjà présents dans la bibliothèque sont ignorés.', importChooseFolderBtn: 'Choisir un dossier…', importInsideLibrary: 'Ce dossier se trouve dans cette bibliothèque. Choisissez un dossier en dehors.', importNoFiles: 'Aucun fichier à importer dans « {folder} ».', importIndexNoFileColumn: 'il n’a pas de colonne Fichier', importIndexUnreadable: 'index.csv n’a pas pu être utilisé ({error}) ; les fichiers ont été ajoutés sans ses informations.', importProgress: 'Importation de {done} sur {total}…', importDone: 'Importé depuis « {folder} ».', importCountAdded: 'Ajoutés : {count}', importCountWithDetails: 'Avec les informations d’index.csv : {count}', importCountForReview: 'Dans la boîte de réception à vérifier : {count}', importCountDuplicates: 'Déjà dans la bibliothèque, ignorés : {count}', importCountFailed: 'Non importés : {count}', importCountUnmatched: 'Lignes d’index.csv sans fichier : {count}', importIndexFound: '{count} fichiers de ce dossier figurent dans index.csv.', importIndexFoundOne: '1 fichier de ce dossier figure dans index.csv.', importAddLabel: 'Ajouter les documents importés à une collection', importAddNone: 'Aucune collection', importAddExisting: 'Une collection existante', importAddNew: 'Une nouvelle collection', importNewNamePlaceholder: 'Nom de la collection', importNameTaken: 'Une collection portant ce nom existe déjà. Choisissez-la sous « Une collection existante ».', importRunBtn: 'Importer', importCountCollection: 'Ajoutés à la collection « {name} » : {count}', importCollectionFailed: 'Les documents ont été importés, mais la collection n’a pas pu être enregistrée.', importExtraIndexSkipped: '{count} fichiers d’index supplémentaires d’autres exportations ont été ignorés.', importExportsFound: 'Ce dossier contient {count} exportations.', importExportsFoundOne: 'Ce dossier contient 1 exportation.', importExportFiles: '{count} fichiers listés', importExportFilesOne: '1 fichier listé', importExportsNewPerExport: 'Une nouvelle collection pour chaque exportation', importExportProgress: "Importation de l'exportation {n} sur {total} : {name}…", importExportDocProgress: "Importation de l'exportation {n} sur {total} : {name} — document {doc} sur {count}…", importExportsSummaryHeading: 'Exportations importées depuis « {folder} » : {count}', importExportFailed: 'Cette exportation n’a pas pu être importée : {error}',
       toolbarButtonsMenu: '👁 Boutons de la barre…', toolbarButtonsTitle: 'Boutons de la barre d’outils', toolbarButtonsHint: 'Décochez les boutons que vous n’utilisez pas. C’est enregistré pour cette bibliothèque ; Ajouter un document et Outils restent toujours.',
+      combinedTitle: "Modifié sur deux appareils", combinedBanner: "Modifié ici et sur un autre appareil : {count}", combinedIntro: "Dossiary Sync a combiné les modifications faites ici avec celles d’un autre appareil. Les entrées disparaissent après 30 jours.", combinedValue: "{field} : {applied} a remplacé {replaced} de {device}", combinedBoth: "{field} : modifié ici et sur {device}, la modification faite ici s’applique", combinedFile: "Fichier : modifié ici et sur {device}, celui de {device} s’applique", combinedDeleted: "Supprimé définitivement sur {device}, les modifications faites ici n’ont pas été appliquées", combinedKept: "Supprimé ici, mais conservé car modifié sur {device}", combinedQuoted: "« {value} »", combinedEmpty: "(vide)", combinedSetting: "Réglage de la bibliothèque", combinedName: "Nom", combinedDescription: "Description", combinedTypeFields: "Champs du type de document", combinedDetails: "Détails", combinedOtherDevice: "un autre appareil", combinedRestore: "Restaurer", combinedDismiss: "Ignorer", combinedRestored: "Restauré : {field} est {value}", combinedNone: "Il ne reste rien à vérifier", combinedAskTitle: "Restaurer cette valeur ?", combinedAskText: "{field} a été modifié de nouveau et vaut maintenant {current}. Remplacer par {replaced} ?", combinedRestoreFailed: "Impossible de restaurer : {error}", combinedDismissFailed: "Impossible d’ignorer : {error}", combinedDateAdded: "Date d’ajout",
       trayTitle: "Nouvelles numérisations", trayBannerSingular: "1 nouvelle numérisation", trayBannerPlural: "{count} nouvelles numérisations", trayShow: "Afficher", trayNone: "Aucune nouvelle numérisation", trayPageSingular: "1 page", trayPagePlural: "{count} pages", trayAddTo: "Ajouter à « {name} »", trayDeleteTitle: "Supprimer cette numérisation ?", trayDeleteText: "Le hub la conserve pendant 30 jours.", trayUnavailable: "Les numérisations ne peuvent pas être chargées pour le moment", trayNotLoaded: "Impossible de charger cette numérisation. Réessayez.", trayNotAdded: "Impossible d’ajouter cette numérisation.", trayIncomplete: "Numérisation incomplète : le scanner s’est arrêté trop tôt", trayAdding: "Ajout en cours…", trayAddingOn: "Ajout en cours sur {device}…", trayRecognizing: "Reconnaissance du texte…", trayNoText: "Aucun texte trouvé", trayAdded: "Ajouté à « {name} ».", trayDuplicate: "Déjà dans « {name} ».", trayOpenLibrary: "Ouvrez une bibliothèque pour ajouter cette numérisation.", trayPrevPage: "Page précédente", trayNextPage: "Page suivante",
       toolbarDevices: "🔗 Dossiary Sync…", devicesDialogTitle: "Dossiary Sync", devicesLooking: "Recherche de Dossiary Sync…", devicesClose: "Fermer", devicesNotRunningTitle: "Dossiary Sync ne fonctionne pas sur ce Mac.", devicesNotRunningText: "Dossiary Sync est une petite application distincte qui partage vos bibliothèques avec l'application Dossiary sur iPhone et iPad et avec une copie sur un Raspberry Pi. Installez-la, partagez-y une bibliothèque, puis recherchez à nouveau.", devicesGetSync: "Obtenir Dossiary Sync", devicesLookAgain: "Rechercher à nouveau", devicesConnectText: "Connectez-vous une fois pour que cette page protège les bibliothèques synchronisées pendant que vous les modifiez. Dossiary Sync affiche alors un code dans une notification sur ce Mac.", syncConnectedText: "Connecté à Dossiary Sync sur ce Mac. Tant qu’une bibliothèque synchronisée est ouverte, cette page la vérifie avec Dossiary Sync : elle récupère les versions plus récentes et protège vos modifications.", devicesConnectButton: "Se connecter", devicesConnectAgain: "Dossiary Sync n'accepte plus ce navigateur. Reconnectez-vous.", devicesTooSoonSingular: "Dossiary Sync vient d'afficher un code. Réessayez dans {seconds} seconde.", devicesTooSoonPlural: "Dossiary Sync vient d'afficher un code. Réessayez dans {seconds} secondes.", devicesSyncUnreachable: "Dossiary Sync n'a pas répondu. Fonctionne-t-il toujours ?", devicesRequestFailed: "Dossiary Sync a refusé la demande ({status}).", devicesRequestFailedWith: "{message} ({status})", devicesCodeLabel: "Saisissez le code affiché dans la notification", devicesCodeSubmit: "Se connecter", devicesCodeNoNotification: "Pas de notification ? Les notifications de Dossiary Sync sont peut-être désactivées dans les Réglages Système ; le code figure aussi dans son journal. Un code est valable 5 minutes.", devicesNewCode: "Afficher un nouveau code", devicesCodeEmpty: "Saisissez d'abord le code.", devicesWrongCode: "Ce code n'a pas fonctionné. Il a peut-être expiré ; affichez un nouveau code et réessayez.", devicesDisconnect: "Se déconnecter", devicesDisconnected: "Déconnecté de Dossiary Sync.", devicesUnexpectedAnswer: "Dossiary Sync a envoyé une réponse que Dossiary ne comprend pas. Dossiary Sync est-il à jour ?", 
       deleteLibraryKeptAside: "Ce qui n’était pas encore enregistré a été conservé dans « {folder} », à l’intérieur.", deleteLibraryKeptAsideFailed: "Ce qui n’était pas encore enregistré n’a pas pu être mis de côté : {error}", syncLibraryDeletedTitle: "Bibliothèque supprimée", syncLibraryDeletedElsewhere: "« {name} » a été supprimée sur {device}. Son dossier est dans la Corbeille de ce Mac.",
@@ -1924,6 +1935,7 @@
       exportTitleLabel: "Titel (optional)", exportDescriptionLabel: "Beschreibung (optional)", exportDetailsFileHint: "Wird neben index.csv gespeichert und beim Import des Ordners angezeigt. Die Bibliothek selbst bleibt unverändert.", importAboutExport: "Über diesen Export",
       toolbarImportFolder: '📂 Ordner oder früheren Export importieren…', importModalTitle: 'Ordner oder früheren Export importieren', importIntro: 'Fügt jede Datei eines Ordners Ihrer Wahl als neues Dokument hinzu. Liegt im Ordner eine index.csv (wie sie der Export schreibt), erhält jede dort aufgeführte Datei Titel, Datum, Kategorie, Tags und weitere Angaben; alle anderen Dateien kommen zur Prüfung in den Posteingang. Der Ordner selbst wird nicht verändert, und Dateien, die schon in der Bibliothek sind, werden übersprungen.', importChooseFolderBtn: 'Ordner wählen…', importInsideLibrary: 'Dieser Ordner liegt in der Bibliothek. Wählen Sie einen Ordner außerhalb.', importNoFiles: 'In „{folder}“ gibt es keine Dateien zum Importieren.', importIndexNoFileColumn: 'es fehlt die Spalte Datei', importIndexUnreadable: 'Die index.csv war nicht verwendbar ({error}), deshalb wurden die Dateien ohne ihre Angaben hinzugefügt.', importProgress: 'Importiere {done} von {total}…', importDone: 'Aus „{folder}“ importiert.', importCountAdded: 'Hinzugefügt: {count}', importCountWithDetails: 'Mit Angaben aus der index.csv: {count}', importCountForReview: 'Zur Prüfung im Posteingang: {count}', importCountDuplicates: 'Schon in der Bibliothek, übersprungen: {count}', importCountFailed: 'Nicht importiert: {count}', importCountUnmatched: 'Zeilen der index.csv ohne Datei: {count}', importIndexFound: '{count} Dateien in diesem Ordner sind in der index.csv aufgeführt.', importIndexFoundOne: '1 Datei in diesem Ordner ist in der index.csv aufgeführt.', importAddLabel: 'Die importierten Dokumente einer Sammlung hinzufügen', importAddNone: 'Keine Sammlung', importAddExisting: 'Eine vorhandene Sammlung', importAddNew: 'Eine neue Sammlung', importNewNamePlaceholder: 'Sammlungsname', importNameTaken: 'Eine Sammlung mit diesem Namen gibt es bereits. Wählen Sie sie unter „Eine vorhandene Sammlung“.', importRunBtn: 'Importieren', importCountCollection: 'Zur Sammlung „{name}“ hinzugefügt: {count}', importCollectionFailed: 'Die Dokumente wurden importiert, aber die Sammlung konnte nicht gespeichert werden.', importExtraIndexSkipped: '{count} zusätzliche Indexdateien aus anderen Exporten übersprungen.', importExportsFound: 'Dieser Ordner enthält {count} Exporte.', importExportsFoundOne: 'Dieser Ordner enthält 1 Export.', importExportFiles: '{count} Dateien aufgeführt', importExportFilesOne: '1 Datei aufgeführt', importExportsNewPerExport: 'Eine neue Sammlung für jeden Export', importExportProgress: "Importiere Export {n} von {total}: {name}…", importExportDocProgress: "Importiere Export {n} von {total}: {name} – Dokument {doc} von {count}…", importExportsSummaryHeading: 'Aus „{folder}“ importierte Exporte: {count}', importExportFailed: 'Dieser Export konnte nicht importiert werden: {error}',
       toolbarButtonsMenu: '👁 Werkzeugleisten-Buttons…', toolbarButtonsTitle: 'Buttons der Werkzeugleiste', toolbarButtonsHint: 'Entferne den Haken bei Buttons, die du nicht nutzt. Das wird für diese Bibliothek gespeichert; Dokument hinzufügen und Werkzeuge bleiben immer.',
+      combinedTitle: "Auf zwei Geräten geändert", combinedBanner: "Hier und auf einem anderen Gerät geändert: {count}", combinedIntro: "Dossiary Sync hat Änderungen von hier mit Änderungen von einem anderen Gerät zusammengeführt. Einträge verschwinden nach 30 Tagen.", combinedValue: "{field}: {applied} hat {replaced} ersetzt (Gerät: {device})", combinedBoth: "{field}: hier und auf einem anderen Gerät ({device}) geändert, die Änderung von hier gilt", combinedFile: "Datei: hier und auf einem anderen Gerät ({device}) geändert, die vom anderen Gerät gilt", combinedDeleted: "Auf einem anderen Gerät ({device}) endgültig gelöscht, Änderungen von hier wurden nicht übernommen", combinedKept: "Hier gelöscht, aber behalten, weil auf einem anderen Gerät ({device}) geändert", combinedQuoted: "„{value}“", combinedEmpty: "(leer)", combinedSetting: "Einstellung der Bibliothek", combinedName: "Name", combinedDescription: "Beschreibung", combinedTypeFields: "Felder des Dokumenttyps", combinedDetails: "Details", combinedOtherDevice: "unbekannt", combinedRestore: "Wiederherstellen", combinedDismiss: "Verwerfen", combinedRestored: "Wiederhergestellt: {field} ist {value}", combinedNone: "Nichts mehr anzusehen", combinedAskTitle: "Diesen Wert wiederherstellen?", combinedAskText: "{field} wurde noch einmal geändert und ist jetzt {current}. Durch {replaced} ersetzen?", combinedRestoreFailed: "Wiederherstellen nicht möglich: {error}", combinedDismissFailed: "Verwerfen nicht möglich: {error}", combinedDateAdded: "Hinzugefügt am",
       trayTitle: "Neue Scans", trayBannerSingular: "1 neuer Scan", trayBannerPlural: "{count} neue Scans", trayShow: "Anzeigen", trayNone: "Keine neuen Scans", trayPageSingular: "1 Seite", trayPagePlural: "{count} Seiten", trayAddTo: "Zu „{name}“ hinzufügen", trayDeleteTitle: "Diesen Scan löschen?", trayDeleteText: "Der Hub behält ihn 30 Tage lang.", trayUnavailable: "Scans können gerade nicht geladen werden", trayNotLoaded: "Dieser Scan konnte nicht geladen werden. Versuche es noch einmal.", trayNotAdded: "Dieser Scan konnte nicht hinzugefügt werden.", trayIncomplete: "Scan unvollständig: Der Scanner hat vorzeitig angehalten", trayAdding: "Wird hinzugefügt …", trayAddingOn: "Wird auf {device} hinzugefügt …", trayRecognizing: "Text wird erkannt …", trayNoText: "Kein Text gefunden", trayAdded: "Zu „{name}“ hinzugefügt.", trayDuplicate: "Bereits in „{name}“.", trayOpenLibrary: "Öffne eine Bibliothek, um diesen Scan hinzuzufügen.", trayPrevPage: "Vorherige Seite", trayNextPage: "Nächste Seite",
       toolbarDevices: "🔗 Dossiary Sync…", devicesDialogTitle: "Dossiary Sync", devicesLooking: "Suche Dossiary Sync…", devicesClose: "Schließen", devicesNotRunningTitle: "Dossiary Sync läuft auf diesem Mac nicht.", devicesNotRunningText: "Dossiary Sync ist eine kleine eigene App, die deine Bibliotheken mit der Dossiary-App auf iPhone und iPad und mit einer Raspberry-Pi-Kopie teilt. Installiere sie, teile eine Bibliothek damit und suche erneut.", devicesGetSync: "Dossiary Sync herunterladen", devicesLookAgain: "Erneut suchen", devicesConnectText: "Verbinde dich einmal, damit diese Seite synchronisierte Bibliotheken schützen kann, während du sie bearbeitest. Dossiary Sync zeigt dann einen Code in einer Mitteilung auf diesem Mac.", syncConnectedText: "Mit Dossiary Sync auf diesem Mac verbunden. Solange eine synchronisierte Bibliothek geöffnet ist, gleicht diese Seite sie mit Dossiary Sync ab, übernimmt so neuere Versionen und schützt deine Änderungen.", devicesConnectButton: "Verbinden", devicesConnectAgain: "Dossiary Sync akzeptiert diesen Browser nicht mehr. Bitte neu verbinden.", devicesTooSoonSingular: "Dossiary Sync hat gerade einen Code gezeigt. Versuche es in {seconds} Sekunde erneut.", devicesTooSoonPlural: "Dossiary Sync hat gerade einen Code gezeigt. Versuche es in {seconds} Sekunden erneut.", devicesSyncUnreachable: "Dossiary Sync hat nicht geantwortet. Läuft es noch?", devicesRequestFailed: "Dossiary Sync hat die Anfrage abgelehnt ({status}).", devicesRequestFailedWith: "{message} ({status})", devicesCodeLabel: "Gib den Code aus der Mitteilung ein", devicesCodeSubmit: "Verbinden", devicesCodeNoNotification: "Keine Mitteilung? Vielleicht sind Mitteilungen für Dossiary Sync in den Systemeinstellungen ausgeschaltet; der Code steht auch in seinem Protokoll. Ein Code gilt 5 Minuten.", devicesNewCode: "Neuen Code zeigen", devicesCodeEmpty: "Gib zuerst den Code ein.", devicesWrongCode: "Dieser Code hat nicht funktioniert. Vielleicht ist er abgelaufen; lass einen neuen Code zeigen und versuche es erneut.", devicesDisconnect: "Trennen", devicesDisconnected: "Von Dossiary Sync getrennt.", devicesUnexpectedAnswer: "Dossiary Sync hat eine Antwort geschickt, die Dossiary nicht versteht. Ist Dossiary Sync aktuell?", 
       deleteLibraryKeptAside: "Was noch nicht gespeichert war, liegt in „{folder}“ darin.", deleteLibraryKeptAsideFailed: "Was noch nicht gespeichert war, konnte nicht beiseitegelegt werden: {error}", syncLibraryDeletedTitle: "Bibliothek gelöscht", syncLibraryDeletedElsewhere: "„{name}“ wurde auf {device} gelöscht. Ihr Ordner liegt im Papierkorb dieses Macs.",
@@ -2165,6 +2177,7 @@
       exportTitleLabel: "标题（可选）", exportDescriptionLabel: "说明（可选）", exportDetailsFileHint: "与 index.csv 保存在一起，导入该文件夹时显示。资料库本身不会改变。", importAboutExport: "关于此导出",
       toolbarImportFolder: '📂 导入文件夹或以前的导出…', importModalTitle: '导入文件夹或以前的导出', importIntro: '将您选择的文件夹中的每个文件添加为新文档。如果文件夹中有 index.csv（由导出功能写入），其中列出的每个文件都会获得标题、日期、分类、标签和其他信息；其他文件会进入收件箱等待审阅。文件夹本身不会更改，资料库中已有的文件会被跳过。', importChooseFolderBtn: '选择文件夹…', importInsideLibrary: '该文件夹位于此资料库内。请选择资料库以外的文件夹。', importNoFiles: '“{folder}”中没有可导入的文件。', importIndexNoFileColumn: '缺少“文件”列', importIndexUnreadable: '无法使用 index.csv（{error}），因此添加文件时未包含其信息。', importProgress: '正在导入第 {done} 个，共 {total} 个…', importDone: '已从“{folder}”导入。', importCountAdded: '已添加：{count}', importCountWithDetails: '带有 index.csv 中的信息：{count}', importCountForReview: '在收件箱中等待审阅：{count}', importCountDuplicates: '已在资料库中，已跳过：{count}', importCountFailed: '无法导入：{count}', importCountUnmatched: 'index.csv 中没有对应文件的行：{count}', importIndexFound: '此文件夹中有 {count} 个文件列在 index.csv 中。', importIndexFoundOne: '此文件夹中有 1 个文件列在 index.csv 中。', importAddLabel: '将导入的文档添加到收藏集', importAddNone: '不添加到收藏集', importAddExisting: '现有收藏集', importAddNew: '新建收藏集', importNewNamePlaceholder: '收藏集名称', importNameTaken: '已存在同名收藏集。请在“现有收藏集”下选择它。', importRunBtn: '导入', importCountCollection: '已添加到收藏集“{name}”：{count}', importCollectionFailed: '文档已导入，但无法保存收藏集。', importExtraIndexSkipped: '已跳过来自其他导出的 {count} 个额外索引文件。', importExportsFound: '此文件夹包含 {count} 个导出。', importExportsFoundOne: '此文件夹包含 1 个导出。', importExportFiles: '列出 {count} 个文件', importExportFilesOne: '列出 1 个文件', importExportsNewPerExport: '为每个导出新建收藏集', importExportProgress: "正在导入第 {n} 个导出（共 {total} 个）：{name}…", importExportDocProgress: "正在导入第 {n} 个导出（共 {total} 个）：{name} — 第 {doc} 个文档，共 {count} 个…", importExportsSummaryHeading: '已从“{folder}”导入的导出：{count}', importExportFailed: '无法导入此导出：{error}',
       toolbarButtonsMenu: '👁 工具栏按钮…', toolbarButtonsTitle: '工具栏按钮', toolbarButtonsHint: '取消勾选你不使用的按钮。此设置按资料库保存；“添加文档”和“工具”始终保留。',
+      combinedTitle: "在两台设备上更改过", combinedBanner: "在此处和另一台设备上都更改过：{count}", combinedIntro: "Dossiary Sync 已将此处的更改与另一台设备的更改合并。条目会在 30 天后消失。", combinedValue: "{field}：{applied} 替换了来自 {device} 的 {replaced}", combinedBoth: "{field}：在此处和 {device} 上都更改过，采用此处的更改", combinedFile: "文件：在此处和 {device} 上都更改过，采用 {device} 的文件", combinedDeleted: "已在 {device} 上永久删除，此处的更改未采用", combinedKept: "已在此处删除，但因在 {device} 上更改过而保留", combinedQuoted: "“{value}”", combinedEmpty: "（空）", combinedSetting: "资料库设置", combinedName: "名称", combinedDescription: "说明", combinedTypeFields: "文档类型的字段", combinedDetails: "详细信息", combinedOtherDevice: "另一台设备", combinedRestore: "恢复", combinedDismiss: "忽略", combinedRestored: "已恢复：{field}为 {value}", combinedNone: "没有需要查看的内容了", combinedAskTitle: "恢复此值？", combinedAskText: "{field}又被更改过，现在是 {current}。要替换为 {replaced} 吗？", combinedRestoreFailed: "无法恢复：{error}", combinedDismissFailed: "无法忽略：{error}", combinedDateAdded: "添加日期",
       trayTitle: "新扫描件", trayBannerSingular: "1 份新扫描件", trayBannerPlural: "{count} 份新扫描件", trayShow: "显示", trayNone: "没有新扫描件", trayPageSingular: "1 页", trayPagePlural: "{count} 页", trayAddTo: "添加到“{name}”", trayDeleteTitle: "删除此扫描件？", trayDeleteText: "中枢会将其保留 30 天。", trayUnavailable: "暂时无法加载扫描件", trayNotLoaded: "无法加载此扫描件。请重试。", trayNotAdded: "无法添加此扫描件。", trayIncomplete: "扫描不完整：扫描仪提前停止", trayAdding: "正在添加…", trayAddingOn: "正在 {device} 上添加…", trayRecognizing: "正在识别文字…", trayNoText: "未找到文字", trayAdded: "已添加到“{name}”。", trayDuplicate: "已在“{name}”中。", trayOpenLibrary: "打开一个资料库以添加此扫描件。", trayPrevPage: "上一页", trayNextPage: "下一页",
       toolbarDevices: "🔗 Dossiary Sync…", devicesDialogTitle: "Dossiary Sync", devicesLooking: "正在查找 Dossiary Sync…", devicesClose: "关闭", devicesNotRunningTitle: "Dossiary Sync 未在这台 Mac 上运行。", devicesNotRunningText: "Dossiary Sync 是一个独立的小应用，用于将你的资料库共享给 iPhone 和 iPad 上的 Dossiary 应用以及 Raspberry Pi 副本。请安装它，用它共享一个资料库，然后再次查找。", devicesGetSync: "获取 Dossiary Sync", devicesLookAgain: "再次查找", devicesConnectText: "连接一次，这个页面就能在你编辑同步资料库时保护它们。随后 Dossiary Sync 会在这台 Mac 上以通知显示一个代码。", syncConnectedText: "已连接到这台 Mac 上的 Dossiary Sync。同步资料库打开期间，这个页面会通过 Dossiary Sync 检查它，从而获取更新的版本并保护你的更改。", devicesConnectButton: "连接", devicesConnectAgain: "Dossiary Sync 不再接受此浏览器。请重新连接。", devicesTooSoonSingular: "Dossiary Sync 刚刚显示过代码。请在 {seconds} 秒后重试。", devicesTooSoonPlural: "Dossiary Sync 刚刚显示过代码。请在 {seconds} 秒后重试。", devicesSyncUnreachable: "Dossiary Sync 没有响应。它还在运行吗？", devicesRequestFailed: "Dossiary Sync 拒绝了请求（{status}）。", devicesRequestFailedWith: "{message}（{status}）", devicesCodeLabel: "输入通知中显示的代码", devicesCodeSubmit: "连接", devicesCodeNoNotification: "没有看到通知？可能在系统设置中关闭了 Dossiary Sync 的通知；代码也会写入它的日志。代码有效期为 5 分钟。", devicesNewCode: "显示新代码", devicesCodeEmpty: "请先输入代码。", devicesWrongCode: "该代码无效，可能已过期。请显示新代码后重试。", devicesDisconnect: "断开连接", devicesDisconnected: "已与 Dossiary Sync 断开连接。", devicesUnexpectedAnswer: "Dossiary Sync 发送了 Dossiary 无法理解的应答。Dossiary Sync 是否为最新版本？", 
       deleteLibraryKeptAside: "尚未保存的内容已保留在其中的“{folder}”里。", deleteLibraryKeptAsideFailed: "尚未保存的内容无法另行保留：{error}", syncLibraryDeletedTitle: "资料库已删除", syncLibraryDeletedElsewhere: "“{name}”已在 {device} 上删除。它的文件夹在这台 Mac 的废纸篓中。",
@@ -2406,6 +2419,7 @@
       exportTitleLabel: "標題（可選）", exportDescriptionLabel: "說明（可選）", exportDetailsFileHint: "與 index.csv 儲存在一起，匯入該資料夾時顯示。資料庫本身不會改變。", importAboutExport: "關於此匯出",
       toolbarImportFolder: '📂 匯入資料夾或以前的匯出…', importModalTitle: '匯入資料夾或以前的匯出', importIntro: '將你選擇的資料夾中的每個檔案新增為新文件。如果資料夾中有 index.csv（由匯出功能寫入），其中列出的每個檔案都會獲得標題、日期、分類、標籤和其他資訊；其他檔案會進入收件匣等待審閱。資料夾本身不會更改，資料庫中已有的檔案會被跳過。', importChooseFolderBtn: '選擇資料夾…', importInsideLibrary: '該資料夾位於此資料庫內。請選擇資料庫以外的資料夾。', importNoFiles: '「{folder}」中沒有可匯入的檔案。', importIndexNoFileColumn: '缺少「檔案」欄', importIndexUnreadable: '無法使用 index.csv（{error}），因此新增檔案時未包含其資訊。', importProgress: '正在匯入第 {done} 個，共 {total} 個…', importDone: '已從「{folder}」匯入。', importCountAdded: '已新增：{count}', importCountWithDetails: '帶有 index.csv 中的資訊：{count}', importCountForReview: '在收件匣中等待審閱：{count}', importCountDuplicates: '已在資料庫中，已跳過：{count}', importCountFailed: '無法匯入：{count}', importCountUnmatched: 'index.csv 中沒有對應檔案的列：{count}', importIndexFound: '此資料夾中有 {count} 個檔案列在 index.csv 中。', importIndexFoundOne: '此資料夾中有 1 個檔案列在 index.csv 中。', importAddLabel: '將匯入的文件加入收藏集', importAddNone: '不加入收藏集', importAddExisting: '現有收藏集', importAddNew: '新建收藏集', importNewNamePlaceholder: '收藏集名稱', importNameTaken: '已存在同名收藏集。請在「現有收藏集」下選擇它。', importRunBtn: '匯入', importCountCollection: '已加入收藏集「{name}」：{count}', importCollectionFailed: '文件已匯入，但無法儲存收藏集。', importExtraIndexSkipped: '已跳過來自其他匯出的 {count} 個額外索引檔案。', importExportsFound: '此資料夾包含 {count} 個匯出。', importExportsFoundOne: '此資料夾包含 1 個匯出。', importExportFiles: '列出 {count} 個檔案', importExportFilesOne: '列出 1 個檔案', importExportsNewPerExport: '為每個匯出新建收藏集', importExportProgress: "正在匯入第 {n} 個匯出（共 {total} 個）：{name}…", importExportDocProgress: "正在匯入第 {n} 個匯出（共 {total} 個）：{name} — 第 {doc} 份文件，共 {count} 份…", importExportsSummaryHeading: '已從「{folder}」匯入的匯出：{count}', importExportFailed: '無法匯入此匯出：{error}',
       toolbarButtonsMenu: '👁 工具列按鈕…', toolbarButtonsTitle: '工具列按鈕', toolbarButtonsHint: '取消勾選你不使用的按鈕。此設定按資料庫儲存；「新增文件」和「工具」始終保留。',
+      combinedTitle: "在兩台裝置上更改過", combinedBanner: "在此處和另一台裝置上都更改過：{count}", combinedIntro: "Dossiary Sync 已將此處的更改與另一台裝置的更改合併。項目會在 30 天後消失。", combinedValue: "{field}：{applied} 取代了來自 {device} 的 {replaced}", combinedBoth: "{field}：在此處和 {device} 上都更改過，採用此處的更改", combinedFile: "檔案：在此處和 {device} 上都更改過，採用 {device} 的檔案", combinedDeleted: "已在 {device} 上永久刪除，此處的更改未採用", combinedKept: "已在此處刪除，但因在 {device} 上更改過而保留", combinedQuoted: "「{value}」", combinedEmpty: "（空）", combinedSetting: "資料庫設定", combinedName: "名稱", combinedDescription: "說明", combinedTypeFields: "文件類型的欄位", combinedDetails: "詳細資訊", combinedOtherDevice: "另一台裝置", combinedRestore: "還原", combinedDismiss: "忽略", combinedRestored: "已還原：{field}為 {value}", combinedNone: "沒有需要查看的內容了", combinedAskTitle: "還原此值？", combinedAskText: "{field}又被更改過，現在是 {current}。要取代為 {replaced} 嗎？", combinedRestoreFailed: "無法還原：{error}", combinedDismissFailed: "無法忽略：{error}", combinedDateAdded: "加入日期",
       trayTitle: "新掃描件", trayBannerSingular: "1 份新掃描件", trayBannerPlural: "{count} 份新掃描件", trayShow: "顯示", trayNone: "沒有新掃描件", trayPageSingular: "1 頁", trayPagePlural: "{count} 頁", trayAddTo: "新增到「{name}」", trayDeleteTitle: "刪除此掃描件？", trayDeleteText: "中樞會將其保留 30 天。", trayUnavailable: "目前無法載入掃描件", trayNotLoaded: "無法載入此掃描件。請再試一次。", trayNotAdded: "無法新增此掃描件。", trayIncomplete: "掃描不完整：掃描器提前停止", trayAdding: "正在新增…", trayAddingOn: "正在 {device} 上新增…", trayRecognizing: "正在辨識文字…", trayNoText: "找不到文字", trayAdded: "已加入「{name}」。", trayDuplicate: "已在「{name}」中。", trayOpenLibrary: "打開一個資料庫以新增此掃描件。", trayPrevPage: "上一頁", trayNextPage: "下一頁",
       toolbarDevices: "🔗 Dossiary Sync…", devicesDialogTitle: "Dossiary Sync", devicesLooking: "正在尋找 Dossiary Sync…", devicesClose: "關閉", devicesNotRunningTitle: "Dossiary Sync 未在這台 Mac 上執行。", devicesNotRunningText: "Dossiary Sync 是一個獨立的小應用程式，用於將你的資料庫共享給 iPhone 和 iPad 上的 Dossiary 應用程式以及 Raspberry Pi 副本。請安裝它，用它共享一個資料庫，然後再次尋找。", devicesGetSync: "取得 Dossiary Sync", devicesLookAgain: "再次尋找", devicesConnectText: "連線一次，這個頁面就能在你編輯同步資料庫時保護它們。隨後 Dossiary Sync 會在這台 Mac 上以通知顯示一個代碼。", syncConnectedText: "已連線至這台 Mac 上的 Dossiary Sync。同步資料庫打開期間，這個頁面會透過 Dossiary Sync 檢查它，從而取得更新的版本並保護你的更改。", devicesConnectButton: "連線", devicesConnectAgain: "Dossiary Sync 不再接受此瀏覽器。請重新連線。", devicesTooSoonSingular: "Dossiary Sync 剛剛顯示過代碼。請在 {seconds} 秒後重試。", devicesTooSoonPlural: "Dossiary Sync 剛剛顯示過代碼。請在 {seconds} 秒後重試。", devicesSyncUnreachable: "Dossiary Sync 沒有回應。它還在執行嗎？", devicesRequestFailed: "Dossiary Sync 拒絕了請求（{status}）。", devicesRequestFailedWith: "{message}（{status}）", devicesCodeLabel: "輸入通知中顯示的代碼", devicesCodeSubmit: "連線", devicesCodeNoNotification: "沒有看到通知？可能在系統設定中關閉了 Dossiary Sync 的通知；代碼也會寫入它的日誌。代碼有效期為 5 分鐘。", devicesNewCode: "顯示新代碼", devicesCodeEmpty: "請先輸入代碼。", devicesWrongCode: "該代碼無效，可能已過期。請顯示新代碼後重試。", devicesDisconnect: "中斷連線", devicesDisconnected: "已與 Dossiary Sync 中斷連線。", devicesUnexpectedAnswer: "Dossiary Sync 傳送了 Dossiary 無法理解的應答。Dossiary Sync 是否為最新版本？", 
       deleteLibraryKeptAside: "尚未儲存的內容已保留在其中的「{folder}」裡。", deleteLibraryKeptAsideFailed: "尚未儲存的內容無法另行保留：{error}", syncLibraryDeletedTitle: "資料庫已刪除", syncLibraryDeletedElsewhere: "「{name}」已在 {device} 上刪除。它的資料夾在這台 Mac 的垃圾桶中。",
@@ -2908,6 +2922,7 @@
       importExportsSummaryHeading: "«{folder}»-ից ներմուծված արտահանումներ՝ {count}",
       importExportFailed: "Այս արտահանումը չհաջողվեց ներմուծել՝ {error}",
       toolbarButtonsMenu: "👁 Գործիքագոտու կոճակներ…",
+      combinedTitle: "Փոխվել է երկու սարքում", combinedBanner: "Փոխվել է այստեղ և մեկ այլ սարքում՝ {count}", combinedIntro: "Dossiary Sync-ը միավորել է այստեղ արված փոփոխությունները մեկ այլ սարքի փոփոխությունների հետ։ Գրառումներն անհետանում են 30 օր հետո։", combinedValue: "{field}․ {applied} արժեքը փոխարինել է {replaced} արժեքին (սարքը՝ {device})", combinedBoth: "{field}․ փոխվել է այստեղ և մեկ այլ սարքում ({device}), գործում է այստեղի փոփոխությունը", combinedFile: "Ֆայլ․ փոխվել է այստեղ և մեկ այլ սարքում ({device}), գործում է մյուս սարքի ֆայլը", combinedDeleted: "Ընդմիշտ ջնջվել է մեկ այլ սարքում ({device}), այստեղի փոփոխությունները չեն կիրառվել", combinedKept: "Ջնջվել է այստեղ, բայց պահպանվել է, քանի որ փոխվել է մեկ այլ սարքում ({device})", combinedQuoted: "«{value}»", combinedEmpty: "(դատարկ)", combinedSetting: "Գրադարանի կարգավորում", combinedName: "Անուն", combinedDescription: "Նկարագրություն", combinedTypeFields: "Փաստաթղթի տեսակի դաշտերը", combinedDetails: "Մանրամասներ", combinedOtherDevice: "անհայտ", combinedRestore: "Վերականգնել", combinedDismiss: "Անտեսել", combinedRestored: "Վերականգնվել է․ {field}՝ {value}", combinedNone: "Դիտելու ոչինչ չի մնացել", combinedAskTitle: "Վերականգնե՞լ այս արժեքը", combinedAskText: "{field} դաշտը կրկին փոխվել է և այժմ {current} է։ Փոխարինե՞լ այն {replaced} արժեքով։", combinedRestoreFailed: "Չհաջողվեց վերականգնել․ {error}", combinedDismissFailed: "Չհաջողվեց անտեսել․ {error}", combinedDateAdded: "Ավելացման ամսաթիվ",
       trayTitle: "Նոր սկաններ", trayBannerSingular: "1 նոր սկան", trayBannerPlural: "{count} նոր սկան", trayShow: "Ցույց տալ", trayNone: "Նոր սկաններ չկան", trayPageSingular: "1 էջ", trayPagePlural: "{count} էջ", trayAddTo: "Ավելացնել «{name}»-ին", trayDeleteTitle: "Ջնջե՞լ այս սկանը", trayDeleteText: "Հաբը այն պահում է 30 օր։", trayUnavailable: "Սկաններն այս պահին հնարավոր չէ բեռնել", trayNotLoaded: "Այս սկանը հնարավոր չեղավ բեռնել։ Փորձեք նորից։", trayNotAdded: "Այս սկանը հնարավոր չեղավ ավելացնել։", trayIncomplete: "Սկանը թերի է․ սկաները ժամանակից շուտ կանգ է առել", trayAdding: "Ավելացվում է…", trayAddingOn: "Ավելացվում է {device}-ում…", trayRecognizing: "Տեքստը ճանաչվում է…", trayNoText: "Տեքստ չի գտնվել", trayAdded: "Ավելացվել է «{name}»-ին։", trayDuplicate: "Արդեն կա «{name}»-ում։", trayOpenLibrary: "Բացեք գրադարան՝ այս սկանն ավելացնելու համար։", trayPrevPage: "Նախորդ էջը", trayNextPage: "Հաջորդ էջը",
       toolbarDevices: "🔗 Dossiary Sync…", devicesDialogTitle: "Dossiary Sync", devicesLooking: "Dossiary Sync-ի որոնում…", devicesClose: "Փակել", devicesNotRunningTitle: "Dossiary Sync-ը այս Mac-ում չի աշխատում։", devicesNotRunningText: "Dossiary Sync-ը փոքր առանձին հավելված է, որը ձեր գրադարանները կիսում է iPhone-ի և iPad-ի Dossiary հավելվածի և Raspberry Pi պատճենի հետ։ Տեղադրեք այն, կիսեք դրանով գրադարան և նորից որոնեք։", devicesGetSync: "Ստանալ Dossiary Sync-ը", devicesLookAgain: "Նորից որոնել", devicesConnectText: "Միացեք մեկ անգամ, որպեսզի այս էջը պաշտպանի համաժամեցված գրադարանները, մինչ դուք դրանք խմբագրում եք։ Այնուհետև Dossiary Sync-ը այս Mac-ում ծանուցման մեջ ցույց կտա կոդ։", syncConnectedText: "Միացված է այս Mac-ի Dossiary Sync-ին։ Քանի դեռ համաժամեցված գրադարանը բաց է, այս էջը այն ստուգում է Dossiary Sync-ի հետ, որպեսզի ստանա ավելի նոր տարբերակները և պաշտպանի ձեր փոփոխությունները։", devicesConnectButton: "Միանալ", devicesConnectAgain: "Dossiary Sync-ն այլևս չի ընդունում այս դիտարկիչը։ Միացեք նորից։", devicesTooSoonSingular: "Dossiary Sync-ը հենց նոր կոդ է ցույց տվել։ Փորձեք նորից {seconds} վայրկյանից։", devicesTooSoonPlural: "Dossiary Sync-ը հենց նոր կոդ է ցույց տվել։ Փորձեք նորից {seconds} վայրկյանից։", devicesSyncUnreachable: "Dossiary Sync-ը չպատասխանեց։ Արդյո՞ք այն դեռ աշխատում է։", devicesRequestFailed: "Dossiary Sync-ը մերժեց հարցումը ({status})։", devicesRequestFailedWith: "{message} ({status})", devicesCodeLabel: "Մուտքագրեք ծանուցման մեջ ցուցադրված կոդը", devicesCodeSubmit: "Միանալ", devicesCodeNoNotification: "Ծանուցում չկա՞։ Հնարավոր է՝ Dossiary Sync-ի ծանուցումներն անջատված են System Settings-ում. կոդը գրված է նաև նրա մատյանում։ Կոդը վավեր է 5 րոպե։", devicesNewCode: "Ցույց տալ նոր կոդ", devicesCodeEmpty: "Նախ մուտքագրեք կոդը։", devicesWrongCode: "Այդ կոդը չաշխատեց։ Հնարավոր է՝ ժամկետն անցել է. ցույց տվեք նոր կոդ և փորձեք նորից։", devicesDisconnect: "Անջատվել", devicesDisconnected: "Անջատվեցիք Dossiary Sync-ից։", devicesUnexpectedAnswer: "Dossiary Sync-ն ուղարկեց պատասխան, որը Dossiary-ն չի հասկանում։ Արդյո՞ք Dossiary Sync-ը թարմացված է։", 
       deleteLibraryKeptAside: "Այն, ինչ դեռ պահված չէր, պահվել է դրա ներսում՝ «{folder}»-ում։", deleteLibraryKeptAsideFailed: "Այն, ինչ դեռ պահված չէր, հնարավոր չեղավ առանձին պահել․ {error}", syncLibraryDeletedTitle: "Գրադարանը ջնջվեց", syncLibraryDeletedElsewhere: "«{name}»-ը ջնջվեց {device}-ում։ Դրա թղթապանակը այս Mac-ի Աղբարկղում է։",
@@ -3737,6 +3752,7 @@
     // re-render too, via setStatusLive()'s remembered builder function.
     if(lastStatusBuild){ setStatusLive(lastStatusBuild, lastStatusKind); }
     renderTray();
+    renderCombined();
   }
 
   // The footer's User Guide link is a real external link (GitHub's rendered
@@ -8913,7 +8929,7 @@
   // Every file in the library folder, as [pathParts, fileHandle], skipping
   // macOS clutter, library.sqlite (written from memory instead), the sync
   // bookkeeping (.dossiary-sync.json, the base marker .dossiary-base.json and
-  // .kept-aside/) and an unfinished-backup marker left by a backup opened as a library.
+  // .kept-aside/, .dossiary-combined/) and an unfinished-backup marker left by a backup opened as a library.
   async function listLibraryFiles(dirHandle, prefix = []){
     const out = [];
     for await (const [name, handle] of dirHandle.entries()){
@@ -8921,7 +8937,7 @@
       if(!prefix.length && name === 'library.sqlite') continue;
       if(!prefix.length && isIncompleteMarkerName(name)) continue;
       // Dossiary Sync's own: a backup opened as a library mustn't pass for the synced original.
-      if(!prefix.length && (name === '.dossiary-sync.json' || name === '.dossiary-base.json' || name === '.kept-aside')) continue;
+      if(!prefix.length && (name === '.dossiary-sync.json' || name === '.dossiary-base.json' || name === '.kept-aside' || name === COMBINED_FOLDER)) continue;
       if(handle.kind === 'directory') out.push(...await listLibraryFiles(handle, [...prefix, name]));
       else out.push([[...prefix, name], handle]);
     }
@@ -10803,7 +10819,7 @@
       if(!target.disabled) target.click();
       return;
     }
-    if(modalRoot.innerHTML !== '' || trayOpen || currentView === 'reports') return;
+    if(modalRoot.innerHTML !== '' || trayOpen || combinedOpen || currentView === 'reports') return;
     if(e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || '';
     // Buttons and links keep their own Enter/Space behavior.
@@ -18198,6 +18214,7 @@
   // version, versions Dossiary Sync kept aside, and a deletion elsewhere.
   // No sync file → no admin calls about a library (New scans asks for the hub's tray on its own).
   const SYNC_FILE_NAME = '.dossiary-sync.json';
+  const COMBINED_FOLDER = '.dossiary-combined';   // what Dossiary Sync combined (readCombined())
   // The base marker: right after every write of library.sqlite in a synced
   // library, {version, sha256, writtenAt} -- the hub version this tab's
   // memory is based on and the hash of the bytes just written. Dossiary Sync pushes
@@ -18311,6 +18328,7 @@
     if(root !== rootDirHandle) return;
     syncLibrary = found;
     if(syncLibrary) startSyncTimer();
+    readCombined();
     // Read after library.sqlite (a new library): if the file on disk isn't
     // what this tab loaded or wrote, it may be newer than the version just
     // read -- reload as soon as nothing is in the way.
@@ -18325,6 +18343,7 @@
     stopSyncTimer();
     syncLibraryGone = null; syncSeenLive = false;
     syncLibrary = null;
+    closeCombinedDialog(); combinedEntries = []; renderCombined();
     syncLoadedHash = null; syncLastWrittenHash = null; syncWroteSinceLoad = false;
     syncWrittenHashes = [];
     diskState = newDiskState();
@@ -18824,6 +18843,7 @@
       const dialogOpen = modalRoot.innerHTML !== '' || modalOverRoot.innerHTML !== '';
       if(!dialogOpen && syncPersonFlowPending && syncPersonFlowHold === 0 && !syncDirty() && syncPersistsInFlight === 0) syncPersonFlowPending = false;
       await pollSyncState();
+      await readCombined();
     }finally{
       syncTickRunning = false;
     }
@@ -19127,6 +19147,7 @@
       tableWrap.scrollTop = scrollTop;
       tableWrap.scrollLeft = scrollLeft;
       openDetail(selectedDocId);
+      renderCombined();   // its documents and values
       syncReloadCount++;
       return true;
     }catch(e){
@@ -19147,6 +19168,265 @@
   window.__DEBUG_checkReservedDocId = (res) => { try{ checkReservedDocId(res); return { ok: true }; }catch(e){ return { ok: false, idTaken: !!e.idTaken, message: e.message }; } };
   window.__DEBUG_releaseDocId = (res) => releaseDocId(res);
   window.__DEBUG_nextDocId = () => nextDocId;
+
+  // ---- Changed here and on another device ----
+  // Dossiary Sync combines a change made here with the hub's newer version (dossiary-sync
+  // docs/superpowers/specs/2026-12-24-combine-changes-design.md) and says in <library>/.dossiary-combined/<time>.json what
+  // replaced what. It creates those files and expires them; this page only ever removes entries (another program may do so
+  // too, so every change starts from the file as it is now). A file of another format is ignored and left alone. Restore is an
+  // ordinary edit of the document with that uid. The dialog has a root of its own, as New scans: ensureCurrentVersion() may
+  // reload underneath it.
+  const combinedRoot = el('combined-root');
+  let combinedEntries = [];      // {file, at, device, entry}, newest file first
+  let combinedOpen = false, combinedBusy = false, combinedResult = null;
+  let combinedQueue = Promise.resolve();   // one read or removal at a time
+  function combinedTurn(work){
+    const turn = combinedQueue.then(work);
+    combinedQueue = turn.catch(() => {});
+    return turn;
+  }
+  const combinedFolder = (root) => root.getDirectoryHandle(COMBINED_FOLDER);
+
+  // → the file's content, or null when it isn't one this page understands
+  function parseCombined(text){
+    let data = null;
+    try{ data = JSON.parse(text); }catch(e){ return null; }
+    if(!data || data.format !== 1 || !Array.isArray(data.entries)) return null;
+    return data.entries.every(x => x && typeof x.id === 'string' && typeof x.kind === 'string' && typeof x.detail === 'string') ? data : null;
+  }
+
+  function readCombined(){
+    return combinedTurn(async () => {
+      const root = rootDirHandle, lib = syncLibrary, found = [];
+      if(root && lib){
+        try{
+          for await (const [name, handle] of (await combinedFolder(root)).entries()){
+            if(handle.kind !== 'file' || !name.endsWith('.json') || name.startsWith('.')) continue;
+            let data = null;
+            try{ data = parseCombined(await (await handle.getFile()).text()); }catch(e){ /* removed meanwhile */ }
+            if(data) for(const entry of data.entries) found.push({ file: name, at: Date.parse(data.at) || 0, device: typeof data.device === 'string' ? data.device : '', entry });
+          }
+        }catch(e){ /* no such folder: nothing to tell */ }
+      }
+      if(root !== rootDirHandle || lib !== syncLibrary) return;
+      combinedEntries = found.sort((a, b) => b.at - a.at || (a.file < b.file ? 1 : a.file > b.file ? -1 : 0));
+      renderCombined();
+    });
+  }
+
+  async function removeCombined(item){
+    const root = rootDirHandle;
+    await combinedTurn(async () => {
+      let dir, data;
+      try{
+        dir = await combinedFolder(root);
+        data = parseCombined(await (await (await dir.getFileHandle(item.file)).getFile()).text());
+      }catch(e){
+        if(e && e.name === 'NotFoundError') return;   // gone already
+        throw e;
+      }
+      if(!data) return;
+      data.entries = data.entries.filter(x => x.id !== item.entry.id);
+      if(!data.entries.length){ await dir.removeEntry(item.file); return; }
+      const writable = await (await dir.getFileHandle(item.file)).createWritable();
+      await writable.write(JSON.stringify(data, null, 2));
+      await writable.close();
+    });
+    await readCombined();
+  }
+
+  const COMBINED_COLUMNS = { title: 'editTitleLabel', category: 'editCategoryLabel', subcategory: 'editSubcategoryLabel', document_type: 'editDocTypeLabel',
+    date: 'editDateLabel', import_date: 'combinedDateAdded', notes: 'captureNotesLabel' };
+  const combinedFieldName = (detail) => detail.startsWith('field:') ? detail.slice(6) : null;
+
+  function combinedLabel(entry){
+    const detail = entry.detail, at = detail.indexOf(':'), rest = detail.slice(at + 1);
+    if(COMBINED_COLUMNS[detail]) return t(COMBINED_COLUMNS[detail]);
+    if(at > 0 && ['field', 'reminder'].includes(detail.slice(0, at))) return rest;
+    if(detail.startsWith('setting:')) return t('combinedSetting');
+    if(detail.startsWith('description:')) return t('combinedDescription');
+    if(detail.startsWith('typeFields:')) return t('combinedTypeFields');
+    if(detail === 'splits') return t('splitsLabel');
+    return detail === 'name' ? t('combinedName') : t('combinedDetails');
+  }
+  function combinedValueText(entry, value){
+    if(value == null || value === '') return t('combinedEmpty');
+    const field = combinedFieldName(entry.detail);
+    const text = field ? formatCustomFieldValue(field, String(value))
+      : ['date', 'import_date'].includes(entry.detail) ? formatDate(String(value)) : String(value);
+    return t('combinedQuoted', { value: text });
+  }
+  // Values a person can read; the rest (a rule, a folder's number, a switch) only says that it changed.
+  const combinedReadable = (detail) => !!COMBINED_COLUMNS[detail] || detail === 'name' || detail === 'splits' || /^(field|reminder|setting|description|typeFields):/.test(detail);
+  function combinedSentence({ device, entry }){
+    const from = device || t('combinedOtherDevice');
+    if(entry.kind === 'file') return t('combinedFile', { device: from });
+    if(entry.kind === 'deletedOnHub') return t('combinedDeleted', { device: from });
+    if(entry.kind === 'keptOnHub') return t('combinedKept', { device: from });
+    const field = combinedLabel(entry);
+    if(entry.kind !== 'value' || !combinedReadable(entry.detail)) return t('combinedBoth', { field, device: from });
+    return combinedFill('combinedValue', { field, applied: combinedValueText(entry, entry.applied), replaced: combinedValueText(entry, entry.replaced), device: from });
+  }
+  // t() fills one placeholder after the other; a value may itself hold "{device}".
+  function combinedFill(key, values){
+    return t(key).replace(/\{(\w+)\}/g, (all, name) => name in values ? String(values[name]) : all);
+  }
+
+  // → the open document the entry is about, by its uid; its number may have changed.
+  function combinedDocs(){
+    const byUid = new Map();
+    if(db) for(const [id, uid] of queryAll('SELECT id, uid FROM documents').rows) if(uid) byUid.set(uid, id);
+    return byUid;
+  }
+  function combinedTarget(entry, byUid = combinedDocs()){
+    if(entry.kind !== 'value' || entry.restorable !== true || !entry.docUid) return null;
+    const id = byUid.get(entry.docUid), d = id === undefined ? null : allDocs.find(x => x.id === id);
+    if(!d) return null;
+    const field = combinedFieldName(entry.detail);
+    if(field === null) return COMBINED_COLUMNS[entry.detail] ? { d, column: entry.detail, current: d[entry.detail] || '' } : null;
+    const def = fieldDefs.find(f => f.name === field);
+    if(!def || def.type === 'person') return null;
+    const value = (d.customFields || {})[field];
+    return { d, field, fieldId: def.id, current: value == null ? '' : String(value) };
+  }
+
+  function renderCombined(){
+    const count = combinedEntries.length;
+    el('combined-banner').style.display = count ? 'flex' : 'none';
+    el('combined-banner-text').textContent = t('combinedBanner', { count });
+    if(!combinedOpen) return;
+    el('combined-result').textContent = combinedResult ? combinedResult() : '';
+    const byUid = combinedDocs();
+    const html = !count ? `<p class="scan-dialog-text">${t('combinedNone')}</p>` : combinedEntries.map(item => {
+      const { entry } = item;
+      const id = entry.docUid ? byUid.get(entry.docUid) : undefined, d = id === undefined ? null : allDocs.find(x => x.id === id);
+      const title = (d && d.title) || entry.title || entry.item || '—';
+      return `
+      <div class="combined-row" data-id="${escapeHtml(entry.id)}">
+        <span class="doc-title">${escapeHtml(title)}</span>
+        <div class="combined-text">${escapeHtml(combinedSentence(item))}</div>
+        <div class="tray-row-actions">
+          ${combinedTarget(entry, byUid) ? `<button type="button" class="primary combined-restore-btn" ${combinedBusy ? 'disabled' : ''}>${t('combinedRestore')}</button>` : ''}
+          <button type="button" class="combined-dismiss-btn" ${combinedBusy ? 'disabled' : ''}>${t('combinedDismiss')}</button>
+        </div>
+      </div>`;
+    }).join('');
+    const list = el('combined-list');
+    if(list.__html === html) return;
+    const row = list.contains(document.activeElement) ? document.activeElement.closest('.combined-row') : null;
+    const kind = row && (document.activeElement.classList.contains('combined-restore-btn') ? '.combined-restore-btn' : '.combined-dismiss-btn');
+    list.__html = html;
+    list.innerHTML = html;
+    if(row){
+      const again = [...list.querySelectorAll('.combined-row')].find(r => r.dataset.id === row.dataset.id);
+      const target = again && again.querySelector(kind);
+      (target && !target.disabled ? target : el('combined-close-btn')).focus();
+    }
+  }
+
+  function openCombinedDialog(){
+    if(combinedOpen) return;
+    combinedOpen = true; combinedResult = null;
+    combinedRoot.innerHTML = `
+      <div class="backdrop" id="combined-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" id="combined-dialog" aria-labelledby="combined-title">
+          <button class="modal-close" id="combined-close-btn" data-i18n-aria-label="detailCloseAriaLabel" aria-label="${t('detailCloseAriaLabel')}">✕</button>
+          <h2 id="combined-title" data-i18n="combinedTitle">${t('combinedTitle')}</h2>
+          <p class="scan-dialog-text" data-i18n="combinedIntro">${t('combinedIntro')}</p>
+          <p class="scan-dialog-text" id="combined-result" role="status"></p>
+          <div id="combined-list"></div>
+        </div>
+      </div>`;
+    el('combined-close-btn').addEventListener('click', closeCombinedDialog);
+    el('combined-backdrop').addEventListener('click', (e) => { if(e.target.id === 'combined-backdrop') closeCombinedDialog(); });
+    el('combined-list').addEventListener('click', (e) => {
+      const button = e.target.closest('button'), row = e.target.closest('.combined-row');
+      const item = row && combinedEntries.find(x => x.entry.id === row.dataset.id);
+      if(!button || !item || combinedBusy) return;
+      runCombined(item, button.classList.contains('combined-restore-btn'));
+    });
+    document.addEventListener('keydown', onCombinedKeydown);
+    renderCombined();
+    el('combined-close-btn').focus();
+  }
+  function onCombinedKeydown(e){
+    if(e.key === 'Escape' && modalRoot.innerHTML === '' && modalOverRoot.innerHTML === '') closeCombinedDialog();
+  }
+  function closeCombinedDialog(){
+    if(!combinedOpen) return;
+    combinedOpen = false;
+    document.removeEventListener('keydown', onCombinedKeydown);
+    combinedRoot.innerHTML = '';
+    if(el('combined-banner').style.display !== 'none') el('combined-show-btn').focus();
+  }
+
+  async function runCombined(item, restore){
+    combinedBusy = true; combinedResult = null;
+    renderCombined();
+    try{
+      if(restore) await restoreCombined(item);
+      else await removeCombined(item);
+    }catch(e){
+      const error = (e && e.message) || String(e);
+      combinedResult = () => t(restore ? 'combinedRestoreFailed' : 'combinedDismissFailed', { error });
+    }finally{
+      combinedBusy = false;
+      // The button pressed is disabled or gone by now: the focus stays in the dialog.
+      renderCombined();
+      if(combinedOpen && modalRoot.innerHTML === '' && !combinedRoot.contains(document.activeElement)) el('combined-close-btn').focus();
+    }
+  }
+
+  async function restoreCombined(item){
+    const root = rootDirHandle, entry = item.entry, wanted = entry.replaced == null ? '' : String(entry.replaced);
+    // Why nothing was written is on the status line, which the dialog covers.
+    const refused = () => { const text = el('status').textContent; combinedResult = () => text; };
+    let accepted = entry.applied == null ? '' : String(entry.applied);   // the value the person knows is being replaced
+    for(;;){
+      if(!await ensureCurrentVersion()){ if(root === rootDirHandle) refused(); return; }
+      await readCombined();   // dismissed or restored elsewhere meanwhile?
+      if(root !== rootDirHandle || !combinedEntries.some(x => x.file === item.file && x.entry.id === entry.id)) return;
+      const target = combinedTarget(entry);
+      if(!target) return;
+      if(target.current === wanted || target.current === accepted){
+        // The value may already be there but unsaved (an earlier try whose save failed).
+        if((target.current !== wanted || syncDirty()) && !await writeCombined(target, wanted)){ if(root === rootDirHandle) refused(); return; }
+        if(root !== rootDirHandle) return;
+        combinedResult = () => combinedFill('combinedRestored', { field: combinedLabel(entry), value: combinedValueText(entry, wanted) });
+        await removeCombined(item);
+        return;
+      }
+      const ok = await showSyncChoiceModal({
+        ids: { layer: 'combined-ask-layer', dialog: 'combined-ask-dialog', ok: 'combined-ask-ok-btn', cancel: 'combined-ask-cancel-btn' },
+        title: t('combinedAskTitle'),
+        paragraphs: [escapeHtml(combinedFill('combinedAskText', { field: combinedLabel(entry), current: combinedValueText(entry, target.current), replaced: combinedValueText(entry, wanted) }))],
+        okLabel: t('combinedRestore'),
+      });
+      if(!ok || root !== rootDirHandle) return;
+      accepted = target.current;   // and once more from the start: it may have changed while the question was open
+    }
+  }
+
+  // → true once it is on disk
+  async function writeCombined({ d, column, field, fieldId }, value){
+    if(column){
+      d[column] = value || null;
+      db.run(`UPDATE documents SET ${column} = ? WHERE id = ?`, [d[column], d.id]);
+    }else{
+      db.run('DELETE FROM document_field_values WHERE document_id = ? AND field_id = ?', [d.id, fieldId]);
+      if(value !== '') db.run('INSERT INTO document_field_values (document_id, field_id, value) VALUES (?, ?, ?)', [d.id, fieldId, value]);
+      if(!d.customFields) d.customFields = {};
+      if(value !== '') d.customFields[field] = value; else delete d.customFields[field];
+    }
+    await writeSidecarForDoc(d);
+    const saved = await persistDb();
+    renderStats(); populateFilters(); populateDatalists();
+    render();
+    openDetail(selectedDocId);
+    return saved;
+  }
+
+  el('combined-show-btn').addEventListener('click', openCombinedDialog);
 
   // ---- A library deleted elsewhere ----
   // Deleting libraries moved to Dossiary for Mac in 1.71.0; the page still

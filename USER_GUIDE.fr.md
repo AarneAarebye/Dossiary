@@ -220,6 +220,13 @@ dans sa ligne d'état : les modifications du Mac de ce jour n'ont pas pu être
 combinées et sont conservées en lieu sûr. Sinon, Dossiary affiche une
 notification qui indique le dossier.
 
+Quand un enregistrement sur le Mac rencontre une modification d'un autre
+appareil, un Dossiary Sync à jour combine les deux. Si les deux ont modifié la
+même information d'un document, la valeur du Mac est utilisée, et un avis
+au-dessus des documents l'indique. **Afficher** montre ce qui a été remplacé :
+**Restaurer** rétablit l'autre valeur, **Ignorer** retire seulement l'entrée.
+Les entrées disparaissent après 30 jours.
+
 ## Un rapide tour de tout le reste
 
 Une fois à l'aise avec les bases ci-dessus, il y a d'autres éléments qui

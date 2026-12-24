@@ -51,6 +51,17 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   program connected to the same Dossiary Sync (only the fresh list does; a click in both within the same seconds adds the
   scan twice, accepted). The dialog lives in `#tray-root`, not `#modal-root`: it holds nothing from the library, so
   `ensureCurrentVersion()` may reload underneath it. Tested by `tests/test_new_scans.py`.
+- **Changed on two devices** (1.80.0; `readCombined()`, `renderCombined()`, `restoreCombined()`, `#combined-banner`,
+  `#combined-root`; design in dossiary-sync `docs/superpowers/specs/2026-12-24-combine-changes-design.md`). Dossiary Sync
+  0.48.0 combines a change made here with the hub's newer version and writes what replaced what into
+  `<library>/.dossiary-combined/<time>.json`. It creates and expires those files; **the page only ever removes entries**, always
+  from the file as it is at that moment (another program may do so too), and the file with its last entry. Another `format` or a
+  broken file is ignored and left alone. Read on opening, on every sync tick and after a change; only in a synced library.
+  Restore is an ordinary edit (`ensureCurrentVersion()`, `persistDb()`) of the document **with the entry's uid, never its
+  number**; the entry goes only once the value is on disk. If the document no longer has the value the entry says was applied,
+  it asks first, and looks again after the answer. No Restore for a document or field that is gone. The folder is left out of
+  backups (`listLibraryFiles()`). Values go into texts with `combinedFill()`, since a value may itself hold a placeholder.
+  Tested by `tests/test_combined_notes.py`.
 - **A library deleted elsewhere** (`syncLibraryDeletedElsewhere()`,
   `syncDetachDeleted()`; the page's own Delete library left in 1.71.0 --
   Dossiary for Mac's File › Delete Library… replaces it, spec in dossiary-ios
