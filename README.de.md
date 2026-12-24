@@ -513,6 +513,12 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   hochgeladen wird, zeigt die Statuszeile „Wird auf den Pi hochgeladen…
   m:ss“ mit der bisherigen Dauer, meldet, wenn der Pi nicht erreichbar ist
   oder das Hochladen ein Problem hat, und sagt, wann es fertig ist.
+- **Neue Scans** — ist Dossiary Sync 0.46.0 verbunden, sieht der Admin des
+  Hubs Scans, die ohne Computer am Hub gemacht wurden: Eine Zeile über den
+  Dokumenten (und auf dem Startbildschirm) nennt ihre Zahl. „Anzeigen“ listet
+  sie mit ihren Seiten auf; jeder Scan wird zur geöffneten Bibliothek
+  hinzugefügt, wo er im Posteingang wartet, oder gelöscht (der Hub
+  behält ihn 30 Tage lang).
 - **Aufgeräumte Symbolleiste** — die Symbolleiste enthält, was Sie
   täglich brauchen (Check inbox, Check reminders, Scan, Add document,
   Details, Columns); Gelegentliches — Manage fields, Manage collections,

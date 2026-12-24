@@ -440,6 +440,11 @@ working" problem that motivated this project in the first place.
   line shows "Uploading to the Pi… m:ss" with the time so far, says when
   the Pi can't be reached or the upload has a problem, and says when it is
   done.
+- **New scans** — with Dossiary Sync 0.46.0 connected, the hub's admin sees
+  scans made on the hub without a computer: a line above the documents (and on
+  the start screen) says how many are waiting. "Show" lists them with their
+  pages; each one is added to the open library, where it waits in the Inbox
+  view, or deleted (the hub keeps it for 30 days).
 - **A tidy toolbar** — the toolbar keeps what you use every day (Check
   inbox, Check reminders, Scan, Add document, Details, Columns); occasional
   actions — Manage fields, Manage collections, Library check, and Storage

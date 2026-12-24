@@ -35,6 +35,22 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   meanwhile. `normalizeSyncDevice()` stays for Share's phone list. Tested by
   `tests/test_devices_dialog.py` (a fake `fetch` per scenario; the shared
   stub blocks the real service).
+- **New scans, the hub's tray** (1.79.0; `refreshTray()`, `fileTrayScan()`, `renderTray()`, `#tray-banner`,
+  `#tray-root`; needs Dossiary Sync 0.46.0; design and plan in dossiary-sync `docs/superpowers/specs/2026-12-23-scan-tray-design.md`
+  and `plans/2026-12-24-scan-tray-page.md`). Scans made on the hub without a computer wait there for its admin; the page
+  lists them, shows their pages, adds one to the open library or deletes it. **A page with a token now asks Dossiary Sync
+  (`GET /admin/scans`) even without a synced library**: at load, on connecting, when the tab becomes visible, then every
+  30 s (10 s with the dialog open), never while hidden. A 404 or 409 means "no tray" and shows nothing; it isn't asked again
+  before the next load, connect or return to the tab. Filing: list again, `claim`, download, check that it is a PDF with the
+  announced number of pages, `createReviewDocumentFromFile(file, 'scan-inbox')`, `remove` with `filed`; anything else gives
+  the claim back. A save that was kept aside or failed doesn't count, and a duplicate only counts once nothing is unsaved
+  (an earlier failed save may have left it in memory only). An id is remembered in `localStorage` (`dossiary_scans_filed`)
+  from the save until the hub has been told, so the scan isn't offered twice. **Only the open library can be the target**,
+  since every folder needs the browser's permission; the library is compared before and after each wait. **To the hub all of
+  this Mac is one device**, so its claim doesn't keep two tabs apart (`navigator.locks` does) nor the page and another
+  program connected to the same Dossiary Sync (only the fresh list does; a click in both within the same seconds adds the
+  scan twice, accepted). The dialog lives in `#tray-root`, not `#modal-root`: it holds nothing from the library, so
+  `ensureCurrentVersion()` may reload underneath it. Tested by `tests/test_new_scans.py`.
 - **A library deleted elsewhere** (`syncLibraryDeletedElsewhere()`,
   `syncDetachDeleted()`; the page's own Delete library left in 1.71.0 --
   Dossiary for Mac's File › Delete Library… replaces it, spec in dossiary-ios

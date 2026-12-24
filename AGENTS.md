@@ -53,7 +53,7 @@ LICENSE                  MIT
 .gitignore               Excludes personal library data from commits
 .gitattributes            Git attributes for the repo
 docs/architecture/       Architecture notes split out of this file, one per area (index below)
-tests/                   Playwright regression suite (117 scripts) + shared
+tests/                   Playwright regression suite (127 scripts) + shared
                           browser-API stub — see "How this was tested" below
 ```
 
@@ -273,7 +273,7 @@ about to change. Add a new note to the matching file, not here. The list under e
   - scan_watch.py
   - Scanning: the scan dialog and its helpers
 
-### [`docs/architecture/06-sync-and-libraries.md`](docs/architecture/06-sync-and-libraries.md): Dossiary Sync: the connection, a library deleted elsewhere, putting a library on the hub, saving without a lease
+### [`docs/architecture/06-sync-and-libraries.md`](docs/architecture/06-sync-and-libraries.md): Dossiary Sync: the connection, new scans (the hub's tray), a library deleted elsewhere, putting a library on the hub, saving without a lease
 
   - Dossiary Sync connection (since 1.71.0 the page only connects; device and library admin is Dossiary for Mac's)
   - A library deleted elsewhere
