@@ -199,7 +199,7 @@ Mac's changes from that day couldn't be combined and are kept safe. If you
 haven't, Dossiary shows a notice that names the folder.
 
 When a save on the Mac and a change from another device meet, a current
-Dossiary Sync combines the two. If both changed the same detail of a
+Dossiary Sync merges the two. If both changed the same detail of a
 document, the value from the Mac is used, and a notice above the documents
 says so. **Show** lists what was replaced: **Restore** brings the other value
 back, **Dismiss** only removes the entry. Entries disappear after 30 days.
