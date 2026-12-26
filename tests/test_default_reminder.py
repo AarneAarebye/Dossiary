@@ -205,7 +205,7 @@ async def main():
         # picks up immediately -- no separate dispatch_event('change') needed (and
         # calling one would time out anyway, since the flyout/input are already
         # gone by the time it'd run).
-        await custom_date_input.fill('2026-12-25')
+        await custom_date_input.fill(await page.evaluate("window.__DEBUG_addDaysToIsoDate(window.__DEBUG_todayIsoDate(), 30)"))
         await page.wait_for_timeout(150)
         flyout_gone_after_custom = await page.locator('.reminder-flyout').count() == 0
         print("confirming a custom date closes the flyout:", flyout_gone_after_custom)

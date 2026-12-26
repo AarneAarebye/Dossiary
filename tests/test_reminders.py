@@ -365,7 +365,7 @@ async def main():
         doc1_row_survives_past_date = await page.locator('.reminder-row[data-document-id="1"]').count()
         print("a manually-set past date is rejected by the JS-level defensive check (row stays, no snooze written):", doc1_row_survives_past_date == 1)
 
-        await doc1_row.locator('.reminder-snooze-custom-date').fill('2026-12-25')
+        await doc1_row.locator('.reminder-snooze-custom-date').fill(await page.evaluate("window.__DEBUG_addDaysToIsoDate(window.__DEBUG_todayIsoDate(), 30)"))
         await page.evaluate("""
             () => {
                 const input = document.querySelector('.reminder-row[data-document-id="1"] .reminder-snooze-custom-date');
