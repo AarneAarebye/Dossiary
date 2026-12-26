@@ -4,7 +4,7 @@ _os.chdir(_os.path.dirname(_os.path.abspath(__file__)))  # so relative paths (do
 import os as _os2
 APP_PATH = _os2.path.abspath(_os2.path.join('..', 'dossiary.html'))  # tests/ sits alongside dossiary.html at the repo root
 
-import asyncio, hashlib
+import asyncio, hashlib, os
 from playwright.async_api import async_playwright
 
 # Two byte strings used throughout this file: DOC_A_BYTES/DOC_B_BYTES are
@@ -793,20 +793,26 @@ async def main_not_duplicate():
         print("Two exact-match groups and a title+date group, all unmarked at first:",
               await group_order() == ['exact:1,2', 'exact:3,4', 'metadata:5,6'] and await page.locator('.not-duplicate-checkbox:checked').count() == 0, await group_order())
 
-        # Mark the Alpha group.
+        # Mark the Alpha group: it moves under the collapsed line.
+        open_order = lambda: page.locator('#duplicates-open .duplicate-group').evaluate_all("els => els.map(e => e.dataset.dupKey)")
+        marked_order = lambda: page.locator('#duplicates-marked .duplicate-group').evaluate_all("els => els.map(e => e.dataset.dupKey)")
+        line = page.locator('#duplicates-marked > summary')
+        print("No line while nothing is marked:", not await line.is_visible())
         alpha = page.locator('.duplicate-group[data-dup-key="exact:1,2"]')
         await alpha.locator('.not-duplicate-checkbox').check()
         await page.wait_for_timeout(300)
-        print("Marking ticks the group and dims it in place:", 'not-duplicate' in (await alpha.get_attribute('class')))
+        print("Marking moves the group under the line:", await open_order() == ['exact:3,4', 'metadata:5,6'] and await marked_order() == ['exact:1,2'])
+        print("...which is closed and counts it:", await line.inner_text() == 'Marked as not a duplicate (1)' and not await alpha.is_visible(), await line.inner_text())
         print("...without closing the modal or leaving the list:", await page.locator('#duplicates-list').count() == 1)
         print("...and saves the mark:", await read_keys() == ['exact:1,2'], await read_keys())
 
-        # Reopen: still listed, still ticked, now sorted after the unmarked group.
+        # Reopen: still marked, still closed; a click on the line shows it, ticked.
         await page.click('#modal-close-btn')
         await page.wait_for_timeout(150)
         await open_check()
-        print("Reopened: marked group stays listed, after the unmarked one:", await group_order() == ['exact:3,4', 'exact:1,2', 'metadata:5,6'], await group_order())
-        print("...and is still ticked:", await page.locator('.duplicate-group[data-dup-key="exact:1,2"] .not-duplicate-checkbox').is_checked())
+        print("Reopened: the marked group is under the closed line:", await marked_order() == ['exact:1,2'] and not await alpha.is_visible())
+        await line.click()
+        print("...and a click on the line shows it, ticked:", await alpha.is_visible() and await alpha.locator('.not-duplicate-checkbox').is_checked())
 
         # Survives reopening the library.
         await page.click('#modal-close-btn')
@@ -814,14 +820,30 @@ async def main_not_duplicate():
         await page.click('#reload-btn'); await page.click('#open-btn')
         await page.wait_for_timeout(400)
         await open_check()
-        print("Mark survives reopening the library:", await page.locator('.duplicate-group[data-dup-key="exact:1,2"] .not-duplicate-checkbox').is_checked())
+        await line.click()
+        print("Mark survives reopening the library:", await alpha.locator('.not-duplicate-checkbox').is_checked())
 
-        # Unmark.
-        await page.locator('.duplicate-group[data-dup-key="exact:1,2"] .not-duplicate-checkbox').uncheck()
+        # Unmark: back to its place in the list, and the line goes.
+        await alpha.locator('.not-duplicate-checkbox').uncheck()
         await page.wait_for_timeout(300)
-        print("Unmarking removes the saved mark:", await read_keys() == [], await read_keys())
-        await page.locator('.duplicate-group[data-dup-key="exact:1,2"] .not-duplicate-checkbox').check()
-        await page.wait_for_timeout(300)
+        print("Unmarking puts the group back in its place:", await open_order() == ['exact:1,2', 'exact:3,4', 'metadata:5,6'] and not await line.is_visible())
+        print("...and removes the saved mark:", await read_keys() == [], await read_keys())
+
+        # Everything marked: no issues, only the line (when no other section is there).
+        print("No 'No issues found.' while groups are open:", await page.locator('#duplicates-empty').count() == 0)
+        # (This library's other sections, such as "Not searchable yet", are taken out for it.)
+        await page.evaluate("() => document.querySelectorAll('#duplicates-list .duplicate-group:not([data-dup-key])').forEach(e => e.remove())")
+        for key in ['exact:3,4', 'metadata:5,6', 'exact:1,2']:
+            await page.locator(f'#duplicates-open .duplicate-group[data-dup-key="{key}"] .not-duplicate-checkbox').check()
+            await page.wait_for_timeout(300)
+        print("Marked groups keep their order:", await marked_order() == ['exact:1,2', 'exact:3,4', 'metadata:5,6'], await marked_order())
+        print("'No issues found.' shows when only marked groups are left:", await page.locator('#duplicates-empty').is_visible() and await line.is_visible())
+        if os.environ.get('SHOT'): await page.screenshot(path=os.environ['SHOT'])
+        await line.click()
+        for key in ['exact:3,4', 'metadata:5,6']:
+            await page.locator(f'#duplicates-marked .duplicate-group[data-dup-key="{key}"] .not-duplicate-checkbox').uncheck()
+            await page.wait_for_timeout(300)
+        print("...and goes when one is open again:", await page.locator('#duplicates-empty').count() == 0)
         await page.click('#modal-close-btn')
         await page.wait_for_timeout(150)
 
