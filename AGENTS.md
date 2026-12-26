@@ -225,7 +225,7 @@ about to change. Add a new note to the matching file, not here. The list under e
   - Autofill from earlier documents
   - `.field input[type=date]{ color-scheme:dark; }`
   - `wireClearButton(inputId, clearBtnId)`
-  - Document Type is deliberately positioned right after the file/OCR section, styled via `.field-prominent`, i...
+  - Document Type is deliberately positioned right under the Title/Date row (1.80.0; the detail panel has the same order: Date, Type, Category), styled via `.field-prominent`, i...
   - Field settings modal
   - "Set up fields for this type…" in the capture and Edit forms
   - Creating a brand new custom field happens inline in the capture/edit forms

@@ -12852,8 +12852,8 @@
               <h2 style="margin:0 0 12px;">${escapeHtml(displayName(d))}</h2>
               <div class="modal-meta">
                 ${ocrPendingDocIds.has(d.id) ? `<div class="doc-sub">${t('ocrPendingPill')}</div>` : ''}
-                <div><b>${t('detailLabelCategory')}</b> ${escapeHtml(d.category || t('tableNoValue'))}${d.subcategory ? ' / ' + escapeHtml(d.subcategory) : ''} · <b>${t('detailLabelType')}</b> ${escapeHtml(d.document_type || t('tableNoValue'))}</div>
                 <div><b>${t('detailLabelDate')}</b> ${formatDate(d.date)}${hasAmountForHeader ? ' · <b>' + t('detailLabelAmount') + '</b> ' + formatAmount(d) : ''}</div>
+                <div><b>${t('detailLabelType')}</b> ${escapeHtml(d.document_type || t('tableNoValue'))} · <b>${t('detailLabelCategory')}</b> ${escapeHtml(d.category || t('tableNoValue'))}${d.subcategory ? ' / ' + escapeHtml(d.subcategory) : ''}</div>
                 ${paymentMethodForHeader ? `<div><b>${t('detailLabelPayment')}</b> ${escapeHtml(paymentMethodForHeader)}</div>` : ''}
                 ${(d.splits || []).length ? `<div class="detail-splits"><b>${t('detailSplits')}</b> ${d.splits.map(sp => `${escapeHtml(sp.category)} ${sp.amount.toFixed(2)}${sp.note ? ` <span class="doc-sub">(${escapeHtml(sp.note)})</span>` : ''}`).join(' · ')}</div>` : ''}
                 ${pageCount != null ? `<div><b>${t('detailLabelPages')}</b> ${pageCount}</div>` : ''}
@@ -13541,6 +13541,14 @@
           <button class="modal-close" id="modal-close-btn" aria-label="${t('detailCloseAriaLabel')}">✕</button>
           <h2>${t('editTitle')}</h2>
 
+          <div class="field-row">
+            <div class="field"><label for="e-title">${t('editTitleLabel')}</label><input type="text" id="e-title" value="${escapeHtml(d.title || '')}" /></div>
+            <div class="field">
+              <label for="e-date">${t('editDateLabel')}</label>
+              <input type="date" id="e-date" value="${escapeHtml((d.date || '').slice(0, 10))}" />
+              ${fieldDescriptions['Date'] ? `<div class="field-hint">${escapeHtml(fieldDescriptions['Date'])}</div>` : ''}
+            </div>
+          </div>
           <div class="field field-prominent">
             <label for="e-type">${t('editDocTypeLabel')}</label>
             <div class="field-with-clear">
@@ -13550,15 +13558,6 @@
             <div class="field-hint">${t('editDocTypeHint')}</div>
             ${fieldDescriptions['Document Type'] ? `<div class="field-hint">${escapeHtml(fieldDescriptions['Document Type'])}</div>` : ''}
             <button type="button" class="scan-toggle type-fields-btn" id="e-type-fields-btn">${t('formTypeFieldsLink')}</button>
-          </div>
-
-          <div class="field-row">
-            <div class="field"><label for="e-title">${t('editTitleLabel')}</label><input type="text" id="e-title" value="${escapeHtml(d.title || '')}" /></div>
-            <div class="field">
-              <label for="e-date">${t('editDateLabel')}</label>
-              <input type="date" id="e-date" value="${escapeHtml((d.date || '').slice(0, 10))}" />
-              ${fieldDescriptions['Date'] ? `<div class="field-hint">${escapeHtml(fieldDescriptions['Date'])}</div>` : ''}
-            </div>
           </div>
           <div class="field-row">
             <div class="field">
@@ -14532,6 +14531,15 @@
             <textarea id="f-ocr-text" rows="5" placeholder="${t('captureOcrTextPlaceholder')}"></textarea>
           </div>
 
+          <div class="field-row">
+            <div class="field"><label for="f-title">${t('captureTitleLabel')}</label><input type="text" id="f-title" /></div>
+            <div class="field">
+              <label for="f-date">${t('captureDateLabel')}</label>
+              <input type="date" id="f-date" class="field-guess" value="${todayIsoDate()}" />
+              <div class="field-guess-hint" id="f-date-hint">${t('captureDateGuessHint')}</div>
+              ${fieldDescriptions['Date'] ? `<div class="field-hint">${escapeHtml(fieldDescriptions['Date'])}</div>` : ''}
+            </div>
+          </div>
           <div class="field field-prominent">
             <label for="f-type">${t('captureDocTypeLabel')}</label>
             <div class="field-with-clear">
@@ -14541,16 +14549,6 @@
             <div class="field-hint">${t('captureDocTypeHint')}</div>
             ${fieldDescriptions['Document Type'] ? `<div class="field-hint">${escapeHtml(fieldDescriptions['Document Type'])}</div>` : ''}
             <button type="button" class="scan-toggle type-fields-btn" id="f-type-fields-btn">${t('formTypeFieldsLink')}</button>
-          </div>
-
-          <div class="field-row">
-            <div class="field"><label for="f-title">${t('captureTitleLabel')}</label><input type="text" id="f-title" /></div>
-            <div class="field">
-              <label for="f-date">${t('captureDateLabel')}</label>
-              <input type="date" id="f-date" class="field-guess" value="${todayIsoDate()}" />
-              <div class="field-guess-hint" id="f-date-hint">${t('captureDateGuessHint')}</div>
-              ${fieldDescriptions['Date'] ? `<div class="field-hint">${escapeHtml(fieldDescriptions['Date'])}</div>` : ''}
-            </div>
           </div>
           <div class="field-row">
             <div class="field">

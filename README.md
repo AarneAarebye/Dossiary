@@ -509,7 +509,8 @@ working" problem that motivated this project in the first place.
   since it's the one field that determines whether Organization, People,
   or any custom fields show up at all (see "Dynamic fields per document
   type"), it's deliberately not just another field in the middle of the
-  form. Pick it first, then everything below reflects that choice.
+  form. It follows the title and date (since 1.80.0, as in the details
+  panel); everything below it reflects that choice.
 - **Field settings** — "🛠 Tools → ⚙ Manage fields" opens a dialog for
   managing which fields show per document type (and in what order), plus
   a default document type and a default currency that pre-fill the Add
