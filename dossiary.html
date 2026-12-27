@@ -4906,14 +4906,20 @@
     const items = opf('item');
     const attr = (el, name) => el.getAttribute(name) || '';
     const coverId = opf('meta').find(m => attr(m, 'name') === 'cover')?.getAttribute('content');
-    const item = items.find(i => attr(i, 'properties').split(/\s+/).includes('cover-image'))   // EPUB 3
-      || (coverId && items.find(i => attr(i, 'id') === coverId))                               // EPUB 2
-      || items.find(i => /^image\/(jpeg|png)$/.test(attr(i, 'media-type')) && /cover/i.test(attr(i, 'id') + ' ' + attr(i, 'href')));
-    const path = item && epubPath(opfPath, attr(item, 'href'));
-    if(!path) return null;
-    const bytes = await zipEntryBytes(file, entries.get(path), EPUB_COVER_MAX_BYTES);
-    const type = coverImageType(bytes);
-    return type && new File([bytes], 'cover', { type });
+    // In this order, until one is a picture: books often declare the cover's page instead.
+    const candidates = new Set([
+      ...items.filter(i => attr(i, 'properties').split(/\s+/).includes('cover-image')),           // EPUB 3
+      ...items.filter(i => coverId && (attr(i, 'id') === coverId || attr(i, 'href') === coverId)), // EPUB 2
+      ...items.filter(i => /^image\/(jpe?g|png)$/.test(attr(i, 'media-type')) && /cover/i.test(attr(i, 'id') + ' ' + attr(i, 'href'))),
+    ]);
+    for(const item of [...candidates].slice(0, 8)){
+      try{
+        const bytes = await zipEntryBytes(file, entries.get(epubPath(opfPath, attr(item, 'href'))), EPUB_COVER_MAX_BYTES);
+        const type = coverImageType(bytes);
+        if(type) return new File([bytes], 'cover', { type });
+      }catch(e){ /* not usable -- the next one may be */ }
+    }
+    return null;
   }
 
   // Reads just the page count from a PDF File, without rendering any page -- used to

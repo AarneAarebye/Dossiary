@@ -46,6 +46,12 @@ def opf(items, meta='', prefix=''):
             f'<{p}metadata>{meta}</{p}metadata><{p}manifest>'
             f'<{p}item id="text" href="text.xhtml" media-type="application/xhtml+xml"/>{manifest}</{p}manifest></{p}package>')
 
+def patched(data, name, at, value):
+    """The zip with one field of `name`'s central directory entry overwritten."""
+    i = data.index(b'PK\x01\x02')
+    while data[i + 46:i + 46 + len(name)] != name.encode(): i = data.index(b'PK\x01\x02', i + 4)
+    return data[:i + at] + value + data[i + at + len(value):]
+
 COVER = 'properties="cover-image"'
 def named(href): return opf([('front', href, 'image/png', COVER)])
 PNG = picture('PNG')
@@ -73,6 +79,15 @@ BOOKS = [
      book(named('front.png'), {'front.png': PNG}, opf_path='content.opf'), (480, 640), RED),
     ('Generic.EPUB', 'generic file type, the name is enough', 'application/octet-stream',
      book(named('front.png'), {'OEBPS/front.png': PNG, 'OEBPS/generic.txt': 'x'}), (480, 640), RED),
+    ('cover-page.epub', 'the declared cover is a page, the picture is next to it', EPUB,
+     book(opf([('cover', 'cover.xhtml', 'application/xhtml+xml', ''), ('i1', 'a.jpg', 'image/jpeg', ''), ('i2', 'cover.jpg', 'image/jpeg', '')],
+              '<meta name="cover" content="cover"/>'),
+          {'OEBPS/cover.xhtml': '<html/>', 'OEBPS/a.jpg': picture('JPEG', colour=BLUE), 'OEBPS/cover.jpg': picture('JPEG')}), (480, 640), RED),
+    ('meta-path.epub', 'meta cover gives a path instead of an id', EPUB,
+     book(opf([('i1', 'img/front.jpg', 'image/jpeg', '')], '<meta name="cover" content="img/front.jpg"/>'),
+          {'OEBPS/img/front.jpg': picture('JPEG')}), (480, 640), RED),
+    ('image-jpg.epub', 'cover by name with the type image/jpg', EPUB,
+     book(opf([('i1', 'cover.jpg', 'image/jpg', '')]), {'OEBPS/cover.jpg': picture('JPEG')}), (480, 640), RED),
     ('outside.epub', 'cover path out of the book', EPUB,
      book(named('../../front.png'), {'front.png': PNG, 'OEBPS/front.png': PNG}), None, None),
     ('no-cover.epub', 'no cover', EPUB,
@@ -82,6 +97,13 @@ BOOKS = [
     # a picture that would open fine: only the limit stops it
     ('too-big.epub', 'cover over 20 MB', EPUB,
      book(named('front.png'), {'OEBPS/front.png': PNG + bytes(20 * 1024 * 1024 + 1 - len(PNG))}), None, None),
+    # the same, stating 1,000 bytes: only counting while unpacking stops it
+    ('understated.epub', 'cover over 20 MB that states a small size', EPUB,
+     patched(book(named('front.png'), {'OEBPS/front.png': PNG + bytes(20 * 1024 * 1024 + 2 - len(PNG))}),
+             'OEBPS/front.png', 24, (1000).to_bytes(4, 'little')), None, None),
+    # readable but marked as encrypted: only the mark stops it
+    ('encrypted.epub', 'cover marked as encrypted', EPUB,
+     patched(book(named('front.png'), {'OEBPS/front.png': PNG, 'OEBPS/encrypted.txt': 'x'}), 'OEBPS/front.png', 8, b'\x01\x00'), None, None),
     ('damaged.epub', 'not a zip', EPUB, b'not a zip', None, None),
 ]
 

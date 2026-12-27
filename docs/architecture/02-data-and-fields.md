@@ -178,7 +178,8 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   (`zipDirectory()`, `zipEntryBytes()`, no library) and only the entries it
   needs. The cover is the manifest item with the property `cover-image`,
   else the one `<meta name="cover">` names, else the first JPEG or PNG with
-  "cover" in its id or path; it then goes through the image branch. JPEG,
+  "cover" in its id or path, trying the next when one isn't a usable
+  picture; it then goes through the image branch. JPEG,
   PNG, GIF and WebP only; at most 20 MB unpacked (5 MB for the book's XML
   files); no cover, Zip64, encryption or damage return `null`. The design is
   `docs/superpowers/specs/2026-12-27-epub-covers-design.md`. The pdf.js main

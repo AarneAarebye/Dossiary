@@ -36,7 +36,8 @@ drawing a text page for a book without a cover, changing what Quick Look shows i
   Compression framework. Zip64 and encrypted entries give no preview.
 - `META-INF/container.xml` names the package file. The cover is, in this order: the manifest item whose `properties`
   contain `cover-image` (EPUB 3); the item whose id is the content of `<meta name="cover">` (EPUB 2); the first
-  JPEG or PNG item with "cover" in its id or file name.
+  JPEG or PNG item with "cover" in its id or path. When one isn't a usable picture (often it is the cover's page), the
+  next is tried, up to eight. The meta may also give the item's path, and `image/jpg` counts as JPEG (after the review).
 - The item's path is percent-decoded and resolved against the package file's folder; a path out of the book is refused.
 - Only JPEG, PNG, GIF and WebP covers. No SVG.
 - Limits, checked while unpacking and not only from the sizes the file states: XML files 5 MB, cover 20 MB. The book
