@@ -205,7 +205,7 @@ working" problem that motivated this project in the first place.
   library. Tiles work like rows (with their own **Select all visible** above them): click to see details, double-click to
   open, right-click for the menu, tick to select, J/K to move. Documents
   without a preview show a placeholder, and **Create missing previews**
-  makes them for the listed documents (images, PDFs and RTF files; it can be stopped). New previews
+  makes them for the listed documents (images, PDFs, RTF files and, since 1.81.0, EPUBs; it can be stopped). New previews
   are twice as sharp as before and stored as compact JPEGs; **Recreate
   older previews** replaces small ones (for example those migrated from
   Mariner) with sharp ones, leaving any that are already large enough
@@ -475,7 +475,8 @@ working" problem that motivated this project in the first place.
   over directly by `migrate_to_new_library.py`. Newly captured documents
   get one generated automatically (an image gets downscaled directly; a
   PDF gets its first page rendered via [pdf.js](https://mozilla.github.io/pdf.js/);
-  an RTF gets its first page drawn via [rtf.js](https://github.com/tbluemel/rtf.js)).
+  an RTF gets its first page drawn via [rtf.js](https://github.com/tbluemel/rtf.js);
+  an EPUB shows its cover, if it has one).
   A "Generate preview" / "Regenerate preview" button in the detail view
   lets you create one on demand for any document that's missing one, or
   refresh an existing one.

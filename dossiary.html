@@ -1157,7 +1157,7 @@
 
 <script>
 (function(){
-  const APP_VERSION = '1.80.0'; // shown in the footer; bump alongside the matching git tag on release
+  const APP_VERSION = '1.81.0'; // shown in the footer; bump alongside the matching git tag on release
   // Hides the detail panel's document-preview thumbnail (and its "no
   // preview yet"/"preview missing" placeholder) plus the Generate/
   // Regenerate preview action, without touching thumbnail *generation* on
@@ -4804,6 +4804,118 @@
     return Promise.race([promise, new Promise(resolve => setTimeout(() => resolve(null), ms))]);
   }
 
+  // --- EPUB covers (1.81.0) ---
+  // An EPUB is a zip whose package file names its cover picture. Only the entries
+  // needed are read (Blob.slice), so a book's own size doesn't matter; the limits are
+  // on what is unpacked. Nothing from the book gets into the page: its XML is only
+  // parsed, its cover only decoded as an image. Every function here throws on
+  // trouble; generateThumbnail() turns that into "no preview".
+  const EPUB_XML_MAX_BYTES = 5 * 1024 * 1024;
+  const EPUB_COVER_MAX_BYTES = 20 * 1024 * 1024;
+  const ZIP_DIRECTORY_MAX_BYTES = 20 * 1024 * 1024;
+
+  function isEpubFile(file){
+    return file.type === 'application/epub+zip' || /\.epub$/i.test(file.name || '');
+  }
+
+  async function blobView(blob){ return new DataView(await blob.arrayBuffer()); }
+
+  // The zip's central directory: entry name -> where and how it is stored. Its sizes
+  // are the ones to use: a zip written as a stream has none in its local headers.
+  async function zipDirectory(file){
+    const tail = await blobView(file.slice(Math.max(0, file.size - 65557))); // end record (22) + longest comment
+    let end = tail.byteLength - 22;
+    while(end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
+    if(end < 0) throw new Error('Not a zip file');
+    const count = tail.getUint16(end + 10, true), size = tail.getUint32(end + 12, true), start = tail.getUint32(end + 16, true);
+    if(count === 0xffff || size === 0xffffffff || start === 0xffffffff) throw new Error('Zip64 is not supported');
+    if(size > ZIP_DIRECTORY_MAX_BYTES) throw new Error('Zip directory too big');
+    const dir = await blobView(file.slice(start, start + size));
+    const entries = new Map();
+    for(let i = 0, at = 0; i < count; i++){
+      if(dir.getUint32(at, true) !== 0x02014b50) throw new Error('Damaged zip directory');
+      const nameLength = dir.getUint16(at + 28, true);
+      const name = new TextDecoder().decode(new Uint8Array(dir.buffer, at + 46, nameLength));
+      entries.set(name, {
+        flags: dir.getUint16(at + 8, true), method: dir.getUint16(at + 10, true),
+        compressedSize: dir.getUint32(at + 20, true), size: dir.getUint32(at + 24, true), offset: dir.getUint32(at + 42, true),
+      });
+      at += 46 + nameLength + dir.getUint16(at + 30, true) + dir.getUint16(at + 32, true);
+    }
+    return entries;
+  }
+
+  // One entry's unpacked bytes. maxBytes is enforced on what really comes out, not
+  // only on the size the zip states.
+  async function zipEntryBytes(file, entry, maxBytes){
+    if(!entry) throw new Error('Zip entry missing');
+    if(entry.flags & 1) throw new Error('Zip entry is encrypted');
+    if(entry.method !== 0 && entry.method !== 8) throw new Error('Unknown zip method');
+    if(entry.size > maxBytes || entry.compressedSize > maxBytes) throw new Error('Zip entry too big');
+    const local = await blobView(file.slice(entry.offset, entry.offset + 30));
+    if(local.getUint32(0, true) !== 0x04034b50) throw new Error('Damaged zip entry');
+    const start = entry.offset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
+    const packed = file.slice(start, start + entry.compressedSize);
+    if(entry.method === 0) return new Uint8Array(await packed.arrayBuffer());
+    const reader = packed.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    const chunks = [];
+    let total = 0;
+    for(;;){
+      const { done, value } = await reader.read();
+      if(done) break;
+      total += value.length;
+      if(total > maxBytes){ reader.cancel().catch(() => {}); throw new Error('Zip entry too big'); }
+      chunks.push(value);
+    }
+    return new Uint8Array(await new Blob(chunks).arrayBuffer());
+  }
+
+  // The entry an href in the package file means, or null when it leads out of the book.
+  function epubPath(opfPath, href){
+    const parts = opfPath.split('/').slice(0, -1);
+    for(const part of decodeURIComponent(href.split(/[?#]/)[0]).split('/')){
+      if(part === '' || part === '.') continue;
+      if(part !== '..') parts.push(part);
+      else if(parts.length) parts.pop();
+      else return null;
+    }
+    return parts.join('/');
+  }
+
+  // By the first bytes, since a manifest's media type can be wrong. No SVG.
+  function coverImageType(b){
+    const at = (i, text) => [...text].every((c, n) => b[i + n] === c.charCodeAt(0));
+    if(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+    if(b[0] === 0x89 && at(1, 'PNG')) return 'image/png';
+    if(at(0, 'GIF8')) return 'image/gif';
+    if(at(0, 'RIFF') && at(8, 'WEBP')) return 'image/webp';
+    return null;
+  }
+
+  // The book's cover as an image File, or null when it has none.
+  async function epubCoverFile(file){
+    const entries = await zipDirectory(file);
+    const xml = async (name) => {
+      const text = new TextDecoder().decode(await zipEntryBytes(file, entries.get(name), EPUB_XML_MAX_BYTES));
+      const doc = new DOMParser().parseFromString(text, 'application/xml');
+      if(doc.getElementsByTagName('parsererror').length) throw new Error('Unreadable XML in the book');
+      return (tag) => [...doc.getElementsByTagNameNS('*', tag)];
+    };
+    const opfPath = (await xml('META-INF/container.xml'))('rootfile')[0]?.getAttribute('full-path');
+    const opf = await xml(opfPath);
+    const items = opf('item');
+    const attr = (el, name) => el.getAttribute(name) || '';
+    const coverId = opf('meta').find(m => attr(m, 'name') === 'cover')?.getAttribute('content');
+    const item = items.find(i => attr(i, 'properties').split(/\s+/).includes('cover-image'))   // EPUB 3
+      || (coverId && items.find(i => attr(i, 'id') === coverId))                               // EPUB 2
+      || items.find(i => /^image\/(jpeg|png)$/.test(attr(i, 'media-type')) && /cover/i.test(attr(i, 'id') + ' ' + attr(i, 'href')));
+    const path = item && epubPath(opfPath, attr(item, 'href'));
+    if(!path) return null;
+    const bytes = await zipEntryBytes(file, entries.get(path), EPUB_COVER_MAX_BYTES);
+    const type = coverImageType(bytes);
+    return type && new File([bytes], 'cover', { type });
+  }
+
   // Reads just the page count from a PDF File, without rendering any page -- used to
   // display "Pages: N" in the capture/edit/detail dialogs. Computed on demand each
   // time, not stored in the database: consistent with how thumbnails/previews are
@@ -4825,7 +4937,7 @@
 
   // Generates a small PNG preview (max dimension THUMB_MAX_DIM) from a File.
   // Images are just downscaled directly; PDFs get their first page rendered via
-  // pdf.js; RTFs are drawn by rtf.js. Returns null for anything else (unsupported format), rather than
+  // pdf.js; RTFs are drawn by rtf.js; an EPUB gives its cover. Returns null for anything else (unsupported format), rather than
   // throwing -- a missing preview is a normal, expected state, not an error.
   const THUMB_MAX_DIM = 640; // sharp enough for the grid view's largest tiles
 
@@ -4889,6 +5001,15 @@
         const canvas = await nullAfter(rtfFirstPageCanvas(file), RTF_RENDER_TIMEOUT_MS);
         if(!canvas) return null;
         return canvasToThumbBytes(scaledCanvasFromImage(canvas));
+      }catch(e){
+        return null;
+      }
+    }
+    if(isEpubFile(file)){
+      // No cover, or a damaged or copy-protected book, just means no preview.
+      try{
+        const cover = await epubCoverFile(file);
+        return cover && await generateThumbnail(cover);
       }catch(e){
         return null;
       }
@@ -16138,7 +16259,7 @@
 
   // Documents listed right now that could get a preview but have none.
   function docsMissingPreview(sorted){
-    return sorted.filter(d => !d.deleted && !d.thumbnail_path && d.file_path && /\.(pdf|jpe?g|png|rtf)$/i.test(d.file_path));
+    return sorted.filter(d => !d.deleted && !d.thumbnail_path && d.file_path && /\.(pdf|jpe?g|png|rtf|epub)$/i.test(d.file_path));
   }
   // Listed documents whose preview this app hasn't made at full size: ones
   // migrated from Mariner, and its own older 320px PNGs (thumbnail_hd = 0).

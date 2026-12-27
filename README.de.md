@@ -241,7 +241,7 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   die Details, Doppelklick öffnet, Rechtsklick öffnet das Menü, Haken
   wählt aus, J/K wechselt. Dokumente ohne Vorschau zeigen einen Platzhalter,
   und **Fehlende Vorschauen erstellen** erzeugt sie für die angezeigten
-  Dokumente (Bilder, PDFs und RTF-Dateien; lässt sich anhalten). Neue Vorschauen sind doppelt so scharf
+  Dokumente (Bilder, PDFs, RTF-Dateien und seit 1.81.0 EPUBs; lässt sich anhalten). Neue Vorschauen sind doppelt so scharf
   wie bisher und werden als kompakte JPEGs gespeichert; **Ältere
   Vorschauen neu erstellen** ersetzt kleine (etwa aus Mariner übernommene)
   durch scharfe und lässt bereits ausreichend große unverändert. Die
@@ -555,7 +555,7 @@ das dieses Projekt überhaupt erst ausgelöst hat.
   direkt verkleinert; bei einem PDF wird die erste Seite über
   [pdf.js](https://mozilla.github.io/pdf.js/) gerendert; bei einem RTF wird
   die erste Seite über [rtf.js](https://github.com/tbluemel/rtf.js)
-  gezeichnet). Ein Schalter
+  gezeichnet; ein EPUB zeigt sein Titelbild, wenn es eines hat). Ein Schalter
   „Generate preview“ / „Regenerate preview“ in der Detailansicht erlaubt
   es, für jedes Dokument ohne Vorschau eine zu erzeugen, oder eine
   bestehende zu erneuern.
