@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 # while Dossiary Sync's state answer says `uploading: true` for the open synced
 # library, the status line shows a spinner and "Uploading to the hub… m:ss"
 # (the elapsed time ticking every second, the state polled every 2 s), then
-# the done line; a waiting line while the Pi is unreachable, a problem line for
+# the done line; a waiting line while the hub is unreachable, a problem line for
 # lastError. A fake fetch plays the Mac service (as in test_no_lease.py): the
 # state answer is window.__SYNC.state (or 'missing' for a 404, 'garbage' for a
 # body that isn't JSON). Every state request is logged with its time in
@@ -276,7 +276,7 @@ async def scenario_nothing_new(p):
         await tick(page)
         await page.wait_for_timeout(1300)
         text = await status(page)
-        print(f"{label}: no upload line:", text == before and 'Pi' not in text, text)
+        print(f"{label}: no upload line:", text == before and 'the hub' not in text, text)
         n = await state_calls_between(page, 3.0)
         print(f"...polling stays at 5 s:", n <= 1, n)
         print("...no page errors:", not errors, errors)
@@ -300,7 +300,7 @@ async def scenario_switch_library_stops(p):
     await page.wait_for_timeout(500)
     opened = await status(page)
     await page.wait_for_timeout(2500)
-    print("another library: its message is left alone:", await status(page) == opened and 'Pi' not in opened, opened)
+    print("another library: its message is left alone:", await status(page) == opened and 'the hub' not in opened, opened)
     print("...no spinner:", await page.locator('#status .spinner').count() == 0)
     print("no page errors:", not errors, errors)
     await browser.close()
