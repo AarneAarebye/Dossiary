@@ -249,10 +249,10 @@ async def scenario_replaced_line_returns(p):
     await page.select_option('#lang-select', 'de')
     await page.wait_for_timeout(300)
     de = await status(page)
-    print("German line after a language change:", de.startswith('Wird auf den Pi hochgeladen…'), de)
+    print("German line after a language change:", de.startswith('Wird auf den Hub hochgeladen…'), de)
     await page.wait_for_timeout(1300)
     de2 = await status(page)
-    print("...still ticking in German:", de2.startswith('Wird auf den Pi hochgeladen…') and de2 != de, de, de2)
+    print("...still ticking in German:", de2.startswith('Wird auf den Hub hochgeladen…') and de2 != de, de, de2)
     print("no page errors:", not errors, errors)
     await browser.close()
 
