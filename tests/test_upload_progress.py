@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 
 # Upload progress, step 1 (spec docs/superpowers/specs/2026-11-08-upload-progress-design.md):
 # while Dossiary Sync's state answer says `uploading: true` for the open synced
-# library, the status line shows a spinner and "Uploading to the Pi… m:ss"
+# library, the status line shows a spinner and "Uploading to the hub… m:ss"
 # (the elapsed time ticking every second, the state polled every 2 s), then
 # the done line; a waiting line while the Pi is unreachable, a problem line for
 # lastError. A fake fetch plays the Mac service (as in test_no_lease.py): the
@@ -56,9 +56,9 @@ SEED = {
     }],
 }
 
-UPLOADING_RE = re.compile(r'^Uploading to the Pi… (\d+):(\d\d)$')
-DONE_TEXT = 'Uploaded “Household” to the Pi (version 1). Other devices can get it now.'
-WAITING_TEXT = 'Waiting for the Pi… it is not reachable. The upload continues when it is back.'
+UPLOADING_RE = re.compile(r'^Uploading to the hub… (\d+):(\d\d)$')
+DONE_TEXT = 'Uploaded “Household” to the hub (version 1). Other devices can get it now.'
+WAITING_TEXT = 'Waiting for the hub… it is not reachable. The upload continues when it is back.'
 
 
 def state(version=0, uploading=True, hub=True, last_error=None):
@@ -128,7 +128,7 @@ def elapsed_of(text):
     m = UPLOADING_RE.match(text.split('\n')[0].strip()) if text else None
     if not m:
         # The line can carry a second sentence (waiting, problem): the elapsed time comes first.
-        m = re.match(r'^Uploading to the Pi… (\d+):(\d\d)', text or '')
+        m = re.match(r'^Uploading to the hub… (\d+):(\d\d)', text or '')
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
