@@ -64,7 +64,7 @@ async def main():
         print("header still visible after scroll:", header_visible)
 
         # Confirm a far-down row scrolled correctly out of initial view (sanity check the scroll actually happened)
-        last_row_top = await page.evaluate("document.querySelector('tr[data-id=\"60\"]').getBoundingClientRect().top")
+        last_row_top = await page.evaluate("document.querySelector('tr[data-id=\"1\"]').getBoundingClientRect().top")
         print("last row position after scroll (should be reasonable, not way off):", last_row_top)
 
         # Confirm the header still has a background (not transparent, so content doesn't show through)

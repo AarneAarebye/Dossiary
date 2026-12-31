@@ -663,6 +663,8 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   matches anything, silently discarding every custom-field sort on reopen) —
   falling back to `import_date` for a stale or removed key, the same
   graceful-degradation convention `loadColumnSettings()` already uses.
+  Documents with equal dates (`date` holds only the day) go by id, so the
+  newest is on top when sorted newest first (1.80.0; the Mac and iPhone apps do the same).
 - **Per-field capability checkboxes** (`toggleFieldCapability()`,
   `capabilitiesHtml()`/`wireCapabilities()` shared helpers inside
   `renderFieldSettingsFieldColumns()`) let a person flip a field's

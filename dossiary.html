@@ -8188,8 +8188,10 @@
       }
       if(sortKey === 'date'){
         const av = a.date || '', bv = b.date || '';
-        return av.localeCompare(bv) * dir;
+        return (av.localeCompare(bv) || a.id - b.id) * dir;
       }
+      // Equal dates (`date` holds only the day): the newest document (highest id) counts as the later one (1.80.0).
+      if(sortKey === 'import_date') return ((a.import_date || '').localeCompare(b.import_date || '') || a.id - b.id) * dir;
       if(sortKey === 'file_type'){
         return fileTypeOf(a.file_path).toLowerCase().localeCompare(fileTypeOf(b.file_path).toLowerCase()) * dir;
       }

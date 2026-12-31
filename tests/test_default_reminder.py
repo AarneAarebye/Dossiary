@@ -348,12 +348,13 @@ async def main():
                 for i in range(1, 26)
             ],
             "tags": [], "document_tags": [], "settings": [],
-            # The last document already has a reminder set, so its flyout renders
+            # Document 1 is the last row (undated here, so the newest id comes first).
+            # It already has a reminder set, so its flyout renders
             # all five options (including "Clear reminder"), maximizing flyout
             # height -- a taller, more overflow-prone flyout is what makes this
             # scenario non-vacuous.
             "fields": [{"id": 1, "name": "Reminder", "type": "reminder", "show_as_column": 0, "autocomplete": 0}],
-            "document_field_values": [{"document_id": 25, "field_id": 1, "value": future_iso}],
+            "document_field_values": [{"document_id": 1, "field_id": 1, "value": future_iso}],
         }
         await page.set_viewport_size({"width": 1280, "height": 800})
         await page.evaluate(f"window.__TEST_ROOT = window.__makeSeededRoot({json.dumps(many_docs_seed)}); window.__TEST_ROOT.name = 'TestLib';")
