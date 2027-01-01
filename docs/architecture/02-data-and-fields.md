@@ -161,9 +161,10 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   bulk preview generation on library open; across several libraries with
   potentially thousands of documents each, silently rendering every
   missing preview on open would be slow and surprising. `generateThumbnail()`
-  handles three input types: `image/*` (direct canvas downscale),
-  `application/pdf` (first page rendered via pdf.js) and RTF
+  handles four input types: `image/*` (direct canvas downscale),
+  `application/pdf` (first page rendered via pdf.js), RTF
   (`isRtfFile()`: type `text/rtf` or `application/rtf`, or a `.rtf`
+  name) and EPUB (`isEpubFile()`: type `application/epub+zip`, or an `.epub`
   name) — anything else returns `null`, which is an expected, non-error
   outcome, not something to add more format branches for without being
   asked. RTF was added on request (most documents in Mariner-migrated
@@ -172,7 +173,16 @@ Moved out of `AGENTS.md` (section "Architecture notes") without changes to the w
   the first A4 page in a hidden box and snapshots it through an SVG
   `foreignObject`; files over 2 MB, renders over 10 s and unreadable RTF
   return `null`. The design is
-  `docs/superpowers/specs/2026-11-13-rtf-previews-design.md`. The pdf.js main
+  `docs/superpowers/specs/2026-11-13-rtf-previews-design.md`.
+  EPUB was added on request too (1.81.0): `epubCoverFile()` reads the zip itself
+  (`zipDirectory()`, `zipEntryBytes()`, no library) and only the entries it
+  needs. The cover is the manifest item with the property `cover-image`,
+  else the one `<meta name="cover">` names, else the first JPEG or PNG with
+  "cover" in its id or path, trying the next when one isn't a usable
+  picture; it then goes through the image branch. JPEG,
+  PNG, GIF and WebP only; at most 20 MB unpacked (5 MB for the book's XML
+  files); no cover, Zip64, encryption or damage return `null`. The design is
+  `docs/superpowers/specs/2026-12-27-epub-covers-design.md`. The pdf.js main
   library and its worker script **must be the exact same pinned CDN
   version** (`PDFJS_VERSION`) — pdf.js throws a hard error if they
   mismatch, so don't update one without the other.
