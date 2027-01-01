@@ -304,6 +304,9 @@ working" problem that motivated this project in the first place.
   with the same details. The files are read first, then you click
   **Share**. In a browser that can't share files, the dialog offers Export
   plus an email already listing the documents, to attach them yourself.
+- **A list opens with a document selected** (since 1.81.0) — the one you
+  selected there last, or the first. It is remembered in this browser, for
+  each library and each view.
 - **Keyboard shortcuts** — press **?** for the list. J/K (or ↓/↑) move
   through the documents, E edits, D marks the current one Done and moves to
   the next, Enter opens its file; in the Edit form Ctrl/⌘+Enter saves and

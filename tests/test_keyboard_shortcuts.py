@@ -68,9 +68,12 @@ async def main():
             return await page.inner_text('#detail-panel-body h2') if await page.locator('#detail-panel-body h2').count() else ''
 
         # === Scenario 1: moving through the list ===
+        print("the first row is selected when the list opens:", await selected() == 1)
         await page.keyboard.press('j')
         await page.wait_for_timeout(150)
-        print("J with nothing selected selects the first row:", await selected() == 1)
+        print("J moves to the next row:", await selected() == 2)
+        await page.keyboard.press('k')
+        await page.wait_for_timeout(150)
         await page.keyboard.press('ArrowDown')
         await page.wait_for_timeout(150)
         print("Arrow down moves to the next row and shows it in the panel:", await selected() == 2 and 'Scan 2' in await panel_title())

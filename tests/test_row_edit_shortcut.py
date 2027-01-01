@@ -87,8 +87,9 @@ async def main():
         await page.wait_for_timeout(200)
         edit_title_field_visible = await page.locator('#e-title').is_visible()
         print("Edit form opened directly:", edit_title_field_visible)
-        detail_only_element_present = await page.locator('#edit-doc-btn').count()
-        print("detail view was never opened underneath (no lingering detail-only element):", detail_only_element_present == 0)
+        # The collapsed panel holds the document selected when the list opened; what counts is that no detail view shows.
+        detail_only_element_present = await page.locator('#edit-doc-btn:visible').count()
+        print("detail view was never opened underneath (no visible detail-only element):", detail_only_element_present == 0)
 
         # === Scenario 2: Cancel from an edit reached via the shortcut just closes
         # the edit form -- it no longer reopens the detail view/panel, and does NOT

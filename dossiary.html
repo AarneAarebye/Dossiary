@@ -4043,6 +4043,11 @@
   // (see render()); reset to null when the selected document falls out of
   // the current view's visible set (see render()'s own invalidation check).
   let selectedDocId = null;
+  // A list opens with a document selected (1.81.0): the one selected there last in this browser, else the first one.
+  // `listJustOpened` asks the next render() for it; `autoSelectedDocId` is a document nobody chose, so it isn't remembered.
+  let listJustOpened = true;
+  let autoSelectedDocId = null;
+  const LAST_SELECTED_KEY = 'dossiary_last_selected';
   // The detail panel's own single-document "Add to collection..." picker (built
   // in openDetail() below) is appended to document.body, outside both the panel
   // and modalRoot, so it isn't cleared by the panel's own content rebuild or by
@@ -5696,7 +5701,7 @@
     collections = []; collectionFolders = []; collapsedCollectionFolders = new Set(); collectionDocIds = {}; nextCollectionId = 1; collectionsNavExpanded = true; collectionsTabsOpen = false; selectedDocIds = new Set();
     reminderSnoozes = {}; notDuplicateKeys = new Set();
     reportDrilldownIds = new Set(); reportDrilldownLabel = ''; reportDrilldownReturnTo = 'reports';
-    selectedDocId = null;
+    selectedDocId = null; autoSelectedDocId = null; listJustOpened = true;
     // Collapse the panel and clear its content -- otherwise switching libraries (or
     // cancelling/failing a folder picker) leaves a previous library's document
     // details visible underneath the empty-state screen.
@@ -8338,11 +8343,28 @@
   // NOT reset here -- currentView alone is session state; everything else keeps
   // behaving exactly as it does today, so returning to All Documents restores
   // whatever "Show archived" was previously set to.
+  // {"<library folder>": {"<view>": document id}}. A report's rows and the list of a library check are new every time.
+  function lastSelectedDocs(){
+    try{
+      const all = JSON.parse(localStorage.getItem(LAST_SELECTED_KEY) || '{}');
+      return all && typeof all === 'object' && !Array.isArray(all) ? all : {};
+    }catch(e){ return {}; }
+  }
+  function rememberSelectedDoc(id){
+    if(!rootDirHandle || currentView === 'reports' || currentView === 'report-drilldown') return;
+    const all = lastSelectedDocs();
+    const views = all[rootDirHandle.name] || {};
+    if(views[currentView] === id) return;
+    all[rootDirHandle.name] = {...views, [currentView]: id};
+    try{ localStorage.setItem(LAST_SELECTED_KEY, JSON.stringify(all)); }catch(e){ /* the first document next time */ }
+  }
+
   function setView(view){
     if(view !== 'all' && view !== 'inbox' && view !== 'archive' && view !== 'trash' && view !== 'reports' && view !== 'report-drilldown' && !view.startsWith('collection-')) return;
     if(currentView === view) return;
     currentView = view;
     selectedDocIds = new Set();
+    selectedDocId = null; autoSelectedDocId = null; listJustOpened = true;
     render();
   }
 
@@ -8382,6 +8404,17 @@
     if(selectedDocId !== null && !sorted.some(d => d.id === selectedDocId)){
       selectedDocId = null;
       openDetail(null);
+    }
+    let scrollToSelected = false;
+    if(listJustOpened && db){
+      listJustOpened = false;
+      if(selectedDocId === null){
+        const last = (lastSelectedDocs()[rootDirHandle ? rootDirHandle.name : ''] || {})[currentView];
+        scrollToSelected = currentView !== 'report-drilldown' && sorted.some(d => d.id === last);
+        selectedDocId = scrollToSelected ? last : sorted.length ? sorted[0].id : null;
+        autoSelectedDocId = selectedDocId;
+        openDetail(selectedDocId);
+      }
     }
     reportsView.style.display = 'none';
     tableWrap.style.display = 'block';
@@ -8444,7 +8477,7 @@
     document.querySelectorAll('thead th[data-key]').forEach(th => th.classList.toggle('active', th.dataset.key === sortKey));
     docItems.forEach(tr => tr.addEventListener('click', () => {
       const id = Number(tr.dataset.id);
-      selectedDocId = id;
+      selectedDocId = id; autoSelectedDocId = null;
       highlightDoc(id);
       openDetail(id);
     }));
@@ -8487,7 +8520,7 @@
         showBulkRowContextMenu(e.clientX, e.clientY);
         return;
       }
-      selectedDocId = id;
+      selectedDocId = id; autoSelectedDocId = null;
       highlightDoc(id);
       openDetail(id);
       showRowContextMenu(id, e.clientX, e.clientY);
@@ -8502,8 +8535,8 @@
       btn.addEventListener('click', () => openEditForm(Number(btn.dataset.id)));
     });
     if(selectedDocId !== null){
-      const selectedTr = tbody.querySelector(`tr[data-id="${selectedDocId}"]`);
-      if(selectedTr) selectedTr.classList.add('row-selected');
+      highlightDoc(selectedDocId);
+      if(scrollToSelected) docItems.filter(item => item.classList.contains('row-selected') && item.offsetParent)[0]?.scrollIntoView({block: 'nearest'});
     }
     applyColumnVisibility();
 
@@ -12801,6 +12834,7 @@
     // the row-click handler, and the Save-path's own selectedDocId = id assignment
     // all become redundant-but-harmless now that this is the one place that matters.
     selectedDocId = d ? d.id : null;
+    if(d && d.id !== autoSelectedDocId){ autoSelectedDocId = null; rememberSelectedDoc(d.id); }
     if(!d){
       panelBody.innerHTML = `<p class="detail-panel-empty" data-i18n="detailPanelEmpty">${t('detailPanelEmpty')}</p>`;
       return;
